@@ -22,7 +22,7 @@ DeenHub is an Islamic website. The idea and features are still being decided wit
 - **Config**: `wrangler.jsonc`. It sets the assets folder, turns on the `workers.dev` production URL and turns on preview URLs.
 - **Cloudflare builds are connected to this GitHub repo**:
   - **Production**: branch `main`, deploy command `npx wrangler deploy`. Every change to `main` goes live.
-  - **Preview**: every other branch, deploy command `npx wrangler versions upload`. Each push gets its own preview link, which the owner finds under **Deployments** in the Cloudflare dashboard.
+  - **Preview**: every other branch, deploy command `npx wrangler preview` (set in the dashboard under Settings → Build → Previews Base; needs the `previews` block in `wrangler.jsonc`). Each push gets its own preview link, which the owner finds under **Deployments** in the Cloudflare dashboard.
 - If a framework (React, Astro, etc.) is ever added, add a build command in Cloudflare and point `assets.directory` in `wrangler.jsonc` at the build output folder (for example `./dist`).
 
 ## How we work
