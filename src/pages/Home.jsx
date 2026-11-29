@@ -94,7 +94,7 @@ export default function Home() {
               <Link key={p.path} to={p.path} className="card pillar">
                 <div className="pillar-top">
                   <span className="pillar-icon"><Icon /></span>
-                  <span className="soon">Soon</span>
+                  {!p.live && <span className="soon">Soon</span>}
                 </div>
                 <h3>{p.label}</h3>
                 <p className="arabic pillar-ar" lang="ar">{p.arabic}</p>
