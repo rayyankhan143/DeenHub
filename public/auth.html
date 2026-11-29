@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in or sign up · DeenHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a href="/" class="logo"><span class="logo-mark">د</span>DeenHub</a>
+      <a href="/" class="btn btn-ghost">← Back home</a>
+    </div>
+  </header>
+
+  <main class="auth">
+    <div class="card auth-card">
+      <div class="tabs">
+        <button class="tab" data-tab="login" type="button">Log in</button>
+        <button class="tab" data-tab="signup" type="button">Sign up</button>
+      </div>
+
+      <form id="login" novalidate>
+        <h1>Welcome back</h1>
+        <p class="sub">Assalamu alaikum! Log in to continue.</p>
+        <label class="field"><span>Email</span><input type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label class="field"><span>Password</span><input type="password" autocomplete="current-password" placeholder="••••••••"></label>
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+
+      <form id="signup" novalidate hidden>
+        <h1>Create your account</h1>
+        <p class="sub">Join DeenHub. It’s free.</p>
+        <label class="field"><span>Name</span><input type="text" autocomplete="name" placeholder="Your name"></label>
+        <label class="field"><span>Email</span><input type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label class="field"><span>Password</span><input type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+        <button class="btn btn-primary" type="submit">Sign up</button>
+      </form>
+
+      <div class="notice" role="status">Accounts aren’t live yet. We’re still building this part, in shaa Allah. Check back soon!</div>
+    </div>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    const notice = document.querySelector(".notice");
+    function show(name) {
+      if (name !== "signup") name = "login";
+      tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      document.getElementById("login").hidden = name !== "login";
+      document.getElementById("signup").hidden = name !== "signup";
+      notice.classList.remove("show");
+    }
+    tabs.forEach(t => t.addEventListener("click", () => { history.replaceState(null, "", "#" + t.dataset.tab); show(t.dataset.tab); }));
+    document.querySelectorAll("form").forEach(f => f.addEventListener("submit", e => { e.preventDefault(); notice.classList.add("show"); }));
+    show(location.hash.slice(1));
+  </script>
+</body>
+</html>
