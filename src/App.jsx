@@ -7,6 +7,7 @@ import Join from "./pages/Join.jsx";
 import Admin from "./pages/Admin.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import QuranTab from "./quran/QuranTab.jsx";
+import Hadith from "./hadith/Hadith.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -25,7 +26,8 @@ export default function App() {
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/home" element={<Home />} />
         <Route path="/quran/*" element={<QuranTab />} />
-        {PILLARS.filter((p) => p.path !== "/quran").map((p) => (
+        <Route path="/hadith/*" element={<Hadith />} />
+        {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}
         <Route path="/admin" element={<RequireAuth admin><Admin /></RequireAuth>} />
