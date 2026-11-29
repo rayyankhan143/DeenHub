@@ -1,83 +1,77 @@
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Logo, ThemeToggle } from "../components/Layout.jsx";
+import { useAuth } from "../state/auth.jsx";
 
-const LOGIN_NOTICE = "Accounts aren’t live yet. We’re still building this part, in shaa Allah. Check back soon!";
-
-export default function Join() {
-  const { hash } = useLocation();
+// Log in and sign up. After either one, the app opens.
+export default function Join({ mode }) {
+  const { login, signup } = useAuth();
   const navigate = useNavigate();
-  const tab = hash === "#login" ? "login" : "signup";
-  const [notice, setNotice] = useState("");
-  const [name, setName] = useState("");
+  const [params] = useSearchParams();
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
 
-  useEffect(() => setNotice(""), [tab]);
+  const nextParam = params.get("next");
+  const next = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/home";
+  const withNext = (path) => (nextParam ? `${path}?next=${encodeURIComponent(nextParam)}` : path);
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const isLogin = mode === "login";
 
-  function show(next) {
-    navigate({ pathname: "/join", hash: next }, { replace: true });
-  }
-
-  // Sign up: for now only the name is saved to the database.
-  // Email and password are not stored until real accounts are built.
-  async function signUp(e) {
+  async function submit(e) {
     e.preventDefault();
-    const clean = name.trim();
-    if (!clean) return setNotice("Please enter your name.");
+    setError("");
+    const email = form.email.trim();
+    if (!isLogin && !form.name.trim()) return setError("Please enter your name.");
+    if (!email) return setError("Please enter your email.");
+    if (!form.password) return setError("Please enter your password.");
+    if (!isLogin && form.password.length < 8) return setError("Your password needs at least 8 characters.");
     setBusy(true);
-    setNotice("Saving…");
     try {
-      const res = await fetch("/api/names", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: clean }),
-      });
-      const data = await res.json().catch(() => ({}));
-      setNotice(
-        res.ok
-          ? `JazakAllahu khayran, ${data.name}! Your name is saved. You are member #${data.total}. Full accounts are coming soon, in shaa Allah.`
-          : data.error || "Something went wrong. Please try again."
-      );
-    } catch {
-      setNotice("Couldn’t reach the server. Please try again.");
-    } finally {
+      if (isLogin) await login(email, form.password);
+      else await signup(form.name.trim(), email, form.password);
+      navigate(next, { replace: true });
+    } catch (err) {
+      setError(err.message);
       setBusy(false);
     }
   }
 
   return (
-    <section className="auth">
-      <div className="card auth-card">
-        <div className="tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === "login"} className={"tab" + (tab === "login" ? " active" : "")} onClick={() => show("login")}>
-            Log in
-          </button>
-          <button type="button" role="tab" aria-selected={tab === "signup"} className={"tab" + (tab === "signup" ? " active" : "")} onClick={() => show("signup")}>
-            Sign up
-          </button>
+    <div className="join-page">
+      <header className="landing-header">
+        <div className="wrap landing-nav">
+          <Logo />
+          <ThemeToggle />
         </div>
+      </header>
 
-        {tab === "login" ? (
-          <form noValidate onSubmit={(e) => { e.preventDefault(); setNotice(LOGIN_NOTICE); }}>
-            <h1>Welcome back</h1>
-            <p className="muted">Assalamu alaikum! Log in to continue.</p>
-            <label className="field"><span>Email</span><input type="email" autoComplete="email" placeholder="you@example.com" /></label>
-            <label className="field"><span>Password</span><input type="password" autoComplete="current-password" placeholder="••••••••" /></label>
-            <button className="btn btn-primary btn-block" type="submit">Log in</button>
-          </form>
-        ) : (
-          <form noValidate onSubmit={signUp}>
-            <h1>Create your account</h1>
-            <p className="muted">Join DeenHub. It’s free.</p>
-            <label className="field"><span>Name</span><input type="text" autoComplete="name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} /></label>
-            <label className="field"><span>Email</span><input type="email" autoComplete="email" placeholder="you@example.com" /></label>
-            <label className="field"><span>Password</span><input type="password" autoComplete="new-password" placeholder="At least 8 characters" /></label>
-            <button className="btn btn-primary btn-block" type="submit" disabled={busy}>Sign up</button>
-          </form>
-        )}
+      <main className="auth">
+        <div className="card auth-card">
+          <div className="tabs" role="tablist">
+            <Link to={withNext("/login")} replace role="tab" aria-selected={isLogin} className={"tab" + (isLogin ? " active" : "")}>Log in</Link>
+            <Link to={withNext("/signup")} replace role="tab" aria-selected={!isLogin} className={"tab" + (!isLogin ? " active" : "")}>Sign up</Link>
+          </div>
 
-        {notice && <div className="notice" role="status">{notice}</div>}
-        <p className="muted small center">You don’t need an account to use DeenHub. Your progress is saved on this device.</p>
-      </div>
-    </section>
+          <form noValidate onSubmit={submit} key={mode}>
+            <h1>{isLogin ? "Welcome back" : "Create your account"}</h1>
+            <p className="muted">{isLogin ? "Assalamu alaikum! Log in to continue." : "Join DeenHub. It’s free."}</p>
+            {!isLogin && (
+              <label className="field"><span>Name</span><input type="text" autoComplete="name" placeholder="Your name" value={form.name} onChange={set("name")} maxLength={100} /></label>
+            )}
+            <label className="field"><span>Email</span><input type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={set("email")} maxLength={200} /></label>
+            <label className="field"><span>Password</span><input type="password" autoComplete={isLogin ? "current-password" : "new-password"} placeholder={isLogin ? "••••••••" : "At least 8 characters"} value={form.password} onChange={set("password")} maxLength={200} /></label>
+            <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
+              {busy ? "Please wait…" : isLogin ? "Log in" : "Sign up"}
+            </button>
+          </form>
+
+          {error && <div className="notice" role="alert">{error}</div>}
+          <p className="muted small center">
+            {isLogin ? <>New here? <Link className="accent" to={withNext("/signup")}>Create an account</Link></> : <>Already joined? <Link className="accent" to={withNext("/login")}>Log in</Link></>}
+          </p>
+        </div>
+      </main>
+    </div>
   );
 }

@@ -1,22 +1,32 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
+import Landing from "./pages/Landing.jsx";
 import Home from "./pages/Home.jsx";
 import ComingSoon from "./pages/ComingSoon.jsx";
 import Join from "./pages/Join.jsx";
+import Admin from "./pages/Admin.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { PILLARS } from "./tabs.js";
+import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Home />} />
+      {/* Public: visitors see only the landing page and log in / sign up */}
+      <Route path="/" element={<GuestOnly><Landing /></GuestOnly>} />
+      <Route path="/login" element={<GuestOnly><Join mode="login" /></GuestOnly>} />
+      <Route path="/signup" element={<GuestOnly><Join mode="signup" /></GuestOnly>} />
+      {/* Old addresses of the sign-up page */}
+      <Route path="/join" element={<Navigate to="/signup" replace />} />
+      <Route path="/auth.html" element={<Navigate to="/signup" replace />} />
+
+      {/* The app itself, only after logging in */}
+      <Route element={<RequireAuth><Layout /></RequireAuth>}>
+        <Route path="/home" element={<Home />} />
         {PILLARS.map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}
-        <Route path="join" element={<Join />} />
-        {/* Old address of the sign-up page */}
-        <Route path="auth.html" element={<Join />} />
+        <Route path="/admin" element={<RequireAuth admin><Admin /></RequireAuth>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

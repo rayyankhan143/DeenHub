@@ -19,11 +19,16 @@ DeenHub is an Islamic website. The idea and features are still being decided wit
   - `index.html` + `src/` hold the app. `src/main.jsx` starts it, `src/App.jsx` lists the pages, `src/components/Layout.jsx` is the shell (sidebar on desktop, bottom bar under 768px, light/dark switch).
   - `src/tabs.js` lists the five tabs (Quran, Hadith, Duas, Sunnah, QuranBuddy). Each one is a "coming soon" page until its piece is built.
   - `src/state/userState.jsx` keeps the visitor's settings and progress in the browser's localStorage under `deenhub_user_state` (the layout from the owner's blueprint). Daily items reset each new day.
-  - `src/pages/Join.jsx` is the log in / sign up page (`/join`; the old `/auth.html` still works).
+  - **Who sees what**: visitors see only the landing page (`/`, `src/pages/Landing.jsx`) and log in / sign up (`/login`, `/signup`, `src/pages/Join.jsx`; old `/join` and `/auth.html` redirect there). Everything else (`/home`, the five tabs, `/admin`) needs a login. `src/state/auth.jsx` has `useAuth()`, `RequireAuth` and `GuestOnly`; new app pages go inside the `RequireAuth` + `Layout` route in `src/App.jsx`.
+  - `src/pages/Admin.jsx` (`/admin`, admins only) is the base for future admin tools. It shows account numbers and the newest accounts.
   - `public/` holds files copied as they are: icons, `manifest.webmanifest`, `sw.js` (offline support).
   - `npm run build` builds everything into `dist/`. Never edit `dist/`.
 - **Hosting**: Cloudflare Workers, serving `dist/` as static assets. The Worker is named `deenhub`. Unknown addresses load the app (`single-page-application` mode), which shows its own "page not found".
-- **Database**: Cloudflare D1, named `deenhub-db`, connected as `DB` in `wrangler.jsonc`. A small Worker script, `worker/index.js`, handles `/api/*` (for now `POST /api/names` saves a name, `GET /api/names` returns only the count) and creates the `names` table if it is missing. The sign-up form saves only the name; email and password are not stored yet.
+- **Database**: Cloudflare D1, named `deenhub-db`, connected as `DB` in `wrangler.jsonc`. A small Worker script, `worker/index.js`, handles `/api/*` and creates its tables if missing:
+  - Accounts: `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/me`. Tables `users` (passwords stored only as salted PBKDF2-SHA256 hashes, 100,000 rounds, the Workers maximum) and `sessions` (only a SHA-256 of the session token is stored; the browser holds it in an HttpOnly cookie `dh_session` for 30 days).
+  - The **first account ever created becomes the admin** (`role = 'admin'`). To make someone else admin for now, run in the D1 console: `UPDATE users SET role = 'admin' WHERE email = '...'`.
+  - `GET /api/admin/stats` (admins only) feeds the admin page.
+  - Old name-only sign-up, `POST/GET /api/names` (table `names`), is kept for old links; the app no longer uses it.
 - **Config**: `wrangler.jsonc`. Its `build.command` runs `npm install` and `npm run build` before every deploy and preview upload, so no build command is needed in the Cloudflare dashboard. It also sets the assets folder, turns on the `workers.dev` production URL and turns on preview URLs.
 - **Cloudflare builds are connected to this GitHub repo**:
   - **Production**: branch `main`, deploy command `npx wrangler deploy`. Every change to `main` goes live.

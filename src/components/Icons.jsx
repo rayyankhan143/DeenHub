@@ -41,3 +41,6 @@ export const UserIcon = (p) => (
 export const CheckIcon = (p) => (
   <svg {...base} {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
 );
+export const ShieldIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg>
+);
