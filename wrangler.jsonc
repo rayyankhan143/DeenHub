@@ -6,6 +6,8 @@
   "workers_dev": true,
   // Preview links for test builds from other branches
   "preview_urls": true,
+  // Needed by Cloudflare's preview builds (`npx wrangler preview`). Empty is fine.
+  "previews": {},
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"
