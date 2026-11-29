@@ -15,16 +15,19 @@ DeenHub is an Islamic website. The idea and features are still being decided wit
 
 ## How the site is built and hosted
 
-- **Plain static site**: HTML, CSS and JavaScript in the `public/` folder. No framework and no build step (yet).
-  - `public/index.html` is the home page.
-  - `public/404.html` is the "page not found" page.
-- **Hosting**: Cloudflare Workers, serving `public/` as static assets. The Worker is named `deenhub`.
-- **Database**: Cloudflare D1, named `deenhub-db`, connected as `DB` in `wrangler.jsonc`. A small Worker script, `src/index.js`, handles `/api/*` (for now `POST /api/names` saves a name, `GET /api/names` returns only the count) and creates the `names` table if it is missing. Every other request goes straight to `public/`. The sign-up form saves only the name; email and password are not stored yet.
-- **Config**: `wrangler.jsonc`. It sets the assets folder, turns on the `workers.dev` production URL and turns on preview URLs.
+- **React app built with Vite** (a "PWA": it can be installed on a phone and opens offline).
+  - `index.html` + `src/` hold the app. `src/main.jsx` starts it, `src/App.jsx` lists the pages, `src/components/Layout.jsx` is the shell (sidebar on desktop, bottom bar under 768px, light/dark switch).
+  - `src/tabs.js` lists the five tabs (Quran, Hadith, Duas, Sunnah, QuranBuddy). Each one is a "coming soon" page until its piece is built.
+  - `src/state/userState.jsx` keeps the visitor's settings and progress in the browser's localStorage under `deenhub_user_state` (the layout from the owner's blueprint). Daily items reset each new day.
+  - `src/pages/Join.jsx` is the log in / sign up page (`/join`; the old `/auth.html` still works).
+  - `public/` holds files copied as they are: icons, `manifest.webmanifest`, `sw.js` (offline support).
+  - `npm run build` builds everything into `dist/`. Never edit `dist/`.
+- **Hosting**: Cloudflare Workers, serving `dist/` as static assets. The Worker is named `deenhub`. Unknown addresses load the app (`single-page-application` mode), which shows its own "page not found".
+- **Database**: Cloudflare D1, named `deenhub-db`, connected as `DB` in `wrangler.jsonc`. A small Worker script, `worker/index.js`, handles `/api/*` (for now `POST /api/names` saves a name, `GET /api/names` returns only the count) and creates the `names` table if it is missing. The sign-up form saves only the name; email and password are not stored yet.
+- **Config**: `wrangler.jsonc`. Its `build.command` runs `npm install` and `npm run build` before every deploy and preview upload, so no build command is needed in the Cloudflare dashboard. It also sets the assets folder, turns on the `workers.dev` production URL and turns on preview URLs.
 - **Cloudflare builds are connected to this GitHub repo**:
   - **Production**: branch `main`, deploy command `npx wrangler deploy`. Every change to `main` goes live.
   - **Preview**: every other branch, deploy command `npx wrangler preview` (set in the dashboard under Settings → Build → Previews Base; needs the `previews` block in `wrangler.jsonc`). Each push gets its own preview link, which the owner finds under **Deployments** in the Cloudflare dashboard.
-- If a framework (React, Astro, etc.) is ever added, add a build command in Cloudflare and point `assets.directory` in `wrangler.jsonc` at the build output folder (for example `./dist`).
 
 ## How we work
 
@@ -41,18 +44,19 @@ Before pushing, check the site still deploys:
 npx wrangler deploy --dry-run
 ```
 
-It should say it read the files from the `public` assets directory, with no errors.
+It should run the build, then say it read the files from the `dist` assets directory, with no errors.
 
 ## Design notes
 
-- The current page uses a calm green accent (`#1f6f50` light, `#5cc796` dark) on a warm off-white or near-black background, and follows the visitor's light or dark mode.
+- Emerald accent (`#1f6f50` light, `#5cc796` dark), warm ivory background in light mode, slate/charcoal in dark mode, amber (`--amber`) for highlights. Colours live as variables at the top of `src/styles.css`. Theme follows the visitor's system setting on the first visit, then the switch in the corner. Fonts: Inter for the interface, Amiri Quran for Arabic (class `arabic`).
 - Pages must work well on phones.
 - Treat Islamic content with care: Quran text, hadith and translations must come from reliable, properly attributed sources. Never invent or paraphrase them as if they were exact quotes.
 
 ## History
 
 - The first Cloudflare deploys failed with "Could not detect a directory containing static files" because the repo only had a README. Fixed by adding `wrangler.jsonc` and the `public/` folder.
-- Production and preview URLs are set up and working. The placeholder page is live.
+- Production and preview URLs are set up and working.
+- The owner's full blueprint is split into 5 pieces: 1 Foundation (app shell, done), 2 Quran, 3 Hadith, 4 Duas and Sunnah, 5 QuranBuddy (needs a paid AI key).
 - Preview builds failed because Cloudflare's preview deploy command (`npx wrangler preview`) needs a `previews` block in `wrangler.jsonc`. Fixed by adding `"previews": {}`.
 - In Cloudflare, "Retry build" re-runs a build with the settings it had at the time. After changing build settings, push a new commit to get a build that uses them.
 - Preview builds then failed with "The name in your wrangler.jsonc file (deenhub) must match the name of your Worker". That means the Cloudflare build connection points at an old copy of the Worker, not that the name is wrong. Fix: in Settings → Build, disconnect the Git repository and connect it again.

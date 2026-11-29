@@ -1,4 +1,4 @@
-// DeenHub Worker: serves the site from public/ and a tiny API for saving names.
+// DeenHub Worker: serves the app from dist/ and a tiny API for saving names.
 // The database is Cloudflare D1, connected in wrangler.jsonc as "DB".
 
 const SETUP = `CREATE TABLE IF NOT EXISTS names (
@@ -47,7 +47,7 @@ export default {
       return json({ error: "Method not allowed" }, 405);
     }
 
-    // Everything else is a normal page or file from public/.
+    // Everything else is the app or a file from dist/.
     return env.ASSETS.fetch(request);
   },
 };

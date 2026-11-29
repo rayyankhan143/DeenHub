@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DeenHub · Grow closer to your Deen</title>
+  <meta name="description" content="DeenHub brings the Quran, Hadith, Duas, Sunnah habits and a careful study helper together in one calm, ad-free app.">
+  <meta name="theme-color" content="#1f6f50">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    // Apply the saved (or system) theme before the page draws, so there is no flash.
+    (function () {
+      var theme;
+      try { theme = JSON.parse(localStorage.getItem("deenhub_user_state")).settings.theme; } catch (e) {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>DeenHub needs JavaScript turned on.</noscript>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
