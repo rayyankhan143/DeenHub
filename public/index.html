@@ -3,21 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DeenHub</title>
-  <style>
-    :root { --bg: #f7f5ef; --fg: #1d2a24; --accent: #1f6f50; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #111814; --fg: #e8eee9; --accent: #5cc796; } }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
-           font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); text-align: center; }
-    h1 { font-size: clamp(2.5rem, 8vw, 4rem); margin: 0 0 .5rem; color: var(--accent); }
-    p { font-size: 1.15rem; max-width: 36rem; line-height: 1.6; margin: 0 auto; }
-  </style>
+  <title>DeenHub · Grow closer to your Deen</title>
+  <meta name="description" content="DeenHub brings the Quran, Hadith, Adhkar and friendly Islamic competitions together in one place.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a href="/" class="logo"><span class="logo-mark">د</span>DeenHub</a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#join">Join</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="/auth.html#login" class="btn btn-ghost">Log in</a>
+        <a href="/auth.html#signup" class="btn btn-primary">Sign up</a>
+      </div>
+    </div>
+  </header>
+
   <main>
-    <h1>DeenHub</h1>
-    <p>Assalamu alaikum! The site is live and under construction. Check back soon.</p>
+    <section class="hero">
+      <div class="wrap">
+        <span class="badge">Coming soon, in shaa Allah</span>
+        <h1>Everything for your <span>Deen</span>, in one place</h1>
+        <p class="lead">Read the Quran, learn from Hadith, keep up your daily Adhkar and join friendly competitions with Muslims around the world.</p>
+        <div class="hero-cta">
+          <a href="/auth.html#signup" class="btn btn-primary">Create a free account</a>
+          <a href="#features" class="btn btn-ghost">Explore features</a>
+        </div>
+
+        <figure class="verse">
+          <div class="ar">أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</div>
+          <p class="en">“Unquestionably, by the remembrance of Allah hearts are assured.”</p>
+          <figcaption class="ref">Surah Ar-Ra‘d 13:28 · Sahih International</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>What you’ll find on DeenHub</h2>
+          <p>Simple tools to help you stay connected to the Quran and Sunnah every day.</p>
+        </div>
+        <div class="features">
+          <article class="card">
+            <div class="icon">📖</div>
+            <h3>Quran<span class="soon">Soon</span></h3>
+            <p>Read and listen to the Quran with translations, and pick up right where you left off.</p>
+          </article>
+          <article class="card">
+            <div class="icon">📜</div>
+            <h3>Hadith<span class="soon">Soon</span></h3>
+            <p>Explore authentic Hadith collections, organised by topic and easy to search.</p>
+          </article>
+          <article class="card">
+            <div class="icon">📿</div>
+            <h3>Adhkar<span class="soon">Soon</span></h3>
+            <p>Morning, evening and daily adhkar with a counter to help you stay consistent.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🏆</div>
+            <h3>Competitions<span class="soon">Soon</span></h3>
+            <p>Join quizzes and challenges, earn points and motivate each other towards good.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>How it works</h2>
+          <p>Getting started takes less than a minute.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><h3>Create your account</h3><p>Sign up for free and set up your profile.</p></div>
+          <div class="step"><h3>Build your routine</h3><p>Choose what to read, learn and remember each day.</p></div>
+          <div class="step"><h3>Grow together</h3><p>Track your progress and join competitions with others.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="join">
+      <div class="wrap">
+        <div class="cta-band">
+          <h2>Be among the first to join</h2>
+          <p>DeenHub is launching soon. Create your account and we’ll let you know when it’s ready.</p>
+          <a href="/auth.html#signup" class="btn">Sign up free</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 DeenHub</span>
+      <span>Made with care for the Ummah</span>
+    </div>
+  </footer>
 </body>
 </html>
