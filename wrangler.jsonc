@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "deenhub",
   "compatibility_date": "2026-11-01",
+  // Small Worker script for the /api/... routes (everything else is public/)
+  "main": "src/index.js",
   // Production site: deenhub.<your-subdomain>.workers.dev
   "workers_dev": true,
   // Preview links for test builds from other branches
@@ -10,6 +12,17 @@
   "previews": {},
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    // Send /api/... to the Worker script first, pages go straight to public/
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page"
-  }
+  },
+  // The database (Cloudflare D1) that stores names
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "deenhub-db",
+      "database_id": "b1a55ab5-c21d-48ef-96c3-5620f977ec62"
+    }
+  ]
 }
