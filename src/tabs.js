@@ -8,6 +8,7 @@ export const PILLARS = [
     arabic: "القرآن الكريم",
     icon: QuranIcon,
     piece: 2,
+    live: true, // built: src/quran/
     blurb: "Read and listen to all 114 Surahs with translation.",
     coming: [
       "All 114 Surahs and 30 Juz, with instant search",
