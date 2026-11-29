@@ -1,0 +1,43 @@
+// Simple line icons (inline SVG, no icon library needed).
+const base = {
+  width: 22,
+  height: 22,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+};
+
+export const HomeIcon = (p) => (
+  <svg {...base} {...p}><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V20h5v-6h4v6h5V9.5" /></svg>
+);
+export const QuranIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" /><path d="M12 6.5v13" /></svg>
+);
+export const HadithIcon = (p) => (
+  <svg {...base} {...p}><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M15 3v4h4" /><path d="M9 12h6M9 16h6" /></svg>
+);
+export const DuasIcon = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="5" r="1.6" /><circle cx="17.5" cy="8" r="1.6" /><circle cx="18.5" cy="14" r="1.6" /><circle cx="6.5" cy="8" r="1.6" /><circle cx="5.5" cy="14" r="1.6" /><path d="M8 17.5c1 1.6 2.4 2.5 4 2.5s3-.9 4-2.5" /><path d="M12 20v2" /></svg>
+);
+export const SunnahIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 21c-4-2.5-7-6-7-10a7 7 0 0 1 14 0c0 4-3 7.5-7 10Z" /><path d="m9 11 2 2 4-4" /></svg>
+);
+export const BuddyIcon = (p) => (
+  <svg {...base} {...p}><path d="M4 5h16v11H9l-5 4V5Z" /><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01" strokeWidth="2.6" /></svg>
+);
+export const SunIcon = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+);
+export const MoonIcon = (p) => (
+  <svg {...base} {...p}><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" /></svg>
+);
+export const UserIcon = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+);
+export const CheckIcon = (p) => (
+  <svg {...base} {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+);
