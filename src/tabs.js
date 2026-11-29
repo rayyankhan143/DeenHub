@@ -69,4 +69,4 @@ export const PILLARS = [
   },
 ];
 
-export const HOME = { path: "/", label: "Home", icon: HomeIcon };
+export const HOME = { path: "/home", label: "Home", icon: HomeIcon };

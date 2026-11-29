@@ -1,15 +1,16 @@
-import { NavLink, Link, Outlet, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../state/auth.jsx";
 import { HOME, PILLARS } from "../tabs.js";
 import { useUserState } from "../state/userState.jsx";
-import { MoonIcon, SunIcon, UserIcon } from "./Icons.jsx";
+import { MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 
 const NAV = [HOME, ...PILLARS];
 
-export function Logo() {
+export function Logo({ to = "/" }) {
   return (
-    <Link to="/" className="logo" aria-label="DeenHub home">
+    <Link to={to} className="logo" aria-label="DeenHub home">
       <span className="logo-mark" aria-hidden="true">
         <img src="/icon.svg" alt="" width="34" height="34" />
       </span>
@@ -48,8 +49,53 @@ function NavItem({ item, compact }) {
   );
 }
 
+function useLogout() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  return async () => {
+    await logout();
+    navigate("/", { replace: true });
+  };
+}
+
+function AccountMenu() {
+  const { user } = useAuth();
+  const doLogout = useLogout();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+
+  return (
+    <div className="account" ref={ref}>
+      <button type="button" className="icon-btn" aria-label="Your account" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <UserIcon />
+      </button>
+      {open && (
+        <div className="account-menu card" role="menu">
+          <p className="account-name">{user?.name}</p>
+          <p className="muted small account-email">{user?.email}</p>
+          {user?.role === "admin" && (
+            <Link to="/admin" className="account-link" role="menuitem"><ShieldIcon width={18} height={18} /> Admin</Link>
+          )}
+          <button type="button" className="btn btn-ghost btn-block" role="menuitem" onClick={doLogout}>Log out</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Layout() {
   const { pathname } = useLocation();
+  const { user } = useAuth();
+  const doLogout = useLogout();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -59,24 +105,31 @@ export default function Layout() {
     <div className="shell">
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar-head">
-          <Logo />
+          <Logo to="/home" />
           <ThemeToggle />
         </div>
         <nav className="sidebar-nav">
           {NAV.map((item) => (
             <NavItem key={item.path} item={item} />
           ))}
+          {user?.role === "admin" && <NavItem item={{ path: "/admin", label: "Admin", icon: ShieldIcon }} />}
         </nav>
         <div className="sidebar-foot">
-          <Link to="/join" className="btn btn-primary btn-block">Join DeenHub</Link>
-          <p className="sidebar-note">Free and ad-free. Your progress stays on this device.</p>
+          <div className="sidebar-user">
+            <span className="avatar" aria-hidden="true">{(user?.name || "?").trim().charAt(0).toUpperCase()}</span>
+            <div className="sidebar-user-text">
+              <strong>{user?.name}</strong>
+              <span className="muted small">{user?.email}</span>
+            </div>
+          </div>
+          <button type="button" className="btn btn-ghost btn-block" onClick={doLogout}>Log out</button>
         </div>
       </aside>
 
       <header className="topbar">
-        <Logo />
+        <Logo to="/home" />
         <div className="topbar-actions">
-          <Link to="/join" className="icon-btn" aria-label="Join or log in"><UserIcon /></Link>
+          <AccountMenu />
           <ThemeToggle />
         </div>
       </header>

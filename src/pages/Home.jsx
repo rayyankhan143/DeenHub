@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { PILLARS } from "../tabs.js";
 import { useUserState } from "../state/userState.jsx";
 import { CheckIcon } from "../components/Icons.jsx";
+import { useAuth } from "../state/auth.jsx";
 
 const PRAYERS = [
   ["fajr", "Fajr", "الفجر"],
@@ -58,10 +59,12 @@ function TodayCard() {
 }
 
 export default function Home() {
+  const { user } = useAuth();
+  const first = (user?.name || "").trim().split(/\s+/)[0];
   return (
     <>
       <section className="hero">
-        <span className="badge">Assalamu alaikum · {greeting()}</span>
+        <span className="badge">Assalamu alaikum{first ? `, ${first}` : ""} · {greeting()}</span>
         <h1>
           Everything for your <span className="accent">Deen</span>, in one place
         </h1>
@@ -100,12 +103,6 @@ export default function Home() {
             );
           })}
         </div>
-      </section>
-
-      <section className="cta-band">
-        <h2>Be among the first to join</h2>
-        <p>Add your name and we’ll welcome you as soon as accounts are ready.</p>
-        <Link to="/join#signup" className="btn btn-light">Sign up free</Link>
       </section>
 
       <footer className="foot">

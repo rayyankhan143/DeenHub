@@ -1,50 +1,267 @@
-// DeenHub Worker: serves the app from dist/ and a tiny API for saving names.
+// DeenHub Worker: serves the app from dist/ and a small API.
 // The database is Cloudflare D1, connected in wrangler.jsonc as "DB".
+//
+//   POST /api/signup   {name, email, password}  -> creates an account and logs in
+//   POST /api/login    {email, password}        -> logs in
+//   POST /api/logout                            -> logs out
+//   GET  /api/me                                -> who is logged in (or null)
+//   GET  /api/admin/stats                       -> numbers for the admin page (admins only)
+//   POST /api/names, GET /api/names             -> old name-only sign-up (kept for links that still use it)
+//
+// Passwords are never stored. We keep a salted PBKDF2-SHA256 hash instead.
+// The very first account created becomes the admin.
 
-const SETUP = `CREATE TABLE IF NOT EXISTS names (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  created_at TEXT DEFAULT CURRENT_TIMESTAMP
-)`;
+const SESSION_COOKIE = "dh_session";
+const SESSION_DAYS = 30;
+const PBKDF2_ITERATIONS = 100000; // the most Cloudflare Workers allows
 
-function json(data, status = 200) {
+const SETUP = [
+  `CREATE TABLE IF NOT EXISTS names (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    password_salt TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    last_login_at TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  )`,
+];
+
+let setupDone = false;
+async function ensureTables(env) {
+  if (setupDone) return;
+  await env.DB.batch(SETUP.map((sql) => env.DB.prepare(sql)));
+  setupDone = true;
+}
+
+function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", ...headers },
   });
 }
+
+// ---------- small crypto helpers ----------
+const enc = new TextEncoder();
+const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const randomHex = (bytes) => toHex(crypto.getRandomValues(new Uint8Array(bytes)));
+
+async function hashPassword(password, saltHex) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const salt = new Uint8Array(saltHex.match(/../g).map((h) => parseInt(h, 16)));
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: PBKDF2_ITERATIONS },
+    key,
+    256
+  );
+  return toHex(bits);
+}
+
+async function sha256(text) {
+  return toHex(await crypto.subtle.digest("SHA-256", enc.encode(text)));
+}
+
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+// ---------- sessions ----------
+function readCookie(request, name) {
+  const header = request.headers.get("cookie") || "";
+  for (const part of header.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === name) return v.join("=");
+  }
+  return null;
+}
+
+function sessionCookie(token, maxAgeSeconds) {
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
+}
+
+async function startSession(env, userId) {
+  const token = randomHex(32);
+  const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
+  await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
+    .bind(await sha256(token), userId, expires)
+    .run();
+  await env.DB.prepare("UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").bind(userId).run();
+  return sessionCookie(token, SESSION_DAYS * 86400);
+}
+
+async function currentUser(request, env) {
+  const token = readCookie(request, SESSION_COOKIE);
+  if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
+  return env.DB.prepare(
+    `SELECT u.id, u.name, u.email, u.role, u.created_at
+       FROM sessions s JOIN users u ON u.id = s.user_id
+      WHERE s.token_hash = ? AND s.expires_at > ?`
+  )
+    .bind(await sha256(token), new Date().toISOString())
+    .first();
+}
+
+const publicUser = (u) => (u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at } : null);
+
+async function readJson(request) {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// ---------- routes ----------
+async function signup(request, env) {
+  const body = await readJson(request);
+  const name = String(body?.name ?? "").trim();
+  const email = String(body?.email ?? "").trim().toLowerCase();
+  const password = String(body?.password ?? "");
+  if (!name || name.length > 100) return json({ error: "Please enter your name (up to 100 letters)." }, 400);
+  if (!EMAIL_RE.test(email) || email.length > 200) return json({ error: "Please enter a valid email address." }, 400);
+  if (password.length < 8 || password.length > 200) return json({ error: "Your password needs at least 8 characters." }, 400);
+
+  const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  if (exists) return json({ error: "An account with this email already exists. Try logging in." }, 409);
+
+  const salt = randomHex(16);
+  const hash = await hashPassword(password, salt);
+  const { total } = await env.DB.prepare("SELECT COUNT(*) AS total FROM users").first();
+  const role = total === 0 ? "admin" : "user";
+  let result;
+  try {
+    result = await env.DB.prepare(
+      "INSERT INTO users (name, email, password_hash, password_salt, role) VALUES (?, ?, ?, ?, ?)"
+    )
+      .bind(name, email, hash, salt, role)
+      .run();
+  } catch {
+    return json({ error: "An account with this email already exists. Try logging in." }, 409);
+  }
+  const id = result.meta.last_row_id;
+  const cookie = await startSession(env, id);
+  const user = await env.DB.prepare("SELECT id, name, email, role, created_at FROM users WHERE id = ?").bind(id).first();
+  return json({ user: publicUser(user) }, 201, { "set-cookie": cookie });
+}
+
+async function login(request, env) {
+  const body = await readJson(request);
+  const email = String(body?.email ?? "").trim().toLowerCase();
+  const password = String(body?.password ?? "");
+  const wrong = json({ error: "That email and password don’t match. Please try again." }, 401);
+  if (!email || !password || password.length > 200) return wrong;
+
+  const user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
+  if (!user) {
+    await hashPassword(password, randomHex(16)); // same timing whether or not the email exists
+    return wrong;
+  }
+  const hash = await hashPassword(password, user.password_salt);
+  if (!safeEqual(hash, user.password_hash)) return wrong;
+
+  const cookie = await startSession(env, user.id);
+  return json({ user: publicUser(user) }, 200, { "set-cookie": cookie });
+}
+
+async function logout(request, env) {
+  const token = readCookie(request, SESSION_COOKIE);
+  if (token && /^[0-9a-f]{64}$/.test(token)) {
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(token)).run();
+  }
+  return json({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });
+}
+
+async function adminStats(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: "Please log in." }, 401);
+  if (user.role !== "admin") return json({ error: "Admins only." }, 403);
+
+  const now = new Date().toISOString();
+  const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().replace("T", " ").slice(0, 19);
+  const [users, newThisWeek, activeSessions, names, recent] = await env.DB.batch([
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE created_at >= ?").bind(weekAgo),
+    env.DB.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE expires_at > ?").bind(now),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM names"),
+    env.DB.prepare(
+      "SELECT id, name, email, role, created_at, last_login_at FROM users ORDER BY id DESC LIMIT 50"
+    ),
+  ]);
+  // Tidy up expired sessions while we're here.
+  await env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now).run();
+
+  return json({
+    totals: {
+      users: users.results[0].n,
+      new_this_week: newThisWeek.results[0].n,
+      logged_in: activeSessions.results[0].n,
+      early_names: names.results[0].n,
+    },
+    recent_users: recent.results,
+  });
+}
+
+async function names(request, env) {
+  if (request.method === "POST") {
+    const body = await readJson(request);
+    if (!body) return json({ error: "Send JSON like {\"name\": \"Aisha\"}" }, 400);
+    const name = String(body?.name ?? "").trim();
+    if (!name || name.length > 100) return json({ error: "Please enter a name (up to 100 letters)." }, 400);
+    await env.DB.prepare("INSERT INTO names (name) VALUES (?)").bind(name).run();
+    const { total } = await env.DB.prepare("SELECT COUNT(*) AS total FROM names").first();
+    return json({ ok: true, name, total }, 201);
+  }
+  // Only the count is public, so nobody can read other people's names.
+  const { total } = await env.DB.prepare("SELECT COUNT(*) AS total FROM names").first();
+  return json({ total });
+}
+
+const ROUTES = {
+  "POST /api/signup": signup,
+  "POST /api/login": login,
+  "POST /api/logout": logout,
+  "GET /api/me": async (request, env) => json({ user: publicUser(await currentUser(request, env)) }),
+  "GET /api/admin/stats": adminStats,
+  "POST /api/names": names,
+  "GET /api/names": names,
+};
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/names") {
-      // Makes sure the table exists (does nothing if it already does).
-      await env.DB.prepare(SETUP).run();
-
+    if (url.pathname.startsWith("/api/")) {
+      const handler = ROUTES[`${request.method} ${url.pathname}`];
+      if (!handler) return json({ error: "Not found" }, 404);
+      // Forms must come from our own site (stops other sites posting on a visitor's behalf).
       if (request.method === "POST") {
-        let body;
-        try {
-          body = await request.json();
-        } catch {
-          return json({ error: "Send JSON like {\"name\": \"Aisha\"}" }, 400);
-        }
-        const name = String(body?.name ?? "").trim();
-        if (!name || name.length > 100) {
-          return json({ error: "Please enter a name (up to 100 letters)." }, 400);
-        }
-        await env.DB.prepare("INSERT INTO names (name) VALUES (?)").bind(name).run();
-        const { total } = await env.DB.prepare("SELECT COUNT(*) AS total FROM names").first();
-        return json({ ok: true, name, total }, 201);
+        const origin = request.headers.get("origin");
+        if (origin && origin !== url.origin) return json({ error: "Not allowed" }, 403);
       }
-
-      if (request.method === "GET") {
-        // Only the count is public, so nobody can read other people's names.
-        const { total } = await env.DB.prepare("SELECT COUNT(*) AS total FROM names").first();
-        return json({ total });
+      try {
+        await ensureTables(env);
+        return await handler(request, env);
+      } catch (err) {
+        console.error("API error", err);
+        return json({ error: "Something went wrong on our side. Please try again." }, 500);
       }
-
-      return json({ error: "Method not allowed" }, 405);
     }
 
     // Everything else is the app or a file from dist/.
