@@ -22,7 +22,7 @@ DeenHub is an Islamic website. The idea and features are still being decided wit
 - **Config**: `wrangler.jsonc`. It sets the assets folder, turns on the `workers.dev` production URL and turns on preview URLs.
 - **Cloudflare builds are connected to this GitHub repo**:
   - **Production**: branch `main`, deploy command `npx wrangler deploy`. Every change to `main` goes live.
-  - **Preview**: every other branch, deploy command `npx wrangler versions upload`. Each push gets its own preview link, which the owner finds under **Deployments** in the Cloudflare dashboard.
+  - **Preview**: every other branch, deploy command `npx wrangler preview` (set in the dashboard under Settings → Build → Previews Base; needs the `previews` block in `wrangler.jsonc`). Each push gets its own preview link, which the owner finds under **Deployments** in the Cloudflare dashboard.
 - If a framework (React, Astro, etc.) is ever added, add a build command in Cloudflare and point `assets.directory` in `wrangler.jsonc` at the build output folder (for example `./dist`).
 
 ## How we work
@@ -52,3 +52,6 @@ It should say it read the files from the `public` assets directory, with no erro
 
 - The first Cloudflare deploys failed with "Could not detect a directory containing static files" because the repo only had a README. Fixed by adding `wrangler.jsonc` and the `public/` folder.
 - Production and preview URLs are set up and working. The placeholder page is live.
+- Preview builds failed because Cloudflare's preview deploy command (`npx wrangler preview`) needs a `previews` block in `wrangler.jsonc`. Fixed by adding `"previews": {}`.
+- In Cloudflare, "Retry build" re-runs a build with the settings it had at the time. After changing build settings, push a new commit to get a build that uses them.
+- Preview builds then failed with "The name in your wrangler.jsonc file (deenhub) must match the name of your Worker". That means the Cloudflare build connection points at an old copy of the Worker, not that the name is wrong. Fix: in Settings → Build, disconnect the Git repository and connect it again.
