@@ -56,7 +56,34 @@
       notice.classList.remove("show");
     }
     tabs.forEach(t => t.addEventListener("click", () => { history.replaceState(null, "", "#" + t.dataset.tab); show(t.dataset.tab); }));
-    document.querySelectorAll("form").forEach(f => f.addEventListener("submit", e => { e.preventDefault(); notice.classList.add("show"); }));
+    const defaultNotice = notice.textContent;
+    document.getElementById("login").addEventListener("submit", e => {
+      e.preventDefault();
+      notice.textContent = defaultNotice;
+      notice.classList.add("show");
+    });
+    // Sign up: for now only the name is saved to the database.
+    // Email and password are not stored until real accounts are built.
+    document.getElementById("signup").addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = e.target.querySelector('input[autocomplete="name"]').value.trim();
+      if (!name) { notice.textContent = "Please enter your name."; notice.classList.add("show"); return; }
+      notice.textContent = "Saving…";
+      notice.classList.add("show");
+      try {
+        const res = await fetch("/api/names", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        notice.textContent = res.ok
+          ? `JazakAllahu khayran, ${data.name}! Your name is saved. You are member #${data.total}. Full accounts are coming soon, in shaa Allah.`
+          : (data.error || "Something went wrong. Please try again.");
+      } catch {
+        notice.textContent = "Couldn’t reach the server. Please try again.";
+      }
+    });
     show(location.hash.slice(1));
   </script>
 </body>

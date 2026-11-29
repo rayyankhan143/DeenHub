@@ -19,6 +19,7 @@ DeenHub is an Islamic website. The idea and features are still being decided wit
   - `public/index.html` is the home page.
   - `public/404.html` is the "page not found" page.
 - **Hosting**: Cloudflare Workers, serving `public/` as static assets. The Worker is named `deenhub`.
+- **Database**: Cloudflare D1, named `deenhub-db`, connected as `DB` in `wrangler.jsonc`. A small Worker script, `src/index.js`, handles `/api/*` (for now `POST /api/names` saves a name, `GET /api/names` returns only the count) and creates the `names` table if it is missing. Every other request goes straight to `public/`. The sign-up form saves only the name; email and password are not stored yet.
 - **Config**: `wrangler.jsonc`. It sets the assets folder, turns on the `workers.dev` production URL and turns on preview URLs.
 - **Cloudflare builds are connected to this GitHub repo**:
   - **Production**: branch `main`, deploy command `npx wrangler deploy`. Every change to `main` goes live.
