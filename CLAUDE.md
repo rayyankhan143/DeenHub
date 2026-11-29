@@ -23,6 +23,10 @@ DeenHub is an Islamic website. The idea and features are still being decided wit
 - **Cloudflare builds are connected to this GitHub repo**:
   - **Production**: branch `main`, deploy command `npx wrangler deploy`. Every change to `main` goes live.
   - **Preview**: every other branch, deploy command `npx wrangler versions upload`. Each push gets its own preview link, which the owner finds under **Deployments** in the Cloudflare dashboard.
+- **Addresses** (no custom domain yet):
+  - Production: https://deenhub.rayyanuzairkhan.workers.dev (always shows `main`).
+  - Preview: each branch gets its own stable link, `https://<branch-name>-deenhub.rayyanuzairkhan.workers.dev` (for example branch `domains` → `domains-deenhub.rayyanuzairkhan.workers.dev`). It updates on every push to that branch. Keep branch names short, lowercase, with dashes only.
+  - If a custom domain is bought later: add `routes` with `custom_domain: true` in `wrangler.jsonc` for production.
 - If a framework (React, Astro, etc.) is ever added, add a build command in Cloudflare and point `assets.directory` in `wrangler.jsonc` at the build output folder (for example `./dist`).
 
 ## How we work
