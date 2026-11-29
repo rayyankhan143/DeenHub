@@ -37,7 +37,8 @@ export function defaultState() {
     settings: {
       theme: systemTheme(),
       quran_font_size: 22,
-      default_translation_id: 131,
+      default_translation_id: 20, // Saheeh International on quran.com
+      quran_show_translation: true,
       preferred_reciter_id: 7,
     },
     progress_tracking: freshProgress(),
