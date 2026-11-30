@@ -22,6 +22,7 @@ export const PILLARS = [
     arabic: "الحديث الشريف",
     icon: HadithIcon,
     piece: 3,
+    live: true,
     blurb: "The six major collections, with a clear grade on every hadith.",
     coming: [
       "Sahih al-Bukhari, Sahih Muslim, Abu Dawud, Tirmidhi, Nasa'i and Ibn Majah",
