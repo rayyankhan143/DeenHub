@@ -29,7 +29,7 @@ DeenHub is an Islamic website. The idea and features are still being decided wit
 - **Database**: Cloudflare D1, named `deenhub-db`, connected as `DB` in `wrangler.jsonc`. A small Worker script, `worker/index.js`, handles `/api/*` and creates its tables if missing:
   - Accounts: `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/me`. Tables `users` (passwords stored only as salted PBKDF2-SHA256 hashes, 100,000 rounds, the Workers maximum) and `sessions` (only a SHA-256 of the session token is stored; the browser holds it in an HttpOnly cookie `dh_session` for 30 days).
   - The **first account ever created becomes the admin** (`role = 'admin'`). To make someone else admin for now, run in the D1 console: `UPDATE users SET role = 'admin' WHERE email = '...'`.
-  - `GET /api/admin/stats` (admins only) feeds the admin page.
+  - `GET /api/admin/stats` (admins only) feeds the admin page. `POST /api/admin/users` (admins only) lets an admin add an account (user or admin, password 6+ characters) from the admin page.
   - Old name-only sign-up, `POST/GET /api/names` (table `names`), is kept for old links; the app no longer uses it.
 - **Config**: `wrangler.jsonc`. Its `build.command` runs `npm install` and `npm run build` before every deploy and preview upload, so no build command is needed in the Cloudflare dashboard. It also sets the assets folder, turns on the `workers.dev` production URL and turns on preview URLs.
 - **Cloudflare builds are connected to this GitHub repo**:

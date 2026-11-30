@@ -6,6 +6,7 @@
 //   POST /api/logout                            -> logs out
 //   GET  /api/me                                -> who is logged in (or null)
 //   GET  /api/admin/stats                       -> numbers for the admin page (admins only)
+//   POST /api/admin/users {name, email, password, role} -> admin adds an account
 //   POST /api/names, GET /api/names             -> old name-only sign-up (kept for links that still use it)
 //
 // Passwords are never stored. We keep a salted PBKDF2-SHA256 hash instead.
@@ -218,6 +219,38 @@ async function adminStats(request, env) {
   });
 }
 
+// Admins can add an account for someone (for example a test user).
+// Admin-added passwords may be a little shorter (6+), since the admin chooses them.
+async function adminAddUser(request, env) {
+  const admin = await currentUser(request, env);
+  if (!admin) return json({ error: "Please log in." }, 401);
+  if (admin.role !== "admin") return json({ error: "Admins only." }, 403);
+
+  const body = await readJson(request);
+  const name = String(body?.name ?? "").trim();
+  const email = String(body?.email ?? "").trim().toLowerCase();
+  const password = String(body?.password ?? "");
+  const role = body?.role === "admin" ? "admin" : "user";
+  if (!name || name.length > 100) return json({ error: "Please enter a name (up to 100 letters)." }, 400);
+  if (!EMAIL_RE.test(email) || email.length > 200) return json({ error: "Please enter a valid email address." }, 400);
+  if (password.length < 6 || password.length > 200) return json({ error: "The password needs at least 6 characters." }, 400);
+
+  const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  if (exists) return json({ error: "An account with this email already exists." }, 409);
+
+  const salt = randomHex(16);
+  const hash = await hashPassword(password, salt);
+  const result = await env.DB.prepare(
+    "INSERT INTO users (name, email, password_hash, password_salt, role) VALUES (?, ?, ?, ?, ?)"
+  )
+    .bind(name, email, hash, salt, role)
+    .run();
+  const user = await env.DB.prepare("SELECT id, name, email, role, created_at FROM users WHERE id = ?")
+    .bind(result.meta.last_row_id)
+    .first();
+  return json({ user: publicUser(user) }, 201);
+}
+
 async function names(request, env) {
   if (request.method === "POST") {
     const body = await readJson(request);
@@ -239,6 +272,7 @@ const ROUTES = {
   "POST /api/logout": logout,
   "GET /api/me": async (request, env) => json({ user: publicUser(await currentUser(request, env)) }),
   "GET /api/admin/stats": adminStats,
+  "POST /api/admin/users": adminAddUser,
   "POST /api/names": names,
   "GET /api/names": names,
 };
