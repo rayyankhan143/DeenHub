@@ -8,6 +8,8 @@ import Admin from "./pages/Admin.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import QuranTab from "./quran/QuranTab.jsx";
 import Hadith from "./hadith/Hadith.jsx";
+import Duas from "./worship/Duas.jsx";
+import Sunnah from "./worship/Sunnah.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -27,6 +29,8 @@ export default function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/quran/*" element={<QuranTab />} />
         <Route path="/hadith/*" element={<Hadith />} />
+        <Route path="/duas/*" element={<Duas />} />
+        <Route path="/sunnah/*" element={<Sunnah />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}
