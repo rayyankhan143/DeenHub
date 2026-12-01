@@ -22,6 +22,8 @@ function greeting() {
 function TodayCard() {
   const { state, togglePrayer } = useUserState();
   const prayers = state.progress_tracking.completed_prayers;
+  const dc = state.progress_tracking.dhikr_daily_counters;
+  const sunnahDone = state.progress_tracking.completed_sunnah_ids.length;
   const done = PRAYERS.filter(([k]) => prayers[k]).length;
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
@@ -50,6 +52,17 @@ function TodayCard() {
             <span className="prayer-ar arabic" lang="ar">{ar}</span>
           </button>
         ))}
+      </div>
+      <div className="today-links">
+        <Link to="/duas/morning" className={"today-link" + (dc.morning_completed ? " on" : "")}>
+          {dc.morning_completed ? "✓" : "🌅"} Morning adhkar
+        </Link>
+        <Link to="/duas/evening" className={"today-link" + (dc.evening_completed ? " on" : "")}>
+          {dc.evening_completed ? "✓" : "🌙"} Evening adhkar
+        </Link>
+        <Link to="/sunnah" className={"today-link" + (sunnahDone ? " on" : "")}>
+          ✨ {sunnahDone} sunnah{sunnahDone === 1 ? "" : "s"} today
+        </Link>
       </div>
       <p className="muted small">
         {done === 5 ? "MashaAllah, all five prayed today!" : "Tap a prayer once you’ve prayed it. It resets each new day."}
@@ -85,7 +98,7 @@ export default function Home() {
       <section aria-labelledby="pillars-title">
         <div className="section-head">
           <h2 id="pillars-title">Explore DeenHub</h2>
-          <p className="muted">Each part goes live one by one, in shaa Allah.</p>
+          <p className="muted">Quran, Hadith, Duas and Sunnah are ready. QuranBuddy is coming, in shaa Allah.</p>
         </div>
         <div className="pillars">
           {PILLARS.map((p) => {

@@ -384,3 +384,92 @@ img { display: block; }
   width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line);
   background: var(--bg); color: var(--fg); font: inherit;
 }
+
+/* ---------- Shared animations ---------- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes tick { from { transform: translateY(-40%) scale(0.8); opacity: 0.2; } to { transform: none; opacity: 1; } }
+.anim-up { animation: fade-up 0.5s var(--ease) both; animation-delay: var(--d, 0ms); }
+.pop { animation: pop 0.45s var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Polish: depth, motion and small delights ---------- */
+body {
+  background:
+    radial-gradient(1200px 600px at 100% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, color-mix(in srgb, var(--amber) 7%, transparent), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+.card { transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s; }
+
+/* Gradient headline accent */
+.hero .accent, .landing-hero .accent {
+  background: linear-gradient(100deg, var(--accent), var(--amber) 60%, var(--accent));
+  background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shine 6s linear infinite;
+}
+@keyframes shine { to { background-position: 200% center; } }
+
+/* Hero entrance, one line after another */
+.hero > *, .landing-hero > * { animation: fade-up 0.6s var(--ease) both; }
+.hero > *:nth-child(2), .landing-hero > *:nth-child(2) { animation-delay: 80ms; }
+.hero > *:nth-child(3), .landing-hero > *:nth-child(3) { animation-delay: 160ms; }
+.hero > *:nth-child(4), .landing-hero > *:nth-child(4) { animation-delay: 240ms; }
+.hero > *:nth-child(5), .landing-hero > *:nth-child(5) { animation-delay: 320ms; }
+
+/* The verse card gets a soft glow and a slowly turning star */
+.verse { position: relative; overflow: hidden; }
+.verse::before {
+  content: "۞"; position: absolute; right: -14px; top: -26px; font-size: 7rem; line-height: 1;
+  color: var(--accent); opacity: 0.07; animation: spin 40s linear infinite; pointer-events: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Lists of cards come in one after another */
+.pillars > *, .q-grid > *, .hd-books > *, .hd-chapters > *, .hd-list > *, .q-verses > *, .steps > * {
+  animation: fade-up 0.5s var(--ease) both;
+}
+.pillars > *:nth-child(2), .q-grid > *:nth-child(2), .hd-books > *:nth-child(2), .hd-chapters > *:nth-child(2), .hd-list > *:nth-child(2), .q-verses > *:nth-child(2), .steps > *:nth-child(2) { animation-delay: 50ms; }
+.pillars > *:nth-child(3), .q-grid > *:nth-child(3), .hd-books > *:nth-child(3), .hd-chapters > *:nth-child(3), .hd-list > *:nth-child(3), .q-verses > *:nth-child(3), .steps > *:nth-child(3) { animation-delay: 100ms; }
+.pillars > *:nth-child(4), .q-grid > *:nth-child(4), .hd-books > *:nth-child(4), .hd-chapters > *:nth-child(4), .hd-list > *:nth-child(4), .q-verses > *:nth-child(4) { animation-delay: 150ms; }
+.pillars > *:nth-child(5), .q-grid > *:nth-child(5), .hd-books > *:nth-child(5), .hd-chapters > *:nth-child(5), .hd-list > *:nth-child(5), .q-verses > *:nth-child(5) { animation-delay: 200ms; }
+.pillars > *:nth-child(6), .q-grid > *:nth-child(6), .hd-books > *:nth-child(6), .hd-chapters > *:nth-child(6) { animation-delay: 250ms; }
+.q-grid > *:nth-child(n+7), .hd-chapters > *:nth-child(n+7) { animation-delay: 300ms; }
+
+/* Lift on hover for anything you can click */
+.pillar:hover, .hd-book:hover, .q-surah:hover, .q-juz:hover {
+  box-shadow: 0 2px 4px rgba(20, 40, 30, 0.05), 0 18px 40px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.pillar-icon { transition: transform 0.35s var(--ease), background-color 0.3s; }
+.pillar:hover .pillar-icon { transform: rotate(-8deg) scale(1.08); }
+
+/* Navigation: the active item glows and its icon pops */
+.nav-item svg { transition: transform 0.3s var(--ease); }
+.nav-item:hover svg { transform: translateY(-1px); }
+.nav-item.active svg { animation: pop 0.4s var(--ease); }
+.sidebar .nav-item.active::before {
+  content: ""; position: absolute; left: -16px; top: 10px; bottom: 10px; width: 4px;
+  border-radius: 0 4px 4px 0; background: var(--accent); animation: grow 0.35s var(--ease);
+}
+@keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
+
+/* Prayer buttons celebrate when ticked */
+.prayer.done .prayer-check { animation: pop 0.4s var(--ease); }
+.ring { transition: background 0.6s var(--ease); }
+
+/* Buttons: soft glow on the main button */
+.btn-primary { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.btn-primary:hover { box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 38%, transparent); }
+
+/* Home: today's progress chips */
+.today-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.today-link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--line); font-size: 0.85rem; font-weight: 600;
+  transition: transform 0.2s var(--ease), border-color 0.2s, background-color 0.2s;
+}
+.today-link:hover { transform: translateY(-1px); border-color: var(--accent); }
+.today-link.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }

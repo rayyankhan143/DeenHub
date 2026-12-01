@@ -36,6 +36,7 @@ export const PILLARS = [
     arabic: "الأذكار والأدعية",
     icon: DuasIcon,
     piece: 4,
+    live: true,
     blurb: "Morning and evening adhkar with a tap counter.",
     coming: [
       "Morning, evening and after-salah adhkar from Hisn al-Muslim",
@@ -49,6 +50,7 @@ export const PILLARS = [
     arabic: "السنة النبوية",
     icon: SunnahIcon,
     piece: 4,
+    live: true,
     blurb: "Small daily habits from the life of the Prophet ﷺ.",
     coming: [
       "Six areas: manners, sleep, eating, mornings, wellness and family",
