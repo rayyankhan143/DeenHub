@@ -67,4 +67,5 @@ It should run the build, then say it read the files from the `dist` assets direc
 - The owner's full blueprint is split into 5 pieces: 1 Foundation (app shell, done), 2 Quran, 3 Hadith, 4 Duas and Sunnah, 5 QuranBuddy (needs a paid AI key).
 - Preview builds failed because Cloudflare's preview deploy command (`npx wrangler preview`) needs a `previews` block in `wrangler.jsonc`. Fixed by adding `"previews": {}`.
 - In Cloudflare, "Retry build" re-runs a build with the settings it had at the time. After changing build settings, push a new commit to get a build that uses them.
+- Log in / sign up gave "Something went wrong" (500) on preview links only: previews don't inherit the main bindings, so `env.DB` was missing. Fixed by listing the D1 database again inside the `previews` block of `wrangler.jsonc`. Previews therefore use the same live database as production.
 - Preview builds then failed with "The name in your wrangler.jsonc file (deenhub) must match the name of your Worker". That means the Cloudflare build connection points at an old copy of the Worker, not that the name is wrong. Fix: in Settings → Build, disconnect the Git repository and connect it again.
