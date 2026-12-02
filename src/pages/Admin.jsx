@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AdminCompetitions from "../compete/AdminCompetitions.jsx";
 
 // Admin page: a base for future admin tools. For now it shows who has joined.
 function fmt(ts) {
@@ -79,7 +80,7 @@ export default function Admin() {
       <section>
         <span className="badge">Admin</span>
         <h1>Admin dashboard</h1>
-        <p className="lead">See who has joined DeenHub. More admin tools will be added here as the app grows.</p>
+        <p className="lead">Run competitions and see who has joined DeenHub.</p>
       </section>
 
       {error && <div className="fallback card" role="alert"><h2>Couldn’t load</h2><p>{error}</p></div>}
@@ -93,6 +94,8 @@ export default function Admin() {
             <div className="card stat"><span className="stat-num">{t.logged_in}</span><span className="muted">Logged in now</span></div>
             <div className="card stat"><span className="stat-num">{t.early_names}</span><span className="muted">Early sign-up names</span></div>
           </div>
+
+          <AdminCompetitions />
 
           <AddUser onAdded={() => setReload((n) => n + 1)} />
 
@@ -121,7 +124,7 @@ export default function Admin() {
           <section className="card">
             <h2 className="coming-title">Coming later</h2>
             <ul className="ticks">
-              <li>Competitions and announcements</li>
+              <li>Announcements, help desk inbox and account controls</li>
               <li>Usage numbers for each part of the app</li>
             </ul>
           </section>

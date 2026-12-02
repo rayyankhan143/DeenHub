@@ -12,6 +12,8 @@
 // Passwords are never stored. We keep a salted PBKDF2-SHA256 hash instead.
 // The very first account created becomes the admin.
 
+import { COMPETITION_TABLES, competitionRoutes } from "./competitions.js";
+
 const SESSION_COOKIE = "dh_session";
 const SESSION_DAYS = 30;
 const PBKDF2_ITERATIONS = 100000; // the most Cloudflare Workers allows
@@ -43,7 +45,15 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch(SETUP.map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES].map((sql) => env.DB.prepare(sql)));
+  // Columns added after launch. ALTER fails harmlessly if the column already exists.
+  for (const sql of ["ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0"]) {
+    try {
+      await env.DB.prepare(sql).run();
+    } catch {
+      // already there
+    }
+  }
   setupDone = true;
 }
 
@@ -109,7 +119,7 @@ async function currentUser(request, env) {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   return env.DB.prepare(
-    `SELECT u.id, u.name, u.email, u.role, u.created_at
+    `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > ?`
   )
@@ -117,7 +127,8 @@ async function currentUser(request, env) {
     .first();
 }
 
-const publicUser = (u) => (u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at } : null);
+const publicUser = (u) =>
+  u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at, xp: u.xp || 0 } : null;
 
 async function readJson(request) {
   try {
@@ -276,6 +287,8 @@ const ROUTES = {
   "POST /api/names": names,
   "GET /api/names": names,
 };
+
+Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex }));
 
 export default {
   async fetch(request, env) {
