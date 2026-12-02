@@ -1,0 +1,123 @@
+/* Tools: Hijri calendar, Qibla, mosque finder */
+.linklike { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+.tl-today { display: grid; text-align: right; padding: 12px 18px; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); }
+.tl-today b { font-family: var(--font-display); font-size: 1.6rem; color: #f3d58e; line-height: 1.1; }
+.tl-today small { color: rgba(238,245,241,.7); }
+
+/* Calendar */
+.tl-cal-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tl-cal { padding: 22px; display: grid; gap: 16px; }
+.tl-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tl-cal-head .icon-btn { font-size: 1.6rem; line-height: 1; }
+.tl-cal-title { text-align: center; }
+.tl-cal-title h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 1.9rem); }
+.tl-cal-title h2 span { color: var(--muted); font-size: 0.6em; font-weight: 500; }
+.tl-cal-title p { margin: 0; color: var(--gold, #c19a4b); font-size: 1.2rem; }
+.tl-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tl-wd { text-align: center; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-bottom: 4px; }
+.tl-day { position: relative; min-height: 64px; padding: 8px; border-radius: 14px; display: grid; align-content: start; gap: 2px;
+  background: var(--bg-2, rgba(0,0,0,.03)); border: 1px solid var(--border); transition: transform .2s var(--ease); }
+.tl-day:hover { transform: translateY(-2px); }
+.tl-day b { font-family: var(--font-display); font-size: 1.15rem; line-height: 1; }
+.tl-day small { font-size: 0.7rem; color: var(--muted); }
+.tl-day i { position: absolute; right: 6px; bottom: 5px; font-style: normal; font-size: .9rem; }
+.tl-day i.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); right: 8px; bottom: 8px; }
+.tl-day.fri b { color: var(--accent); }
+.tl-day.white { background: linear-gradient(160deg, rgba(243,213,142,.28), rgba(243,213,142,.08)); border-color: rgba(193,154,75,.45); }
+.tl-day.event { background: linear-gradient(160deg, rgba(31,111,80,.18), rgba(31,111,80,.05)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.tl-day.today { background: var(--accent-grad); border-color: transparent; color: #fff; box-shadow: var(--glow); }
+.tl-day.today small, .tl-day.today b { color: #fff; }
+.tl-day.today i.dot { background: #fff; }
+.tl-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--muted); }
+.tl-legend li { display: flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 14px; border-radius: 5px; border: 1px solid var(--border); display: inline-block; }
+.sw.today { background: var(--accent-grad); border: 0; }
+.sw.white { background: rgba(243,213,142,.45); }
+.sw.event { background: rgba(31,111,80,.25); }
+.sw.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); border: 0; }
+.tl-side { display: grid; gap: 12px; }
+.tl-h2 { margin: 0; font-size: 1.25rem; }
+.tl-up { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tl-up li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; animation: fade-up .5s var(--ease) both; }
+.tl-up-emoji { font-size: 1.5rem; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--bg-2, rgba(0,0,0,.04)); flex: none; }
+.tl-up-text { display: grid; flex: 1; min-width: 0; }
+.tl-up-in { display: grid; text-align: center; font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--accent); line-height: 1; min-width: 56px; }
+.tl-up-in small { font-family: inherit; font-size: .7rem; font-weight: 600; color: var(--muted); }
+.tl-note { margin: 0; }
+
+/* Qibla */
+.ql-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.ql-stage { position: relative; overflow: hidden; width: min(340px, 86vw); aspect-ratio: 1; margin: 10px auto; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #134a37, #06140f 70%); box-shadow: inset 0 0 0 10px rgba(243,213,142,.12), inset 0 0 40px rgba(0,0,0,.6), var(--shadow-lg); transition: box-shadow .4s; }
+.ql-stage.aligned { box-shadow: inset 0 0 0 10px rgba(79,209,161,.45), inset 0 0 40px rgba(0,0,0,.6), 0 0 60px rgba(79,209,161,.45); }
+.ql-dial { position: absolute; inset: 0; transition: transform .25s linear; }
+.ql-tick { position: absolute; inset: 0; }
+.ql-tick::before { content: ""; position: absolute; left: 50%; top: 8px; width: 1px; height: 8px; margin-left: -.5px; background: rgba(238,245,241,.25); }
+.ql-tick.mid::before { height: 11px; background: rgba(238,245,241,.45); }
+.ql-tick.big::before { height: 16px; width: 2px; background: #f3d58e; }
+.ql-card { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px; display: grid; place-items: center; font-weight: 800; font-size: .9rem; color: rgba(238,245,241,.8); }
+.ql-card.N { color: #ff8a7a; }
+.ql-needle { position: absolute; inset: 0; transition: transform .4s var(--ease); }
+.ql-needle::before { content: ""; position: absolute; left: 50%; top: 21%; bottom: 50%; width: 3px; margin-left: -1.5px; border-radius: 3px; background: linear-gradient(#f3d58e, rgba(243,213,142,.05)); }
+.ql-kaaba { position: absolute; top: 9%; left: 50%; translate: -50% 0; font-size: 1.7rem; line-height: 1; filter: drop-shadow(0 0 10px rgba(243,213,142,.7)); }
+.ql-phone { position: absolute; left: 50%; top: 0; width: 0; height: 0; margin-left: -9px; border: 9px solid transparent; border-top: 14px solid #4fd1a1; }
+.ql-center { position: absolute; inset: 32%; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #fff;
+  background: radial-gradient(circle, rgba(255,255,255,.1), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px); }
+.ql-center b { font-family: var(--font-display); font-size: 2.2rem; line-height: 1; }
+.ql-center small { color: rgba(238,245,241,.7); font-size: .75rem; }
+.ql-info { display: grid; gap: 14px; }
+.ql-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px; }
+.ql-facts div { display: grid; }
+.ql-facts b { font-size: 1.05rem; }
+.ql-live { grid-column: 1 / -1; padding: 10px 14px; border-radius: 12px; background: var(--bg-2, rgba(0,0,0,.04)); font-weight: 700; text-align: center; }
+.ql-live.ok { background: var(--accent-grad); color: #fff; }
+.ql-help { display: grid; gap: 10px; padding: 18px; }
+.ql-help p { margin: 0; }
+.ql-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Mosques */
+.ms-empty { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 40px 20px; }
+.ms-empty h2 { margin: 0; }
+.ms-empty p { margin: 0 0 8px; }
+.ms-empty-icon { font-size: 3rem; }
+.ms-wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; align-items: start; }
+.ms-side { position: sticky; top: 20px; display: grid; gap: 14px; }
+.ms-radar { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle, #134a37, #06140f 72%); box-shadow: inset 0 0 0 1px rgba(243,213,142,.25), var(--shadow-lg); }
+.ms-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(243,213,142,.16); }
+.ms-ring.r1 { inset: 37%; } .ms-ring.r2 { inset: 22%; } .ms-ring.r3 { inset: 6%; }
+.ms-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(79,209,161,.35), transparent 25%); animation: ms-spin 4s linear infinite; }
+@keyframes ms-spin { to { transform: rotate(360deg); } }
+.ms-me { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #4fd1a1; box-shadow: 0 0 0 4px rgba(79,209,161,.3); }
+.ms-n { position: absolute; top: 6px; left: 50%; translate: -50% 0; font-size: .7rem; font-weight: 800; color: #ff8a7a; }
+.ms-dot { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #f3d58e; box-shadow: 0 0 8px rgba(243,213,142,.8); animation: fade-up .5s var(--ease) both; }
+.ms-dot.near { width: 12px; height: 12px; margin: -6px; background: #fff; }
+.ms-scale { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; font-size: .68rem; color: rgba(238,245,241,.6); }
+.ms-controls { display: grid; gap: 8px; }
+.ms-controls p { margin: 0; }
+.ms-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ms-chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-solid); color: var(--fg); font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.ms-chip.on { background: var(--accent-grad); color: #fff; border-color: transparent; }
+.ms-list { display: grid; gap: 10px; }
+.ms-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; animation: fade-up .5s var(--ease) both; animation-delay: var(--d, 0ms); }
+.ms-skel { height: 72px; opacity: .5; }
+.ms-icon { width: 46px; height: 46px; flex: none; display: grid; place-items: center; font-size: 1.4rem; border-radius: 14px; background: linear-gradient(150deg, #134a37, #0b2a1f); }
+.ms-text { display: grid; flex: 1; min-width: 0; }
+.ms-text b, .ms-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-go { display: grid; justify-items: center; gap: 4px; flex: none; }
+.ms-credit { margin: 6px 0 0; }
+
+@media (max-width: 860px) {
+  .tl-cal-wrap, .ql-wrap, .ms-wrap { grid-template-columns: 1fr; }
+  .ms-side { position: static; grid-template-columns: 130px 1fr; align-items: center; }
+  .tl-cal { padding: 14px; }
+  .tl-grid { gap: 4px; }
+  .tl-day { min-height: 54px; padding: 6px; border-radius: 10px; }
+  .tl-day b { font-size: 1rem; }
+  .tl-day small { font-size: .62rem; }
+  .tl-day i { font-size: .72rem; right: 3px; bottom: 2px; }
+}
+@media (max-width: 640px) {
+  .tl-today { text-align: left; padding: 10px 14px; }
+  .tl-today b { font-size: 1.15rem; }
+}

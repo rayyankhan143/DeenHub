@@ -1,7 +1,7 @@
 import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
-import { ACADEMY, ARENA, COMMUNITY, HOME, PILLARS } from "../tabs.js";
+import { ACADEMY, ARENA, COMMUNITY, HOME, PILLARS, TOOLS } from "../tabs.js";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
 import { XpProvider } from "../state/xp.jsx";
@@ -152,6 +152,8 @@ export default function Layout() {
           {WORSHIP.map((item) => <NavItem key={item.path} item={item} />)}
           <p className="nav-group">Learn and grow</p>
           {GROW.map((item) => <NavItem key={item.path} item={item} />)}
+          <p className="nav-group">Tools</p>
+          {TOOLS.map((item) => <NavItem key={item.path} item={item} />)}
           <p className="nav-group">You</p>
           {YOU.map((item) => <NavItem key={item.path} item={item} />)}
           {user?.role === "admin" && <NavItem item={{ path: "/admin", label: "Admin", icon: ShieldIcon }} />}
@@ -203,7 +205,7 @@ export default function Layout() {
           <div className="more-sheet" role="dialog" aria-label="More" onClick={(e) => e.stopPropagation()}>
             <span className="more-grab" aria-hidden="true" />
             <div className="more-grid">
-              {[PILLARS[1], PILLARS[3], COMMUNITY, ARENA, PILLARS[4], ...YOU, ...(user?.role === "admin" ? [{ path: "/admin", label: "Admin", icon: ShieldIcon }] : [])].map((item) => {
+              {[PILLARS[1], PILLARS[3], COMMUNITY, ARENA, ...TOOLS.map((t) => ({ ...t, label: t.short || t.label })), PILLARS[4], ...YOU, ...(user?.role === "admin" ? [{ path: "/admin", label: "Admin", icon: ShieldIcon }] : [])].map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link key={item.path} to={item.path} className="more-item">

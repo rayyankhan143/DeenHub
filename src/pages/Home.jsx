@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ACADEMY, ARENA, COMMUNITY, PILLARS } from "../tabs.js";
+import { ACADEMY, ARENA, COMMUNITY, PILLARS, TOOLS } from "../tabs.js";
+import DailyCards from "../daily/DailyCards.jsx";
 import { useUserState } from "../state/userState.jsx";
 import { FastingReminder, JumuahCard, PrayerCard } from "./TodayWidgets.jsx";
 import { useAuth } from "../state/auth.jsx";
@@ -56,7 +57,7 @@ function Hero() {
       <div className="hm-hero-main">
         <p className="hm-greet">Assalamu alaikum{first ? `, ${first}` : ""} · {greeting(now.getHours())}</p>
         <p className="hm-clock">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
-        <p className="hm-date">{now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · {hijri(now)}</p>
+        <p className="hm-date">{now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · <Link to="/calendar" className="hm-hijri">{hijri(now)}</Link></p>
       </div>
       <div className="hm-hero-side">
         {line ? (
@@ -111,7 +112,7 @@ function TodayTiles() {
 }
 
 function Explore() {
-  const items = [...PILLARS.slice(0, 4), ACADEMY, COMMUNITY, ARENA, PILLARS[4]];
+  const items = [...PILLARS.slice(0, 4), ACADEMY, COMMUNITY, ARENA, ...TOOLS, PILLARS[4]];
   const arabic = { "/academy": "الأكاديمية", "/community": "المجتمع", "/arena": "المسابقات" };
   return (
     <section aria-labelledby="explore-title">
@@ -142,11 +143,7 @@ export default function Home() {
       <TodayTiles />
       <JumuahCard />
 
-      <figure className="verse">
-        <div className="arabic verse-ar" lang="ar" dir="rtl">أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ</div>
-        <p className="verse-en">“Unquestionably, by the remembrance of Allah hearts are assured.”</p>
-        <figcaption className="verse-ref">Surah Ar-Ra‘d 13:28 · Sahih International</figcaption>
-      </figure>
+      <DailyCards />
 
       <Explore />
 

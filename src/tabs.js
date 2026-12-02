@@ -1,4 +1,4 @@
-import { CapIcon, PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
+import { CalendarIcon, CompassIcon, MosqueIcon, CapIcon, PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
 
 // The five pillars of the app. "piece" is the build step each one arrives in.
 export const PILLARS = [
@@ -77,3 +77,10 @@ export const HOME = { path: "/home", label: "Home", icon: HomeIcon };
 export const ARENA = { path: "/arena", label: "Arena", icon: TrophyIcon };
 export const ACADEMY = { path: "/academy", label: "Academy", icon: CapIcon };
 export const COMMUNITY = { path: "/community", label: "Community", icon: PeopleIcon };
+
+// Everyday tools (part 5 and 6 of the redesign).
+export const TOOLS = [
+  { path: "/calendar", label: "Hijri calendar", short: "Calendar", arabic: "التقويم", icon: CalendarIcon },
+  { path: "/qibla", label: "Qibla", arabic: "القبلة", icon: CompassIcon },
+  { path: "/mosques", label: "Mosques near me", short: "Mosques", arabic: "المساجد", icon: MosqueIcon },
+];

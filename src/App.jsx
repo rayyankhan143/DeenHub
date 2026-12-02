@@ -17,6 +17,9 @@ import Bookmarks from "./pages/Bookmarks.jsx";
 import Community from "./community/Community.jsx";
 import Profile from "./community/Profile.jsx";
 import Academy from "./academy/Academy.jsx";
+import Calendar from "./tools/Calendar.jsx";
+import Qibla from "./tools/Qibla.jsx";
+import Mosques from "./tools/Mosques.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -45,6 +48,9 @@ export default function App() {
         <Route path="/community/*" element={<Community />} />
         <Route path="/profile/:id" element={<Profile />} />
         <Route path="/academy/*" element={<Academy />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/qibla" element={<Qibla />} />
+        <Route path="/mosques" element={<Mosques />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}
