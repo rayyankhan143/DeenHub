@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, Route, Routes, useParams } from "react-router-dom";
+import { Link, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { HeartButton } from "../state/bookmarks.jsx";
 import BOOKS from "./books.json";
 import { loadChapter } from "./api.js";
 import { gradeFor } from "./grading.js";
@@ -120,9 +121,23 @@ function ChapterView() {
     loadChapter(book.id, chapter[0])
       .then((hadiths) => alive && setState({ status: "ok", hadiths }))
       .catch(() => alive && setState({ status: "error" }));
-    window.scrollTo(0, 0);
+    if (!window.location.hash) window.scrollTo(0, 0);
     return () => { alive = false; };
   }, [book, chapter, attempt]);
+
+  // Opened from the Bookmarks Vault: show that hadith and scroll to it.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (state.status !== "ok" || !hash) return;
+    const num = hash.slice(1).split("-").pop();
+    const i = state.hadiths.findIndex((h) => String(h.number) === num);
+    if (i >= shown) setShown(i + 1);
+    const t = setTimeout(() => {
+      const el = document.getElementById(hash.slice(1));
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); }
+    }, 150);
+    return () => clearTimeout(t);
+  }, [state, hash]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!chapter) return <Missing />;
   const prev = book.chapters[idx - 1];
@@ -187,9 +202,12 @@ function HadithCard({ book, hadith }) {
     <article id={id} className={`card hd-card hd-${g.level}`}>
       <div className="hd-card-top">
         <span className="hd-num">{book.name} {hadith.number}</span>
+        <span className="hd-top-right">
+        <HeartButton kind="hadith" refId={`${book.id}:${hadith.number}`} label={`${book.name} ${hadith.number}`} link={`${window.location.pathname}#${id}`} />
         <span className={`hd-badge hd-badge-${g.level}`} title={g.by}>
           {g.level === "weak" && <span aria-hidden="true">⚠ </span>}
           {g.label}
+        </span>
         </span>
       </div>
 

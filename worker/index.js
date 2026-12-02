@@ -12,6 +12,12 @@
 // Passwords are never stored. We keep a salted PBKDF2-SHA256 hash instead.
 // The very first account created becomes the admin.
 
+import { COMPETITION_TABLES, competitionRoutes } from "./competitions.js";
+import { BOOKMARK_TABLES, XP_TABLES, bookmarkRoutes, xpRoutes } from "./xp.js";
+import { DESK_TABLES, deskRoutes } from "./desk.js";
+import { COMMUNITY_TABLES, communityRoutes, deenId } from "./community.js";
+import { ACADEMY_TABLES, academyRoutes } from "./academy.js";
+
 const SESSION_COOKIE = "dh_session";
 const SESSION_DAYS = 30;
 const PBKDF2_ITERATIONS = 100000; // the most Cloudflare Workers allows
@@ -43,7 +49,18 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch(SETUP.map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES].map((sql) => env.DB.prepare(sql)));
+  // Columns added after launch. ALTER fails harmlessly if the column already exists.
+  for (const sql of [
+    "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0",
+  ]) {
+    try {
+      await env.DB.prepare(sql).run();
+    } catch {
+      // already there
+    }
+  }
   setupDone = true;
 }
 
@@ -109,15 +126,16 @@ async function currentUser(request, env) {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   return env.DB.prepare(
-    `SELECT u.id, u.name, u.email, u.role, u.created_at
+    `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp
        FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = ? AND s.expires_at > ?`
+      WHERE s.token_hash = ? AND s.expires_at > ? AND COALESCE(u.is_locked, 0) = 0`
   )
     .bind(await sha256(token), new Date().toISOString())
     .first();
 }
 
-const publicUser = (u) => (u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at } : null);
+const publicUser = (u) =>
+  u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at, xp: u.xp || 0, deen_id: deenId(u.id) } : null;
 
 async function readJson(request) {
   try {
@@ -176,6 +194,7 @@ async function login(request, env) {
   }
   const hash = await hashPassword(password, user.password_salt);
   if (!safeEqual(hash, user.password_hash)) return wrong;
+  if (user.is_locked) return json({ error: "This account has been frozen. Please contact DeenHub support." }, 403);
 
   const cookie = await startSession(env, user.id);
   return json({ user: publicUser(user) }, 200, { "set-cookie": cookie });
@@ -277,8 +296,14 @@ const ROUTES = {
   "GET /api/names": names,
 };
 
+Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex }), xpRoutes({ json, readJson, currentUser }),
+  deskRoutes({ json, readJson, currentUser, hashPassword, randomHex }),
+  bookmarkRoutes({ json, readJson, currentUser }),
+  communityRoutes({ json, readJson, currentUser }),
+  academyRoutes({ json, readJson, currentUser, randomHex }));
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/api/")) {
@@ -291,7 +316,7 @@ export default {
       }
       try {
         await ensureTables(env);
-        return await handler(request, env);
+        return await handler(request, env, ctx);
       } catch (err) {
         console.error("API error", err);
         return json({ error: "Something went wrong on our side. Please try again." }, 500);

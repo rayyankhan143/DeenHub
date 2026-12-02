@@ -1,16 +1,8 @@
 import { Link } from "react-router-dom";
 import { PILLARS } from "../tabs.js";
 import { useUserState } from "../state/userState.jsx";
-import { CheckIcon } from "../components/Icons.jsx";
+import { FastingReminder, JumuahCard, PrayerCard } from "./TodayWidgets.jsx";
 import { useAuth } from "../state/auth.jsx";
-
-const PRAYERS = [
-  ["fajr", "Fajr", "الفجر"],
-  ["dhuhr", "Dhuhr", "الظهر"],
-  ["asr", "Asr", "العصر"],
-  ["maghrib", "Maghrib", "المغرب"],
-  ["isha", "Isha", "العشاء"],
-];
 
 function greeting() {
   const h = new Date().getHours();
@@ -19,42 +11,19 @@ function greeting() {
   return "Good evening";
 }
 
-function TodayCard() {
-  const { state, togglePrayer } = useUserState();
-  const prayers = state.progress_tracking.completed_prayers;
-  const done = PRAYERS.filter(([k]) => prayers[k]).length;
-  const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-
+function TodayLinks() {
+  const { state } = useUserState();
+  const dc = state.progress_tracking.dhikr_daily_counters;
+  const sunnahDone = state.progress_tracking.completed_sunnah_ids.length;
   return (
-    <section className="card today" aria-labelledby="today-title">
-      <div className="today-head">
-        <div>
-          <h2 id="today-title">Today’s prayers</h2>
-          <p className="muted">{date}</p>
-        </div>
-        <div className="ring" style={{ "--p": done / 5 }} aria-label={`${done} of 5 prayed`}>
-          <span>{done}/5</span>
-        </div>
-      </div>
-      <div className="prayers">
-        {PRAYERS.map(([key, en, ar]) => (
-          <button
-            key={key}
-            type="button"
-            className={"prayer" + (prayers[key] ? " done" : "")}
-            aria-pressed={prayers[key]}
-            onClick={() => togglePrayer(key)}
-          >
-            <span className="prayer-check" aria-hidden="true">{prayers[key] && <CheckIcon width={16} height={16} />}</span>
-            <span className="prayer-en">{en}</span>
-            <span className="prayer-ar arabic" lang="ar">{ar}</span>
-          </button>
-        ))}
-      </div>
-      <p className="muted small">
-        {done === 5 ? "MashaAllah, all five prayed today!" : "Tap a prayer once you’ve prayed it. It resets each new day."}
-      </p>
-    </section>
+    <div className="today-links">
+      <Link to="/duas/morning" className={"today-link" + (dc.morning_completed ? " on" : "")}>{dc.morning_completed ? "✓" : "🌅"} Morning adhkar</Link>
+      <Link to="/duas/evening" className={"today-link" + (dc.evening_completed ? " on" : "")}>{dc.evening_completed ? "✓" : "🌙"} Evening adhkar</Link>
+      <Link to="/duas/salah" className="today-link">🤲 After-salah adhkar</Link>
+      <Link to="/sunnah" className={"today-link" + (sunnahDone ? " on" : "")}>✨ {sunnahDone} sunnah{sunnahDone === 1 ? "" : "s"} today</Link>
+      <Link to="/academy" className="today-link">🎓 Academy</Link>
+      <Link to="/arena" className="today-link">🏆 Arena</Link>
+    </div>
   );
 }
 
@@ -80,12 +49,15 @@ export default function Home() {
         </figure>
       </section>
 
-      <TodayCard />
+      <FastingReminder />
+      <PrayerCard />
+      <TodayLinks />
+      <JumuahCard />
 
       <section aria-labelledby="pillars-title">
         <div className="section-head">
           <h2 id="pillars-title">Explore DeenHub</h2>
-          <p className="muted">Each part goes live one by one, in shaa Allah.</p>
+          <p className="muted">Quran, Hadith, Duas and Sunnah are ready. QuranBuddy is coming, in shaa Allah.</p>
         </div>
         <div className="pillars">
           {PILLARS.map((p) => {
