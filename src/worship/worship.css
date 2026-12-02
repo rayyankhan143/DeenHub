@@ -1,0 +1,98 @@
+/* Duas and Sunnah tabs. */
+.ws { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+.ws-head h1 { margin-bottom: 0; }
+.ws-ar { font-size: 1.35rem; color: var(--accent); margin: 0; line-height: 1.8; }
+.ws-head .muted { margin: 6px 0 0; }
+
+.ws-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px; background: var(--surface-2); border-radius: 999px; scrollbar-width: none; }
+.ws-tabs::-webkit-scrollbar { display: none; }
+.ws-tab { flex: 1 0 auto; text-align: center; padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; color: var(--muted); white-space: nowrap; transition: background-color 0.25s var(--ease), color 0.25s, box-shadow 0.25s; }
+.ws-tab:hover { color: var(--fg); }
+.ws-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+
+.ws-set { display: grid; gap: 14px; }
+.ws-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ws-summary h2 { margin: 0; }
+.ws-summary > div:first-child { flex: 1; }
+.ws-done { background: var(--accent-soft); color: var(--accent); border-radius: var(--radius-sm); padding: 12px 16px; font-weight: 600; margin: 0; }
+.ws-credit { text-align: center; }
+
+.dhikr { display: grid; gap: 8px; transition: border-color 0.3s, background-color 0.3s, transform 0.2s var(--ease); }
+.dhikr.complete { border-color: var(--accent); background: linear-gradient(0deg, var(--accent-soft), var(--surface) 70%); }
+.dhikr-title { font-size: 1rem; margin: 0; color: var(--accent); }
+.dhikr-ar { font-size: 1.6rem; margin: 0; text-align: right; line-height: 2.1; }
+.dhikr-tr { font-style: italic; color: var(--muted); margin: 0; }
+.dhikr-en { margin: 0; }
+.dhikr-virtue { margin: 0; font-size: 0.9rem; background: var(--amber-soft); color: var(--fg); padding: 10px 12px; border-radius: var(--radius-sm); }
+.dhikr-virtue strong { color: var(--amber); }
+.dhikr-quran { justify-self: start; padding: 8px 14px; font-size: 0.85rem; }
+.dhikr-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.dhikr-actions { display: flex; align-items: center; gap: 12px; }
+
+.link-btn { background: none; border: 0; padding: 4px; color: var(--muted); cursor: pointer; text-decoration: underline; }
+.link-btn:hover { color: var(--fg); }
+
+/* The round tap counter: its ring fills as you count. */
+.counter {
+  --p: 0;
+  width: 68px; height: 68px; border-radius: 50%; border: 0; cursor: pointer; flex: none;
+  display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; color: var(--accent);
+  background:
+    radial-gradient(closest-side, var(--surface) 82%, transparent 83%),
+    conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--accent-soft) 0);
+  transition: transform 0.15s var(--ease), background 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.counter small { font-size: 0.65rem; color: var(--muted); font-weight: 600; }
+.counter:hover { transform: scale(1.05); }
+.counter:active { transform: scale(0.9); }
+.counter.full { background: var(--accent); color: var(--accent-fg); cursor: default; animation: pop 0.45s var(--ease); }
+.tick { display: inline-block; animation: tick 0.25s var(--ease); }
+
+/* Tasbih */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: all 0.2s var(--ease); }
+.chip:hover { border-color: var(--accent); }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.tasbih { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.tasbih-ar { font-size: 2.2rem; margin: 0; }
+.tasbih-btn {
+  --p: 0;
+  width: min(240px, 70vw); aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-content: center; gap: 4px; color: var(--accent);
+  background:
+    radial-gradient(closest-side, var(--surface-2) 86%, transparent 87%),
+    conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--accent-soft) 0);
+  box-shadow: var(--shadow);
+  transition: transform 0.12s var(--ease);
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.tasbih-btn:active { transform: scale(0.95); }
+.tasbih-btn small { color: var(--muted); font-weight: 600; }
+.tick.big { font-size: 3.4rem; font-weight: 800; line-height: 1; }
+.tasbih-row { display: flex; gap: 16px; align-items: center; }
+.tasbih-row select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+
+/* Sunnah */
+.bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+.bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--amber)); border-radius: inherit; transition: width 0.5s var(--ease); }
+.areas { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.area-head { display: flex; justify-content: space-between; align-items: center; }
+.area-head h2 { font-size: 1.1rem; margin: 0; }
+.area-count { font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); transition: all 0.3s; }
+.area-count.full { background: var(--accent); color: var(--accent-fg); animation: pop 0.4s var(--ease); }
+.checks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.checks li { display: flex; align-items: center; gap: 8px; }
+.check { flex: 1; display: flex; gap: 12px; align-items: flex-start; text-align: left; background: none; border: 0; padding: 8px; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.95rem; transition: background-color 0.2s; }
+.check:hover { background: var(--surface-2); }
+.box { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 2px solid var(--line); display: grid; place-items: center; color: var(--accent-fg); transition: all 0.25s var(--ease); }
+.check.on .box { background: var(--accent); border-color: var(--accent); animation: pop 0.35s var(--ease); }
+.check.on .check-text { color: var(--muted); }
+.check-text { display: grid; gap: 2px; transition: color 0.25s; }
+.check-src { font-size: 0.78rem; }
+.check-link { white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .dhikr-ar { font-size: 1.4rem; }
+  .areas { grid-template-columns: 1fr; }
+}

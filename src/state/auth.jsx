@@ -62,7 +62,13 @@ export function AuthProvider({ children }) {
     setStatus("out");
   }, []);
 
-  const value = useMemo(() => ({ user, status, login, signup, logout }), [user, status, login, signup, logout]);
+  // Re-read the account (for example after earning XP).
+  const refresh = useCallback(async () => {
+    const d = await fetch("/api/me", { credentials: "same-origin" }).then((r) => r.json()).catch(() => null);
+    if (d && d.user) setUser(d.user);
+  }, []);
+
+  const value = useMemo(() => ({ user, status, login, signup, logout, refresh }), [user, status, login, signup, logout, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
