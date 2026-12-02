@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getChapters, getJuzs } from "./api.js";
 import { ErrorCard, MakkahIcon, MadinahIcon, SearchIcon } from "./bits.jsx";
+import PageHero from "../components/PageHero.jsx";
 
 // Makes "Al-Fātiĥah", "al fatiha" and "Alfatihah" all match each other.
 const simplify = (s = "") =>
@@ -63,13 +64,9 @@ export default function Explorer() {
 
   return (
     <section className="q-explorer">
-      <header className="q-head">
-        <div>
-          <h1>The Noble Quran</h1>
-          <p className="muted">Read and listen to all 114 Surahs, with translation.</p>
-        </div>
-        <p className="arabic q-head-ar" lang="ar">القرآن الكريم</p>
-      </header>
+      <PageHero kicker="Quran" title="The Noble Quran" arabic="القرآن الكريم">
+        Read and listen to all 114 Surahs, with translation and recitation from quran.com.
+      </PageHero>
 
       <div className="q-toolbar">
         <div className="tabs q-tabs" role="tablist" aria-label="Browse by">

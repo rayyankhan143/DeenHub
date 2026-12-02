@@ -8,6 +8,23 @@ import Admin from "./pages/Admin.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import QuranTab from "./quran/QuranTab.jsx";
 import Hadith from "./hadith/Hadith.jsx";
+import Duas from "./worship/Duas.jsx";
+import Sunnah from "./worship/Sunnah.jsx";
+import Arena from "./compete/Arena.jsx";
+import Certificates from "./compete/Certificates.jsx";
+import Help from "./desk/Help.jsx";
+import Bookmarks from "./pages/Bookmarks.jsx";
+import Community from "./community/Community.jsx";
+import Profile from "./community/Profile.jsx";
+import Academy from "./academy/Academy.jsx";
+import Calendar from "./tools/Calendar.jsx";
+import Qibla from "./tools/Qibla.jsx";
+import Mosques from "./tools/Mosques.jsx";
+import Reminders from "./tools/Reminders.jsx";
+import Ramadan from "./tools/Ramadan.jsx";
+import Khatm from "./tools/Khatm.jsx";
+import Zakat from "./tools/Zakat.jsx";
+import Names from "./tools/Names.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -27,6 +44,23 @@ export default function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/quran/*" element={<QuranTab />} />
         <Route path="/hadith/*" element={<Hadith />} />
+        <Route path="/duas/*" element={<Duas />} />
+        <Route path="/sunnah/*" element={<Sunnah />} />
+        <Route path="/arena/*" element={<Arena />} />
+        <Route path="/certificates" element={<Certificates />} />
+        <Route path="/help" element={<Help />} />
+        <Route path="/bookmarks" element={<Bookmarks />} />
+        <Route path="/community/*" element={<Community />} />
+        <Route path="/profile/:id" element={<Profile />} />
+        <Route path="/academy/*" element={<Academy />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/qibla" element={<Qibla />} />
+        <Route path="/mosques" element={<Mosques />} />
+        <Route path="/reminders" element={<Reminders />} />
+        <Route path="/ramadan" element={<Ramadan />} />
+        <Route path="/khatm" element={<Khatm />} />
+        <Route path="/zakat" element={<Zakat />} />
+        <Route path="/names" element={<Names />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}

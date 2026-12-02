@@ -8,8 +8,18 @@
   "workers_dev": true,
   // Preview links for test builds from other branches
   "preview_urls": true,
-  // Needed by Cloudflare's preview builds (`npx wrangler preview`). Empty is fine.
-  "previews": {},
+  // Settings for Cloudflare's preview builds (`npx wrangler preview`).
+  // Previews don't get the main bindings, so the database is listed again here,
+  // otherwise log in / sign up fail on preview links.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "deenhub-db",
+        "database_id": "b1a55ab5-c21d-48ef-96c3-5620f977ec62"
+      }
+    ]
+  },
   // Builds the React app into dist/ before every deploy or preview upload.
   "build": {
     "command": "npm install --no-audit --no-fund && npm run build"
@@ -22,6 +32,8 @@
     // Any unknown address loads the app, which shows the right page (or "not found")
     "not_found_handling": "single-page-application"
   },
+  // Every minute: send prayer notifications that are due (worker/push.js)
+  "triggers": { "crons": ["* * * * *"] },
   // The database (Cloudflare D1) that stores names
   "d1_databases": [
     {

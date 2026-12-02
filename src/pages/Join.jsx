@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Logo, ThemeToggle } from "../components/Layout.jsx";
 import { useAuth } from "../state/auth.jsx";
+import { BRAND } from "../brand.js";
 
 // Log in and sign up. After either one, the app opens.
 export default function Join({ mode }) {
@@ -55,7 +56,7 @@ export default function Join({ mode }) {
 
           <form noValidate onSubmit={submit} key={mode}>
             <h1>{isLogin ? "Welcome back" : "Create your account"}</h1>
-            <p className="muted">{isLogin ? "Assalamu alaikum! Log in to continue." : "Join DeenHub. It’s free."}</p>
+            <p className="muted">{isLogin ? "Assalamu alaikum! Log in to continue." : `Join ${BRAND}. It’s free.`}</p>
             {!isLogin && (
               <label className="field"><span>Name</span><input type="text" autoComplete="name" placeholder="Your name" value={form.name} onChange={set("name")} maxLength={100} /></label>
             )}

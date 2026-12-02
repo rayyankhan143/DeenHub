@@ -1,0 +1,55 @@
+/* Help desk, contact form and account controls. */
+.desk { display: grid; gap: 18px; max-width: 760px; margin: 0 auto; width: 100%; }
+.contact-form { display: grid; gap: 2px; }
+.contact-form textarea, .reply-box textarea {
+  width: 100%; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+  background: var(--bg); color: var(--fg); font: inherit; resize: vertical;
+}
+.contact-form textarea:focus, .reply-box textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+.contact-form .btn { justify-self: start; margin-top: 8px; }
+.contact-row { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.desk-list { display: grid; gap: 12px; }
+.desk-list h2 { font-size: 1.15rem; margin: 6px 0 0; }
+.ticket { display: grid; gap: 8px; }
+.admin-ticket { padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); border-left: 5px solid #3b82f6; background: var(--surface-solid); }
+.admin-ticket.s-high { border-left-color: #dc2626; background: linear-gradient(90deg, rgba(220, 38, 38, 0.07), var(--surface-solid) 40%); }
+.admin-ticket.s-closed { border-left-color: #16a34a; opacity: 0.8; }
+.ticket-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.ticket-top p { margin: 2px 0 0; }
+.ticket-body { margin: 0; white-space: pre-wrap; }
+.reply { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--accent-soft); }
+.reply p { margin: 2px 0 0; white-space: pre-wrap; }
+.reply-who { font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+.reply-box { display: flex; gap: 8px; align-items: flex-end; }
+.reply-box .btn { flex: none; }
+.reply-quote { margin: 8px 0 14px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface-2); text-align: left; white-space: pre-wrap; border-left: 4px solid var(--accent); }
+.reply-card { border-color: var(--accent); }
+.reply-card h2 { background: none; color: var(--fg); }
+
+/* Status dropdown: always readable, coloured by status */
+.status-dropdown { font: inherit; font-weight: 700; font-size: 0.85rem; padding: 7px 12px; border-radius: 999px; border: 2px solid; cursor: pointer; }
+.status-dropdown.open { color: #1d4ed8; background: #dbeafe; border-color: #3b82f6; }
+.status-dropdown.high { color: #b91c1c; background: #fee2e2; border-color: #dc2626; }
+.status-dropdown.closed { color: #15803d; background: #dcfce7; border-color: #22c55e; }
+.status-dropdown option { color: #111; background: #fff; }
+.status-chip { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; }
+.status-chip.high { background: #fee2e2; color: #b91c1c; }
+.status-chip.closed { background: #dcfce7; color: #15803d; }
+.count-pill { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 0.8rem; vertical-align: middle; }
+.filter-select { font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+
+/* Accounts */
+.pw-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px; margin-bottom: 12px; border-radius: var(--radius-sm); background: var(--amber-soft); }
+.pw-form input { flex: 1; min-width: 180px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; }
+.row-locked td { opacity: 0.6; }
+.lock-switch { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; cursor: pointer; font: inherit; font-size: 0.85rem; font-weight: 600; color: #15803d; padding: 0; }
+.lock-track { width: 38px; height: 22px; border-radius: 999px; background: #22c55e; padding: 2px; transition: background-color 0.25s; }
+.lock-thumb { display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.25s var(--ease); }
+.lock-switch.on { color: #b91c1c; }
+.lock-switch.on .lock-track { background: #dc2626; }
+.lock-switch.on .lock-thumb { transform: translateX(16px); }
+.lock-switch.on td, .row-locked .lock-switch { opacity: 1; }
+
+/* Landing contact section */
+.lp-contact { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 28px; align-items: start; }
+@media (max-width: 760px) { .lp-contact { grid-template-columns: 1fr; } .reply-box { flex-direction: column; align-items: stretch; } }

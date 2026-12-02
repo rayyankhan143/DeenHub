@@ -58,3 +58,43 @@ self.addEventListener("fetch", (event) => {
     )
   );
 });
+
+// ---------- Prayer notifications (Web Push) ----------
+// The server sends an empty push at each prayer time; we ask it which prayer.
+const PRAYER_NAMES = { fajr: "Fajr", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha" };
+
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    fetch("/api/push/due", { credentials: "include", cache: "no-store" })
+      .then((r) => r.json())
+      .catch(() => ({}))
+      .then(({ due }) => {
+        const name = due && PRAYER_NAMES[due.prayer];
+        const title = due?.prayer === "test" ? "DeenHub notifications are on ✓" : name ? `It's time for ${name} 🕌` : "It's prayer time 🕌";
+        const body = due?.prayer === "test"
+          ? "You'll get a reminder like this at each prayer time, in shaa Allah."
+          : name
+            ? `${name} started at ${new Date(due.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. Tap to log your prayer.`
+            : "Tap to see today's prayer times.";
+        return self.registration.showNotification(title, {
+          body,
+          icon: "/icon-192.png",
+          badge: "/icon-192.png",
+          tag: due ? `prayer-${due.prayer}-${due.at}` : "prayer",
+          renotify: true,
+          data: { url: "/home" },
+        });
+      })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || "/home";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) if ("focus" in c) { c.navigate?.(url); return c.focus(); }
+      return self.clients.openWindow(url);
+    })
+  );
+});
