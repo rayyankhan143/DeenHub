@@ -2,23 +2,23 @@ import { Link } from "react-router-dom";
 import { AREAS, ALL_SUNNAH_IDS } from "./sunnah.js";
 import { useUserState } from "../state/userState.jsx";
 import { CheckIcon } from "../components/Icons.jsx";
+import { useXp } from "../state/xp.jsx";
 import "./worship.css";
 
 // Sunnah tab: small daily habits to tick off. Ticks reset each new day.
 export default function Sunnah() {
   const { state, updateProgress } = useUserState();
-  const done = new Set(state.progress_tracking.completed_sunnah_ids);
+  const xp = useXp();
+  // Ticked on this device or already rewarded today (on any device).
+  const done = new Set([...state.progress_tracking.completed_sunnah_ids, ...ALL_SUNNAH_IDS.filter((id) => xp.has(`sunnah:${id}`))]);
   const count = ALL_SUNNAH_IDS.filter((id) => done.has(id)).length;
 
-  const toggle = (id) => {
-    if (!done.has(id)) {
-      try { navigator.vibrate?.(12); } catch { /* not supported */ }
-    }
-    updateProgress((p) => {
-      const ids = new Set(p.completed_sunnah_ids);
-      ids.has(id) ? ids.delete(id) : ids.add(id);
-      return { ...p, completed_sunnah_ids: [...ids] };
-    });
+  // One way only: once ticked it stays ticked until midnight (+5 XP).
+  const tick = (id) => {
+    if (done.has(id)) return;
+    try { navigator.vibrate?.(12); } catch { /* not supported */ }
+    updateProgress((p) => ({ ...p, completed_sunnah_ids: [...new Set([...p.completed_sunnah_ids, id])] }));
+    xp.claim(`sunnah:${id}`);
   };
 
   return (
@@ -26,7 +26,7 @@ export default function Sunnah() {
       <header className="ws-head anim-up">
         <h1>Sunnah habits</h1>
         <p className="arabic ws-ar" lang="ar">السنة النبوية</p>
-        <p className="muted">Small things the Prophet ﷺ did every day. Tick them off as you go. Ticks reset each new day.</p>
+        <p className="muted">Small things the Prophet ﷺ did every day. Tick them off as you go for +5 XP each. Ticks lock for the day and reset at midnight.</p>
       </header>
 
       <div className="card ws-summary anim-up" style={{ "--d": "60ms" }}>
@@ -56,7 +56,7 @@ export default function Sunnah() {
                   const on = done.has(it.id);
                   return (
                     <li key={it.id}>
-                      <button type="button" className={"check" + (on ? " on" : "")} aria-pressed={on} onClick={() => toggle(it.id)}>
+                      <button type="button" className={"check" + (on ? " on" : "")} aria-pressed={on} disabled={on} onClick={() => tick(it.id)}>
                         <span className="box" aria-hidden="true">{on && <CheckIcon width={14} height={14} />}</span>
                         <span className="check-text">
                           {it.text}

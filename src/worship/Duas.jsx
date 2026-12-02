@@ -3,6 +3,8 @@ import { Link, Navigate, NavLink, Route, Routes, useParams } from "react-router-
 import { SETS, TASBIH } from "./adhkar.js";
 import { useUserState } from "../state/userState.jsx";
 import { CheckIcon } from "../components/Icons.jsx";
+import { useXp } from "../state/xp.jsx";
+import { PRAYERS, currentPrayer, useClock, usePrayerTimes } from "../state/prayer.jsx";
 import "./worship.css";
 
 const buzz = (ms = 12) => {
@@ -45,7 +47,16 @@ function useCounts() {
 function SetView() {
   const { setId } = useParams();
   const set = SETS.find((s) => s.id === setId);
-  const { counts, setCount, updateProgress } = useCounts();
+  const { counts: allCounts, setCount: setRaw, updateProgress } = useCounts();
+  const xp = useXp();
+  const now = useClock(5000);
+  const { windows, location } = usePrayerTimes();
+  // After-salah adhkar belong to the current prayer: they start fresh at every adhan.
+  const salah = set?.id === "salah";
+  const prayer = salah ? currentPrayer(windows, now) : null;
+  const suffix = salah ? `@${prayer || "none"}` : "";
+  const counts = Object.fromEntries(set ? set.items.map((it) => [it.id, allCounts[it.id + suffix] || 0]) : []);
+  const setCount = (id, n) => setRaw(id + suffix, n);
   if (!set) return <p className="muted">That set doesn't exist. <Link to="/duas" className="accent">Back to Duas</Link></p>;
 
   const done = set.items.filter((it) => (counts[it.id] || 0) >= it.count).length;
@@ -55,6 +66,7 @@ function SetView() {
     const n = Math.min((counts[it.id] || 0) + 1, it.count);
     buzz(n === it.count ? [20, 40, 20] : 12);
     setCount(it.id, n);
+    if (salah && prayer && n === it.count) xp.claim(`salah:${prayer}:${it.id}`);
     const finished = set.items.every((x) => (x.id === it.id ? n : counts[x.id] || 0) >= x.count);
     if (finished && (set.id === "morning" || set.id === "evening")) {
       updateProgress((p) => ({
@@ -77,6 +89,13 @@ function SetView() {
           <span>{done}/{set.items.length}</span>
         </div>
       </div>
+      {salah && (
+        <p className="ws-note">
+          {prayer
+            ? <>Now: after <strong>{PRAYERS.find(([k]) => k === prayer)[1]}</strong>. Each completed dhikr gives +5 XP, and the list starts fresh at the next adhan.</>
+            : location ? "No prayer time is active right now. You can still read and count, but points start again at the next adhan." : <>Set your city on the <Link to="/home" className="accent">Home</Link> page to earn +5 XP per dhikr after each prayer.</>}
+        </p>
+      )}
       {all && <p className="ws-done pop">MashaAllah, you've completed the {set.label.toLowerCase()} adhkar today! 🌟</p>}
 
       {set.items.map((it, i) => (

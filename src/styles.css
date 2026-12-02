@@ -473,3 +473,52 @@ body {
 }
 .today-link:hover { transform: translateY(-1px); border-color: var(--accent); }
 .today-link.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+/* ---------- Prayer engine, alerts and XP ---------- */
+.prayer-time { font-size: 0.7rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.prayer:disabled { cursor: default; }
+.prayer.open { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); animation: breathe-ring 2s ease-in-out infinite; }
+@keyframes breathe-ring { 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
+.prayer.open .prayer-time { color: var(--accent); }
+.prayer.later { opacity: 0.75; }
+.prayer.qadha { opacity: 0.5; filter: grayscale(1); }
+.prayer.qadha .prayer-time { color: var(--muted); font-style: italic; }
+.loc-setup { display: grid; gap: 8px; margin-bottom: 12px; }
+.loc-setup p { margin: 0; }
+.loc-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.loc-form { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 220px; }
+.loc-form input, .loc-method select { flex: 1; min-width: 90px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; }
+.loc-method { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+
+.prayer-alert {
+  position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin: 0; padding: 12px 18px; color: #fff; background: linear-gradient(90deg, #c2410c, #dc2626);
+  border: 2px solid #fde047; box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.35), 0 0 30px rgba(220, 38, 38, 0.55);
+  animation: alert-shake 0.6s ease-in-out 3, alert-glow 1.4s ease-in-out infinite;
+}
+.content .prayer-alert { border-radius: 0 0 16px 16px; }
+@media (min-width: 768px) { .prayer-alert { margin-left: var(--sidebar-w); } }
+@media (max-width: 767.98px) { .prayer-alert { top: var(--topbar-h); } }
+.prayer-alert p { margin: 0; flex: 1; min-width: 200px; font-size: 0.95rem; }
+.prayer-alert-icon { font-size: 1.5rem; animation: shake 0.5s ease-in-out infinite; }
+.prayer-alert-actions { display: flex; align-items: center; gap: 10px; }
+.prayer-alert .link-btn { color: #fff; }
+@keyframes alert-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@keyframes alert-glow { 50% { box-shadow: 0 0 0 7px rgba(253, 224, 71, 0.25), 0 0 44px rgba(220, 38, 38, 0.75); } }
+
+.fast-banner { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: var(--radius); background: linear-gradient(120deg, var(--amber-soft), var(--surface)); border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--line)); }
+.fast-banner > span { font-size: 1.8rem; line-height: 1; }
+.fast-banner p { margin: 2px 0 0; }
+.jumuah { background: linear-gradient(160deg, var(--accent-soft), var(--surface) 55%); }
+.jumuah .checks { margin-top: 6px; }
+.check:disabled { cursor: default; }
+.ws-note { margin: 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 0.9rem; }
+
+.xp-toast {
+  position: fixed; left: 50%; bottom: calc(var(--bottomnav-h) + 24px); z-index: 120; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; font-weight: 800; color: #3b2a05; background: linear-gradient(90deg, #f5c451, #e6a93a);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); animation: toast-up 1.8s var(--ease) both; pointer-events: none;
+}
+.xp-toast.bad { color: #fff; background: #b42318; font-weight: 600; }
+@keyframes toast-up { 0% { opacity: 0; transform: translate(-50%, 20px) scale(0.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 25% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -20px); } }
+@media (min-width: 768px) { .xp-toast { bottom: 32px; left: calc(50% + var(--sidebar-w) / 2); } }

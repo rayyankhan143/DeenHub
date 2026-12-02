@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
 import { ARENA, HOME, PILLARS } from "../tabs.js";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
+import { XpProvider } from "../state/xp.jsx";
+import { PrayerAlert } from "../pages/TodayWidgets.jsx";
 import { useUserState } from "../state/userState.jsx";
 import { CertIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
@@ -107,6 +109,7 @@ export default function Layout() {
   }, [pathname]);
 
   return (
+    <XpProvider>
     <div className="shell">
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar-head">
@@ -142,6 +145,7 @@ export default function Layout() {
       </header>
 
       <WinnerPopup />
+      <PrayerAlert />
       <main className="content" id="main">
         <ErrorBoundary key={pathname}>
           <div className="page" key={pathname}>
@@ -156,5 +160,6 @@ export default function Layout() {
         ))}
       </nav>
     </div>
+    </XpProvider>
   );
 }
