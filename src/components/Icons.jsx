@@ -53,3 +53,6 @@ export const CertIcon = (p) => (
 export const HeartIcon = (p) => (
   <svg {...base} {...p}><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" /></svg>
 );
+export const PeopleIcon = (p) => (
+  <svg {...base} {...p}><circle cx="9" cy="8" r="3.2" /><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5" /><circle cx="17" cy="9" r="2.4" /><path d="M16 14.6c2.6.1 4.4 1.6 5 4.4" /></svg>
+);

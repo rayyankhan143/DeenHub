@@ -14,6 +14,8 @@ import Arena from "./compete/Arena.jsx";
 import Certificates from "./compete/Certificates.jsx";
 import Help from "./desk/Help.jsx";
 import Bookmarks from "./pages/Bookmarks.jsx";
+import Community from "./community/Community.jsx";
+import Profile from "./community/Profile.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -39,6 +41,8 @@ export default function App() {
         <Route path="/certificates" element={<Certificates />} />
         <Route path="/help" element={<Help />} />
         <Route path="/bookmarks" element={<Bookmarks />} />
+        <Route path="/community/*" element={<Community />} />
+        <Route path="/profile/:id" element={<Profile />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}
