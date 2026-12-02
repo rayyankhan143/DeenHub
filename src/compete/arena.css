@@ -20,7 +20,7 @@
 .comp-time { margin: 0; color: var(--muted); }
 .comp-time strong { color: var(--fg); font-variant-numeric: tabular-nums; }
 .comp .btn { margin-top: auto; }
-.comp-live { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: linear-gradient(160deg, var(--accent-soft), var(--surface) 60%); }
+.comp-live { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: linear-gradient(160deg, var(--accent-soft), var(--surface-solid) 60%); }
 .comp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .comp-state { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 .comp-state.live { background: #e5484d; color: #fff; }
@@ -45,15 +45,15 @@
 .play-q { margin: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); }
 .timer {
   --p: 1; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(closest-side, var(--surface) 80%, transparent 81%), conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--surface-2) 0);
+  background: radial-gradient(closest-side, var(--surface-solid) 80%, transparent 81%), conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--surface-2) 0);
   font-size: 1.6rem; font-weight: 800; color: var(--accent); transition: background 0.9s linear;
 }
-.timer.low { color: #e5484d; background: radial-gradient(closest-side, var(--surface) 80%, transparent 81%), conic-gradient(#e5484d calc(var(--p) * 360deg), var(--surface-2) 0); animation: shake 0.4s ease-in-out infinite; }
+.timer.low { color: #e5484d; background: radial-gradient(closest-side, var(--surface-solid) 80%, transparent 81%), conic-gradient(#e5484d calc(var(--p) * 360deg), var(--surface-2) 0); animation: shake 0.4s ease-in-out infinite; }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(2deg); } }
 .options { display: grid; gap: 10px; width: 100%; }
 .option {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; cursor: pointer;
-  border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-size: 1rem; font-weight: 500;
+  border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-solid); font-size: 1rem; font-weight: 500;
   transition: transform 0.15s var(--ease), border-color 0.2s, background-color 0.2s; animation: fade-up 0.4s var(--ease) both; animation-delay: var(--d);
 }
 .option:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }

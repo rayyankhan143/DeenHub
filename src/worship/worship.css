@@ -8,7 +8,7 @@
 .ws-tabs::-webkit-scrollbar { display: none; }
 .ws-tab { flex: 1 0 auto; text-align: center; padding: 9px 16px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; color: var(--muted); white-space: nowrap; transition: background-color 0.25s var(--ease), color 0.25s, box-shadow 0.25s; }
 .ws-tab:hover { color: var(--fg); }
-.ws-tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+.ws-tab.active { background: var(--surface-solid); color: var(--accent); box-shadow: var(--shadow); }
 
 .ws-set { display: grid; gap: 14px; }
 .ws-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -18,7 +18,7 @@
 .ws-credit { text-align: center; }
 
 .dhikr { display: grid; gap: 8px; transition: border-color 0.3s, background-color 0.3s, transform 0.2s var(--ease); }
-.dhikr.complete { border-color: var(--accent); background: linear-gradient(0deg, var(--accent-soft), var(--surface) 70%); }
+.dhikr.complete { border-color: var(--accent); background: linear-gradient(0deg, var(--accent-soft), var(--surface-solid) 70%); }
 .dhikr-title { font-size: 1rem; margin: 0; color: var(--accent); }
 .dhikr-ar { font-size: 1.6rem; margin: 0; text-align: right; line-height: 2.1; }
 .dhikr-tr { font-style: italic; color: var(--muted); margin: 0; }
@@ -38,7 +38,7 @@
   width: 68px; height: 68px; border-radius: 50%; border: 0; cursor: pointer; flex: none;
   display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; color: var(--accent);
   background:
-    radial-gradient(closest-side, var(--surface) 82%, transparent 83%),
+    radial-gradient(closest-side, var(--surface-solid) 82%, transparent 83%),
     conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--accent-soft) 0);
   transition: transform 0.15s var(--ease), background 0.3s;
   -webkit-tap-highlight-color: transparent;
@@ -51,7 +51,7 @@
 
 /* Tasbih */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: all 0.2s var(--ease); }
+.chip { border: 1px solid var(--line); background: var(--surface-solid); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: all 0.2s var(--ease); }
 .chip:hover { border-color: var(--accent); }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .tasbih { display: grid; justify-items: center; gap: 14px; text-align: center; }
@@ -71,7 +71,7 @@
 .tasbih-btn small { color: var(--muted); font-weight: 600; }
 .tick.big { font-size: 3.4rem; font-weight: 800; line-height: 1; }
 .tasbih-row { display: flex; gap: 16px; align-items: center; }
-.tasbih-row select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.tasbih-row select { font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-solid); color: var(--fg); }
 
 /* Sunnah */
 .bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }

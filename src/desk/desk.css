@@ -11,8 +11,8 @@
 .desk-list { display: grid; gap: 12px; }
 .desk-list h2 { font-size: 1.15rem; margin: 6px 0 0; }
 .ticket { display: grid; gap: 8px; }
-.admin-ticket { padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); border-left: 5px solid #3b82f6; background: var(--surface); }
-.admin-ticket.s-high { border-left-color: #dc2626; background: linear-gradient(90deg, rgba(220, 38, 38, 0.07), var(--surface) 40%); }
+.admin-ticket { padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--line); border-left: 5px solid #3b82f6; background: var(--surface-solid); }
+.admin-ticket.s-high { border-left-color: #dc2626; background: linear-gradient(90deg, rgba(220, 38, 38, 0.07), var(--surface-solid) 40%); }
 .admin-ticket.s-closed { border-left-color: #16a34a; opacity: 0.8; }
 .ticket-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .ticket-top p { margin: 2px 0 0; }

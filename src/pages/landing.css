@@ -48,7 +48,7 @@
 .phone-screen { height: 100%; border-radius: 32px; background: var(--bg); overflow: hidden; padding: 48px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
 .phone-tabs { display: flex; gap: 4px; background: var(--surface-2); border-radius: 99px; padding: 3px; font-size: 0.72rem; font-weight: 700; }
 .phone-tabs span { flex: 1; text-align: center; padding: 6px 0; border-radius: 99px; color: var(--muted); transition: all 0.4s var(--ease); }
-.phone-tabs span.on { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+.phone-tabs span.on { background: var(--surface-solid); color: var(--accent); box-shadow: var(--shadow); }
 .ps { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; animation: screen-in 0.5s var(--ease) both; }
 @keyframes screen-in { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 .ps-kicker { font-size: 0.72rem; font-weight: 700; color: var(--amber); margin: 0; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -59,16 +59,16 @@
 @keyframes wave { to { height: 100%; } }
 .ps-counter {
   --p: 0; width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(closest-side, var(--surface) 84%, transparent 85%), conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--accent-soft) 0);
+  background: radial-gradient(closest-side, var(--surface-solid) 84%, transparent 85%), conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--accent-soft) 0);
   font-size: 2.6rem; font-weight: 800; color: var(--accent); box-shadow: var(--shadow);
 }
 .ps-sunnah { align-items: stretch; justify-content: flex-start; gap: 10px; }
-.ps-check { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface); font-size: 0.78rem; text-align: left; box-shadow: var(--shadow); animation: fade-up 0.5s var(--ease) both; animation-delay: calc(var(--i) * 0.35s); }
+.ps-check { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface-solid); font-size: 0.78rem; text-align: left; box-shadow: var(--shadow); animation: fade-up 0.5s var(--ease) both; animation-delay: calc(var(--i) * 0.35s); }
 .ps-box { width: 20px; height: 20px; flex: none; border-radius: 6px; display: grid; place-items: center; font-size: 0.7rem; color: var(--accent-fg); background: var(--accent); animation: pop 0.4s var(--ease) both; animation-delay: calc(var(--i) * 0.35s + 0.3s); }
 
 .float-chip {
   position: absolute; padding: 10px 14px; border-radius: 14px; font-size: 0.82rem; font-weight: 600; white-space: nowrap;
-  background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow);
+  background: color-mix(in srgb, var(--surface-solid) 88%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: float 7s ease-in-out infinite;
 }
 .c1 { top: 12%; left: -4%; animation-delay: -1s; }
@@ -83,7 +83,7 @@
 
 /* Stats */
 .lp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; text-align: center; }
-.lp-stat { display: flex; flex-direction: column; padding: 18px 8px; border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid var(--line); }
+.lp-stat { display: flex; flex-direction: column; padding: 18px 8px; border-radius: var(--radius); background: color-mix(in srgb, var(--surface-solid) 70%, transparent); border: 1px solid var(--line); }
 .lp-stat-num { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; color: var(--accent); line-height: 1.1; font-variant-numeric: tabular-nums; }
 
 /* Features with mouse glow */

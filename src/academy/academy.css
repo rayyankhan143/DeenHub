@@ -35,7 +35,7 @@
 .ac-fail { color: #d64545; font-weight: 700; }
 .ac-lock { background: var(--surface-2); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.9rem; margin: 8px 0; }
 .ac-retake { display: grid; gap: 8px; margin-top: 10px; }
-.ac-retake textarea { width: 100%; font: inherit; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.ac-retake textarea { width: 100%; font: inherit; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-solid); color: var(--fg); }
 
 /* Lesson body */
 .ac-body { display: grid; gap: 12px; line-height: 1.7; }
@@ -44,7 +44,7 @@
 .ac-h { font-size: 1.15rem; margin: 10px 0 0; }
 .ac-tip, .ac-warn { padding: 12px 14px; border-radius: var(--radius-sm); border-left: 4px solid; }
 .ac-tip { background: var(--accent-soft); border-color: var(--accent); }
-.ac-warn { background: color-mix(in srgb, #d64545 10%, var(--surface)); border-color: #d64545; }
+.ac-warn { background: color-mix(in srgb, #d64545 10%, var(--surface-solid)); border-color: #d64545; }
 .ac-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .ac-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .ac-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
@@ -53,14 +53,14 @@
 .ac-table tr:last-child td { border-bottom: 0; }
 .ac-time { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 3px solid var(--accent); display: grid; gap: 12px; }
 .ac-time li { position: relative; display: grid; gap: 2px; }
-.ac-time li::before { content: ""; position: absolute; left: -26px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+.ac-time li::before { content: ""; position: absolute; left: -26px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--surface-solid); border: 3px solid var(--accent); }
 .ac-when { font-size: 0.8rem; font-weight: 700; color: var(--amber); text-transform: uppercase; letter-spacing: 0.03em; }
 .ac-cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .ac-flash { perspective: 800px; border: 0; background: none; padding: 0; cursor: pointer; height: 150px; font: inherit; color: inherit; }
 .ac-flash-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.6s var(--ease); transform-style: preserve-3d; }
 .ac-flash.flip .ac-flash-inner { transform: rotateY(180deg); }
 .ac-flash-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px;
-  border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); backface-visibility: hidden; text-align: center; }
+  border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-solid); backface-visibility: hidden; text-align: center; }
 .ac-flash-face.back { transform: rotateY(180deg); background: var(--accent-soft); }
 .ac-root { font-size: 1.8rem; color: var(--accent); }
 
@@ -99,7 +99,7 @@
 .hz-toggle { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .hz-toggle input { accent-color: var(--accent); }
 .hz-ayat { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.hz-ayat li { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--surface); transition: border-color 0.3s, box-shadow 0.3s; }
+.hz-ayat li { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; background: var(--surface-solid); transition: border-color 0.3s, box-shadow 0.3s; }
 .hz-ayat li.now { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
 .hz-ayat li p { margin: 6px 0 0; }
 .hz-ayah { all: unset; cursor: pointer; display: block; width: 100%; text-align: right; font-size: 1.6rem; line-height: 2.2; }
