@@ -704,3 +704,37 @@ a.card:hover, .card.hoverable:hover {
 /* Smooth scrolling and nicer scrollbars */
 html { scroll-behavior: smooth; }
 * { scrollbar-color: color-mix(in srgb, var(--fg) 20%, transparent) transparent; }
+
+/* ---------- Shell: grouped sidebar, level bar, phone "More" sheet ---------- */
+.sidebar { gap: 18px; }
+.sidebar-nav { gap: 2px; }
+.nav-group { margin: 14px 14px 4px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); opacity: 0.8; }
+.nav-group:first-child { margin-top: 0; }
+.sidebar-user.card { display: grid; gap: 12px; padding: 14px; margin: 0; border-radius: 20px; }
+.sidebar-user-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+.lvl { display: grid; gap: 6px; }
+.lvl-top { display: flex; justify-content: space-between; align-items: center; }
+.lvl-badge { font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--gold-grad); color: #2a1d05; }
+.lvl-bar { height: 7px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 8%, transparent); overflow: hidden; }
+.lvl-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width 1s var(--ease); }
+.account-menu .lvl { margin: 4px 0 8px; }
+
+@media (max-width: 767.98px) {
+  .bottomnav { grid-template-columns: repeat(5, 1fr); }
+  .bottomnav button.nav-item { border: 0; background: none; cursor: pointer; font: inherit; font-size: 0.68rem; font-weight: 600; color: var(--muted); }
+  .bottomnav button.nav-item.active { color: var(--accent); }
+}
+.more-sheet-wrap { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: fade-in 0.2s ease; }
+@keyframes fade-in { from { opacity: 0; } }
+.more-sheet {
+  position: absolute; left: 10px; right: 10px; bottom: calc(var(--bottomnav-h) + 20px + env(safe-area-inset-bottom)); padding: 10px 14px 18px; border-radius: 28px;
+  background: color-mix(in srgb, var(--surface-solid) 92%, transparent); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--line); box-shadow: var(--shadow-lg); animation: sheet-up 0.35s var(--ease);
+}
+@keyframes sheet-up { from { transform: translateY(30px); opacity: 0; } }
+.more-grab { display: block; width: 40px; height: 4px; border-radius: 99px; background: var(--line); margin: 0 auto 12px; }
+.more-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.more-item { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; border-radius: 16px; font-size: 0.74rem; font-weight: 600; text-align: center; transition: background 0.2s; }
+.more-item:active, .more-item:hover { background: var(--accent-soft); }
+.more-icon { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }

@@ -4,6 +4,7 @@ import { api } from "../compete/api.js";
 import { useAuth } from "../state/auth.jsx";
 import "./community.css";
 import "../compete/arena.css";
+import { BRAND } from "../brand.js";
 
 // Community hub: five tabs, Leaderboard, Friends, Groups, Chat, Competitions.
 export default function Community() {
@@ -332,7 +333,7 @@ function ChatRoom() {
     try {
       await api("/api/chat/report", { user_id: Number(e.target.who?.value || other?.id), reason, conversation_id: Number(id) });
       setPanel(null); setReason(""); setError("");
-      window.alert("Thank you. The report was sent to the DeenHub team.");
+      window.alert("Thank you. The report was sent to the " + BRAND + " team.");
     } catch (err) { setError(err.message); }
   }
 

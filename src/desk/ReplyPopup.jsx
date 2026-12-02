@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../compete/api.js";
+import { BRAND } from "../brand.js";
 
 // Pops up when the admin has answered one of your messages.
 export default function ReplyPopup() {
@@ -18,7 +19,7 @@ export default function ReplyPopup() {
     <div className="win-overlay" role="dialog" aria-modal="true" aria-labelledby="reply-title">
       <div className="card win-card reply-card">
         <p className="win-medal">💬</p>
-        <h2 id="reply-title">The DeenHub team replied</h2>
+        <h2 id="reply-title">The {BRAND} team replied</h2>
         <p className="muted small">About: <strong>{r.title}</strong> · Status: {r.status === "closed" ? "Closed" : r.status === "high" ? "High priority" : "Open"}</p>
         <blockquote className="reply-quote">{r.body}</blockquote>
         {replies.length > 1 && <p className="muted small">+{replies.length - 1} more repl{replies.length > 2 ? "ies" : "y"} in Help.</p>}

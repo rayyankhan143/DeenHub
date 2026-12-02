@@ -4,6 +4,7 @@ import { Logo, ThemeToggle } from "../components/Layout.jsx";
 import "./landing.css";
 import "../desk/desk.css";
 import ContactForm from "../desk/ContactForm.jsx";
+import { BRAND, BRAND_YEAR } from "../brand.js";
 
 // Fades things in as they scroll into view (adds the class "in").
 function useReveal() {
@@ -224,7 +225,7 @@ function FeatureArt({ k }) {
 }
 
 const FAQ = [
-  ["Is DeenHub really free?", "Yes. There are no ads and no paid plans for personal use. It runs on free services, so it can stay free, in shaa Allah."],
+  [`Is ${BRAND} really free?`, "Yes. There are no ads and no paid plans for personal use. It runs on free services, so it can stay free, in shaa Allah."],
   ["Where do the Quran and Hadith come from?", "Quran text, translations and recitations come from quran.com. Hadith come from an open collection of the six major books, with the grading shown on each one. We never write our own versions of sacred texts."],
   ["Can I use it on my phone?", "Yes. It works in any browser, and you can install it on your home screen like an app."],
   ["What about my privacy?", "Your password is stored only as a secure hash, your prayer location stays on your device, and we never sell your data."],
@@ -304,7 +305,7 @@ export default function Landing() {
       </div>
 
       <main className="lp-main">
-        <section className="lp-stats reveal" aria-label="DeenHub in numbers">
+        <section className="lp-stats reveal" aria-label={`${BRAND} in numbers`}>
           <CountUp to={114} label="Surahs with audio" />
           <CountUp to={6} label="Hadith collections" />
           <CountUp to={4} label="Academy courses" />
@@ -340,7 +341,7 @@ export default function Landing() {
 
         <section id="academy" className="lp-section lp-split" aria-labelledby="academy-title">
           <div className="reveal">
-            <p className="kicker">DeenHub Academy</p>
+            <p className="kicker">{BRAND} Academy</p>
             <h2 id="academy-title">Learn your Deen, <em>step by step</em></h2>
             <p className="muted">Short lessons with a quiz after each one, a final exam, and a certificate when you pass. Memorise Juz ʿAmma with recitation that stays at its natural pace.</p>
             <ul className="lp-list">
@@ -437,7 +438,7 @@ export default function Landing() {
           <nav aria-label="Footer">
             <a href="#features">Features</a><a href="#academy">Academy</a><a href="#schools">For schools</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
           </nav>
-          <p className="muted small">© 2026 DeenHub · Quran data from quran.com</p>
+          <p className="muted small">© {BRAND_YEAR} {BRAND} · Quran data from quran.com</p>
         </div>
       </footer>
     </div>

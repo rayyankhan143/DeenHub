@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import "./arena.css";
+import { BRAND } from "../brand.js";
 
 // Certificate Vault: every certificate the user has earned.
 export default function Certificates() {
@@ -28,7 +29,7 @@ export default function Certificates() {
               <h2 className="cert-name">{data.name}</h2>
               <p>for <strong>{c.title}</strong></p>
               <p className="muted small">{c.detail}</p>
-              <p className="cert-code">DeenHub · {c.code} · {new Date(c.issued_at.replace(" ", "T") + "Z").toLocaleDateString()}</p>
+              <p className="cert-code">{BRAND} · {c.code} · {new Date(c.issued_at.replace(" ", "T") + "Z").toLocaleDateString()}</p>
             </div>
             <button type="button" className="btn btn-ghost btn-sm no-print" onClick={() => window.print()}>Print</button>
           </article>

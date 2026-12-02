@@ -8,20 +8,44 @@ import { XpProvider } from "../state/xp.jsx";
 import { BookmarksProvider } from "../state/bookmarks.jsx";
 import { PrayerAlert } from "../pages/TodayWidgets.jsx";
 import { useUserState } from "../state/userState.jsx";
-import { BuddyIcon, CertIcon, HeartIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
+import { BuddyIcon, CertIcon, GridIcon, HeartIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
+import { BRAND } from "../brand.js";
 
-const NAV = [HOME, ...PILLARS.slice(0, 4), ACADEMY, COMMUNITY, ARENA, PILLARS[4]];
-// The phone bar has room for 6: QuranBuddy (not built yet) stays in the sidebar only.
-const PHONE_NAV = [HOME, ...PILLARS.slice(0, 4), COMMUNITY];
+// Sidebar groups. On phones the dock shows the first four plus "More".
+const WORSHIP = [HOME, ...PILLARS.slice(0, 4)];
+const GROW = [ACADEMY, COMMUNITY, ARENA, PILLARS[4]];
+const YOU = [
+  { path: "/bookmarks", label: "Bookmarks", icon: HeartIcon },
+  { path: "/certificates", label: "Certificates", icon: CertIcon },
+  { path: "/help", label: "Help", icon: BuddyIcon },
+];
+const PHONE_NAV = [HOME, PILLARS[0], PILLARS[2], ACADEMY];
+
+// Level from XP: every level needs 100 XP more than the last (100, 200, 300…).
+export function levelOf(xp = 0) {
+  let level = 1, need = 100, left = xp;
+  while (left >= need) { left -= need; level += 1; need += 100; }
+  return { level, into: left, need };
+}
+
+function XpBar({ xp }) {
+  const { level, into, need } = levelOf(xp);
+  return (
+    <div className="lvl" title={`${into} of ${need} XP to level ${level + 1}`}>
+      <div className="lvl-top"><span className="lvl-badge">Lv {level}</span><span className="small muted">{(xp || 0).toLocaleString("en")} XP</span></div>
+      <div className="lvl-bar"><span style={{ width: `${Math.round((into / need) * 100)}%` }} /></div>
+    </div>
+  );
+}
 
 export function Logo({ to = "/" }) {
   return (
-    <Link to={to} className="logo" aria-label="DeenHub home">
+    <Link to={to} className="logo" aria-label={`${BRAND} home`}>
       <span className="logo-mark" aria-hidden="true">
         <img src="/icon.svg" alt="" width="34" height="34" />
       </span>
-      <span>DeenHub</span>
+      <span>{BRAND}</span>
     </Link>
   );
 }
@@ -89,7 +113,7 @@ function AccountMenu() {
         <div className="account-menu card" role="menu">
           <p className="account-name">{user?.name}</p>
           <p className="muted small account-email">{user?.email}</p>
-          <p className="small xp-line">⭐ {(user?.xp || 0).toLocaleString("en")} XP</p>
+          <XpBar xp={user?.xp} />
           <Link to="/bookmarks" className="account-link" role="menuitem">❤️ Bookmarks</Link>
           <Link to="/certificates" className="account-link" role="menuitem">📜 Certificate Vault</Link>
           <Link to="/help" className="account-link" role="menuitem">💬 Help & contact</Link>
@@ -107,9 +131,11 @@ export default function Layout() {
   const { pathname } = useLocation();
   const { user } = useAuth();
   const doLogout = useLogout();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setMoreOpen(false);
   }, [pathname]);
 
   return (
@@ -122,24 +148,26 @@ export default function Layout() {
           <ThemeToggle />
         </div>
         <nav className="sidebar-nav">
-          {NAV.map((item) => (
-            <NavItem key={item.path} item={item} />
-          ))}
-          <NavItem item={{ path: "/bookmarks", label: "Bookmarks", icon: HeartIcon }} />
-          <NavItem item={{ path: "/certificates", label: "Certificates", icon: CertIcon }} />
-          <NavItem item={{ path: "/help", label: "Help", icon: BuddyIcon }} />
+          <p className="nav-group">Worship</p>
+          {WORSHIP.map((item) => <NavItem key={item.path} item={item} />)}
+          <p className="nav-group">Learn and grow</p>
+          {GROW.map((item) => <NavItem key={item.path} item={item} />)}
+          <p className="nav-group">You</p>
+          {YOU.map((item) => <NavItem key={item.path} item={item} />)}
           {user?.role === "admin" && <NavItem item={{ path: "/admin", label: "Admin", icon: ShieldIcon }} />}
         </nav>
         <div className="sidebar-foot">
-          <div className="sidebar-user">
-            <span className="avatar" aria-hidden="true">{(user?.name || "?").trim().charAt(0).toUpperCase()}</span>
-            <div className="sidebar-user-text">
-              <strong>{user?.name}</strong>
-              <span className="small xp-line">⭐ {(user?.xp || 0).toLocaleString("en")} XP</span>
-              <span className="muted small">{user?.email}</span>
+          <div className="sidebar-user card">
+            <div className="sidebar-user-row">
+              <span className="avatar" aria-hidden="true">{(user?.name || "?").trim().charAt(0).toUpperCase()}</span>
+              <div className="sidebar-user-text">
+                <strong>{user?.name}</strong>
+                <span className="muted small">{user?.email}</span>
+              </div>
             </div>
+            <XpBar xp={user?.xp} />
+            <button type="button" className="btn btn-ghost btn-block btn-sm" onClick={doLogout}>Log out</button>
           </div>
-          <button type="button" className="btn btn-ghost btn-block" onClick={doLogout}>Log out</button>
         </div>
       </aside>
 
@@ -166,7 +194,28 @@ export default function Layout() {
         {PHONE_NAV.map((item) => (
           <NavItem key={item.path} item={item} compact />
         ))}
+        <button type="button" className={"nav-item" + (moreOpen ? " active" : "")} aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
+          <GridIcon /><span>More</span>
+        </button>
       </nav>
+      {moreOpen && (
+        <div className="more-sheet-wrap" onClick={() => setMoreOpen(false)}>
+          <div className="more-sheet" role="dialog" aria-label="More" onClick={(e) => e.stopPropagation()}>
+            <span className="more-grab" aria-hidden="true" />
+            <div className="more-grid">
+              {[PILLARS[1], PILLARS[3], COMMUNITY, ARENA, PILLARS[4], ...YOU, ...(user?.role === "admin" ? [{ path: "/admin", label: "Admin", icon: ShieldIcon }] : [])].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link key={item.path} to={item.path} className="more-item">
+                    <span className="more-icon"><Icon /></span>
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
     </BookmarksProvider>
     </XpProvider>

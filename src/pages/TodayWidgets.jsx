@@ -128,7 +128,7 @@ export function PrayerCard() {
               : done === 5 ? "MashaAllah, all five prayed on time today!" : "Each prayer can only be ticked during its own time. Missed ones turn into Qadha’."}
             {" "}
             <button type="button" className="link-btn small" onClick={() => setEditLoc((v) => !v)}>
-              {editLoc ? "Done" : `📍 ${location.label}`}
+              {editLoc ? "Done" : `📍 ${location.label || location.city || "Change location"}`}
             </button>
           </p>
         </>
