@@ -29,6 +29,7 @@ export function freshProgress() {
       custom_tasbih_history_total: 0,
     },
     completed_sunnah_ids: [],
+    dhikr_counts: {}, // today's taps per dhikr id, e.g. { "m-subhan": 40 }
   };
 }
 
@@ -40,6 +41,8 @@ export function defaultState() {
       default_translation_id: 20, // Saheeh International on quran.com
       quran_show_translation: true,
       preferred_reciter_id: 7,
+      prayer_location: null, // { lat, lon, label } or { city, country, label }
+      prayer_method: 3, // Muslim World League
     },
     progress_tracking: freshProgress(),
     bookmarks: {
@@ -59,8 +62,9 @@ function mergeDefaults(def, saved) {
   for (const key of Object.keys(def)) {
     const d = def[key];
     const s = saved[key];
-    if (isObj(d)) out[key] = mergeDefaults(d, s);
+    if (isObj(d)) out[key] = Object.keys(d).length ? mergeDefaults(d, s) : isObj(s) ? s : d;
     else if (Array.isArray(d)) out[key] = Array.isArray(s) ? s : d;
+    else if (d === null) out[key] = isObj(s) ? s : null;
     else out[key] = s !== undefined && typeof s === typeof d ? s : d;
   }
   return out;

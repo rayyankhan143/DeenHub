@@ -1,4 +1,4 @@
-import { BuddyIcon, DuasIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
+import { PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
 
 // The five pillars of the app. "piece" is the build step each one arrives in.
 export const PILLARS = [
@@ -36,6 +36,7 @@ export const PILLARS = [
     arabic: "الأذكار والأدعية",
     icon: DuasIcon,
     piece: 4,
+    live: true,
     blurb: "Morning and evening adhkar with a tap counter.",
     coming: [
       "Morning, evening and after-salah adhkar from Hisn al-Muslim",
@@ -49,6 +50,7 @@ export const PILLARS = [
     arabic: "السنة النبوية",
     icon: SunnahIcon,
     piece: 4,
+    live: true,
     blurb: "Small daily habits from the life of the Prophet ﷺ.",
     coming: [
       "Six areas: manners, sleep, eating, mornings, wellness and family",
@@ -72,3 +74,5 @@ export const PILLARS = [
 ];
 
 export const HOME = { path: "/home", label: "Home", icon: HomeIcon };
+export const ARENA = { path: "/arena", label: "Arena", icon: TrophyIcon };
+export const COMMUNITY = { path: "/community", label: "Community", icon: PeopleIcon };

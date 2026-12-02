@@ -8,6 +8,14 @@ import Admin from "./pages/Admin.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import QuranTab from "./quran/QuranTab.jsx";
 import Hadith from "./hadith/Hadith.jsx";
+import Duas from "./worship/Duas.jsx";
+import Sunnah from "./worship/Sunnah.jsx";
+import Arena from "./compete/Arena.jsx";
+import Certificates from "./compete/Certificates.jsx";
+import Help from "./desk/Help.jsx";
+import Bookmarks from "./pages/Bookmarks.jsx";
+import Community from "./community/Community.jsx";
+import Profile from "./community/Profile.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -27,6 +35,14 @@ export default function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/quran/*" element={<QuranTab />} />
         <Route path="/hadith/*" element={<Hadith />} />
+        <Route path="/duas/*" element={<Duas />} />
+        <Route path="/sunnah/*" element={<Sunnah />} />
+        <Route path="/arena/*" element={<Arena />} />
+        <Route path="/certificates" element={<Certificates />} />
+        <Route path="/help" element={<Help />} />
+        <Route path="/bookmarks" element={<Bookmarks />} />
+        <Route path="/community/*" element={<Community />} />
+        <Route path="/profile/:id" element={<Profile />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}

@@ -44,3 +44,15 @@ export const CheckIcon = (p) => (
 export const ShieldIcon = (p) => (
   <svg {...base} {...p}><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg>
 );
+export const TrophyIcon = (p) => (
+  <svg {...base} {...p}><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" /><path d="M16 5h3v1.5A3.5 3.5 0 0 1 15.6 10M8 5H5v1.5A3.5 3.5 0 0 0 8.4 10" /><path d="M12 13v4M8.5 20h7M10 17h4" /></svg>
+);
+export const CertIcon = (p) => (
+  <svg {...base} {...p}><rect x="3.5" y="4" width="17" height="12" rx="2" /><circle cx="12" cy="15" r="3" /><path d="M10.5 17.6 10 21l2-1 2 1-.5-3.4M7.5 8h9M9 11h6" /></svg>
+);
+export const HeartIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" /></svg>
+);
+export const PeopleIcon = (p) => (
+  <svg {...base} {...p}><circle cx="9" cy="8" r="3.2" /><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5" /><circle cx="17" cy="9" r="2.4" /><path d="M16 14.6c2.6.1 4.4 1.6 5 4.4" /></svg>
+);
