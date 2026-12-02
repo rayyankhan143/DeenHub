@@ -3,6 +3,7 @@ import ContactForm from "./ContactForm.jsx";
 import { api } from "../compete/api.js";
 import "./desk.css";
 import { BRAND } from "../brand.js";
+import PageHero from "../components/PageHero.jsx";
 
 const LABEL = { open: "Open", high: "High priority", closed: "Closed" };
 
@@ -13,11 +14,9 @@ export default function Help() {
   useEffect(() => { load(); }, []);
   return (
     <section className="desk">
-      <header className="anim-up">
-        <span className="badge">💬 Help</span>
-        <h1>Contact {BRAND}</h1>
-        <p className="muted">Questions, ideas or a problem? Send a message and the team will reply here.</p>
-      </header>
+      <PageHero kicker="Help" title={`Contact ${BRAND}`}>
+        Questions, ideas or a problem? Send a message and the team will reply here.
+      </PageHero>
       <div className="card anim-up" style={{ "--d": "60ms" }}><ContactForm onSent={load} /></div>
       {tickets && tickets.length > 0 && (
         <div className="desk-list">

@@ -5,15 +5,15 @@ import { useAuth } from "../state/auth.jsx";
 import "./community.css";
 import "../compete/arena.css";
 import { BRAND } from "../brand.js";
+import PageHero from "../components/PageHero.jsx";
 
 // Community hub: five tabs, Leaderboard, Friends, Groups, Chat, Competitions.
 export default function Community() {
   return (
     <section className="cm">
-      <header className="anim-up">
-        <span className="badge">🤝 Community</span>
-        <h1>Community</h1>
-      </header>
+      <PageHero kicker="Community" title="Grow together" arabic="الأخوة">
+        See the leaderboard, add friends, join study groups and chat, kept clean and respectful.
+      </PageHero>
       <nav className="ws-tabs cm-tabs" aria-label="Community">
         <NavLink end to="/community" className="ws-tab">🏅 Leaderboard</NavLink>
         <NavLink to="/community/friends" className="ws-tab">👥 Friends</NavLink>

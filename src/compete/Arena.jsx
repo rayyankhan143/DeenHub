@@ -3,6 +3,7 @@ import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { api, countdown, when } from "./api.js";
 import { useAuth } from "../state/auth.jsx";
 import "./arena.css";
+import PageHero from "../components/PageHero.jsx";
 
 // Arena tab: live, upcoming and finished competitions.
 export default function Arena() {
@@ -40,18 +41,10 @@ function List() {
 
   return (
     <section className="arena">
-      <header className="arena-hero anim-up">
-        <div>
-          <span className="badge">🏆 Arena</span>
-          <h1>Competitions</h1>
-          <p className="muted">Timed quizzes on the Quran, Seerah and more. One attempt each, so make it count.</p>
-        </div>
-        <div className="xp-pill" title="Your total points">
-          <span>⭐</span>
-          <strong>{(user?.xp || 0).toLocaleString("en")}</strong>
-          <small>XP</small>
-        </div>
-      </header>
+      <PageHero kicker="Arena" title="Competitions" arabic="المسابقات"
+        aside={<div className="xp-pill" title="Your total points"><span>⭐</span><strong>{(user?.xp || 0).toLocaleString("en")}</strong><small>XP</small></div>}>
+        Timed quizzes on the Quran, Seerah and more. One attempt each, so make it count.
+      </PageHero>
 
       {error && <div className="notice" role="alert">{error}</div>}
       {!data && !error && <div className="card arena-skel" />}

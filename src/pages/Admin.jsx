@@ -5,6 +5,7 @@ import AdminUsers from "../desk/AdminUsers.jsx";
 import AdminRetakes from "../academy/AdminRetakes.jsx";
 import { useAuth } from "../state/auth.jsx";
 import "../desk/desk.css";
+import PageHero from "../components/PageHero.jsx";
 
 // Admin page: a base for future admin tools. For now it shows who has joined.
 function fmt(ts) {
@@ -83,11 +84,9 @@ export default function Admin() {
   const t = data?.totals;
   return (
     <>
-      <section>
-        <span className="badge">Admin</span>
-        <h1>Admin dashboard</h1>
-        <p className="lead">Answer messages, run competitions, handle exam retakes and manage accounts.</p>
-      </section>
+      <PageHero kicker="Admin" title="Admin dashboard">
+        Answer messages, run competitions, handle exam retakes and manage accounts.
+      </PageHero>
 
       {error && <div className="fallback card" role="alert"><h2>Couldn’t load</h2><p>{error}</p></div>}
       {!error && !data && <p className="muted">Loading…</p>}

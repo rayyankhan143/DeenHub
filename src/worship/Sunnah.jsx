@@ -4,6 +4,7 @@ import { useUserState } from "../state/userState.jsx";
 import { CheckIcon } from "../components/Icons.jsx";
 import { useXp } from "../state/xp.jsx";
 import "./worship.css";
+import PageHero from "../components/PageHero.jsx";
 
 // Sunnah tab: small daily habits to tick off. Ticks reset each new day.
 export default function Sunnah() {
@@ -23,11 +24,9 @@ export default function Sunnah() {
 
   return (
     <section className="ws">
-      <header className="ws-head anim-up">
-        <h1>Sunnah habits</h1>
-        <p className="arabic ws-ar" lang="ar">السنة النبوية</p>
-        <p className="muted">Small things the Prophet ﷺ did every day. Tick them off as you go for +5 XP each. Ticks lock for the day and reset at midnight.</p>
-      </header>
+      <PageHero kicker="Sunnah" title="Sunnah habits" arabic="السنة النبوية">
+        Small things the Prophet ﷺ did every day. Tick them off for +5 XP each. Ticks lock for the day and reset at midnight.
+      </PageHero>
 
       <div className="card ws-summary anim-up" style={{ "--d": "60ms" }}>
         <div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import "./arena.css";
 import { BRAND } from "../brand.js";
+import PageHero from "../components/PageHero.jsx";
 
 // Certificate Vault: every certificate the user has earned.
 export default function Certificates() {
@@ -12,11 +13,9 @@ export default function Certificates() {
   }, []);
   return (
     <section className="arena">
-      <header className="anim-up">
-        <span className="badge">📜 Certificate Vault</span>
-        <h1>Your certificates</h1>
-        <p className="muted">Earned by placing in the top 3 of a competition or passing the Fiqh Academy exam. Tap Print to save one as a PDF.</p>
-      </header>
+      <PageHero kicker="Certificate Vault" title="Your certificates">
+        Earned by placing in the top 3 of a competition or passing the Fiqh Academy exam. Tap Print to save one as a PDF.
+      </PageHero>
       {error && <div className="notice" role="alert">{error}</div>}
       {data && data.certificates.length === 0 && <div className="card center"><p className="arena-empty-icon">📜</p><p className="muted">No certificates yet. Win a competition in the Arena or pass the Fiqh Academy exam to earn one.</p></div>}
       <div className="certs">

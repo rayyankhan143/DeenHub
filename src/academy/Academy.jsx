@@ -5,6 +5,7 @@ import { useAuth } from "../state/auth.jsx";
 import { COURSES, CERT_PCT, HIFZ, PASS_MARK, examQuestions, findCourse } from "./courses.js";
 import Hifz from "./Hifz.jsx";
 import "./academy.css";
+import PageHero from "../components/PageHero.jsx";
 
 // Academy tab: courses, lessons with quizzes, a one-try final exam, retakes.
 export default function Academy() {
@@ -52,11 +53,9 @@ function CourseList() {
   const cards = [...COURSES, HIFZ];
   return (
     <section className="academy">
-      <header className="ac-hero anim-up">
-        <span className="badge">🎓 Academy</span>
-        <h1>Learn step by step</h1>
-        <p className="muted">Short lessons, a quiz after each one, and a final exam. Every lesson you pass earns XP.</p>
-      </header>
+      <PageHero kicker="Academy" title="Learn step by step" arabic="طلب العلم">
+        Short lessons, a quiz after each one, and a final exam. Every lesson you pass earns XP.
+      </PageHero>
       {error && <div className="notice" role="alert">{error}</div>}
       <div className="ac-grid">
         {cards.map((c, i) => {
