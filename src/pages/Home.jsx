@@ -21,6 +21,7 @@ function TodayLinks() {
       <Link to="/duas/evening" className={"today-link" + (dc.evening_completed ? " on" : "")}>{dc.evening_completed ? "✓" : "🌙"} Evening adhkar</Link>
       <Link to="/duas/salah" className="today-link">🤲 After-salah adhkar</Link>
       <Link to="/sunnah" className={"today-link" + (sunnahDone ? " on" : "")}>✨ {sunnahDone} sunnah{sunnahDone === 1 ? "" : "s"} today</Link>
+      <Link to="/academy" className="today-link">🎓 Academy</Link>
       <Link to="/arena" className="today-link">🏆 Arena</Link>
     </div>
   );

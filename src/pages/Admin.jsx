@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import AdminCompetitions from "../compete/AdminCompetitions.jsx";
 import AdminDesk from "../desk/AdminDesk.jsx";
 import AdminUsers from "../desk/AdminUsers.jsx";
+import AdminRetakes from "../academy/AdminRetakes.jsx";
 import { useAuth } from "../state/auth.jsx";
 import "../desk/desk.css";
 
@@ -85,7 +86,7 @@ export default function Admin() {
       <section>
         <span className="badge">Admin</span>
         <h1>Admin dashboard</h1>
-        <p className="lead">Answer messages, run competitions and manage accounts.</p>
+        <p className="lead">Answer messages, run competitions, handle exam retakes and manage accounts.</p>
       </section>
 
       {error && <div className="fallback card" role="alert"><h2>Couldn’t load</h2><p>{error}</p></div>}
@@ -103,6 +104,8 @@ export default function Admin() {
           <AdminDesk />
 
           <AdminCompetitions />
+
+          <AdminRetakes />
 
           <AddUser onAdded={() => setReload((n) => n + 1)} />
 

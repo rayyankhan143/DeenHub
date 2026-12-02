@@ -1,7 +1,7 @@
 import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
-import { ARENA, COMMUNITY, HOME, PILLARS } from "../tabs.js";
+import { ACADEMY, ARENA, COMMUNITY, HOME, PILLARS } from "../tabs.js";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
 import { XpProvider } from "../state/xp.jsx";
@@ -11,7 +11,7 @@ import { useUserState } from "../state/userState.jsx";
 import { BuddyIcon, CertIcon, HeartIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 
-const NAV = [HOME, ...PILLARS.slice(0, 4), COMMUNITY, ARENA, PILLARS[4]];
+const NAV = [HOME, ...PILLARS.slice(0, 4), ACADEMY, COMMUNITY, ARENA, PILLARS[4]];
 // The phone bar has room for 6: QuranBuddy (not built yet) stays in the sidebar only.
 const PHONE_NAV = [HOME, ...PILLARS.slice(0, 4), COMMUNITY];
 

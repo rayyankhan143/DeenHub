@@ -16,6 +16,7 @@ import Help from "./desk/Help.jsx";
 import Bookmarks from "./pages/Bookmarks.jsx";
 import Community from "./community/Community.jsx";
 import Profile from "./community/Profile.jsx";
+import Academy from "./academy/Academy.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/bookmarks" element={<Bookmarks />} />
         <Route path="/community/*" element={<Community />} />
         <Route path="/profile/:id" element={<Profile />} />
+        <Route path="/academy/*" element={<Academy />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}
