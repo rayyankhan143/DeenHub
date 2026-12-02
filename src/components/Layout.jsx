@@ -1,12 +1,15 @@
 import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
-import { HOME, PILLARS } from "../tabs.js";
+import { ARENA, HOME, PILLARS } from "../tabs.js";
+import WinnerPopup from "../compete/WinnerPopup.jsx";
 import { useUserState } from "../state/userState.jsx";
-import { MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
+import { CertIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 
-const NAV = [HOME, ...PILLARS];
+const NAV = [HOME, ...PILLARS.slice(0, 4), ARENA, PILLARS[4]];
+// The phone bar has room for 6: QuranBuddy (not built yet) stays in the sidebar only.
+const PHONE_NAV = [HOME, ...PILLARS.slice(0, 4), ARENA];
 
 export function Logo({ to = "/" }) {
   return (
@@ -82,6 +85,8 @@ function AccountMenu() {
         <div className="account-menu card" role="menu">
           <p className="account-name">{user?.name}</p>
           <p className="muted small account-email">{user?.email}</p>
+          <p className="small xp-line">⭐ {(user?.xp || 0).toLocaleString("en")} XP</p>
+          <Link to="/certificates" className="account-link" role="menuitem">📜 Certificate Vault</Link>
           {user?.role === "admin" && (
             <Link to="/admin" className="account-link" role="menuitem"><ShieldIcon width={18} height={18} /> Admin</Link>
           )}
@@ -112,6 +117,7 @@ export default function Layout() {
           {NAV.map((item) => (
             <NavItem key={item.path} item={item} />
           ))}
+          <NavItem item={{ path: "/certificates", label: "Certificates", icon: CertIcon }} />
           {user?.role === "admin" && <NavItem item={{ path: "/admin", label: "Admin", icon: ShieldIcon }} />}
         </nav>
         <div className="sidebar-foot">
@@ -119,6 +125,7 @@ export default function Layout() {
             <span className="avatar" aria-hidden="true">{(user?.name || "?").trim().charAt(0).toUpperCase()}</span>
             <div className="sidebar-user-text">
               <strong>{user?.name}</strong>
+              <span className="small xp-line">⭐ {(user?.xp || 0).toLocaleString("en")} XP</span>
               <span className="muted small">{user?.email}</span>
             </div>
           </div>
@@ -134,6 +141,7 @@ export default function Layout() {
         </div>
       </header>
 
+      <WinnerPopup />
       <main className="content" id="main">
         <ErrorBoundary key={pathname}>
           <div className="page" key={pathname}>
@@ -143,7 +151,7 @@ export default function Layout() {
       </main>
 
       <nav className="bottomnav" aria-label="Main">
-        {NAV.map((item) => (
+        {PHONE_NAV.map((item) => (
           <NavItem key={item.path} item={item} compact />
         ))}
       </nav>
