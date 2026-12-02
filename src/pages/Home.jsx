@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ACADEMY, ARENA, COMMUNITY, PILLARS, TOOLS } from "../tabs.js";
 import DailyCards from "../daily/DailyCards.jsx";
+import { ramadanInfo } from "../tools/hijri.js";
 import { useUserState } from "../state/userState.jsx";
 import { FastingReminder, JumuahCard, PrayerCard } from "./TodayWidgets.jsx";
 import { useAuth } from "../state/auth.jsx";
@@ -111,8 +112,43 @@ function TodayTiles() {
   );
 }
 
+function Tools() {
+  return (
+    <section aria-labelledby="tools-title">
+      <h2 id="tools-title" className="hm-h2">Tools</h2>
+      <div className="hm-tools">
+        {TOOLS.map((t, i) => {
+          const Icon = t.icon;
+          return (
+            <Link key={t.path} to={t.path} className="hm-tool anim-up" style={{ "--d": `${i * 30}ms` }}>
+              <span className="hm-tool-icon"><Icon /></span>
+              <span>{t.short || t.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// A banner during Ramadan, and a countdown in the 90 days before it.
+function RamadanBanner() {
+  const info = ramadanInfo(new Date());
+  if (!info || (!info.now && info.inDays > 90)) return null;
+  return (
+    <Link to="/ramadan" className="hm-ramadan anim-up">
+      <span className="hm-ramadan-moon" aria-hidden="true">🌙</span>
+      <span className="hm-ramadan-text">
+        <b>{info.now ? `Ramadan Mubarak · day ${info.today}` : `Ramadan is ${info.inDays} days away`}</b>
+        <small>{info.now ? "Suhoor and iftar countdown, and your 30-day tracker" : "See Ramadan mode and get ready"}</small>
+      </span>
+      <span className="hm-ramadan-go" aria-hidden="true">→</span>
+    </Link>
+  );
+}
+
 function Explore() {
-  const items = [...PILLARS.slice(0, 4), ACADEMY, COMMUNITY, ARENA, ...TOOLS, PILLARS[4]];
+  const items = [...PILLARS.slice(0, 4), ACADEMY, COMMUNITY, ARENA, PILLARS[4]];
   const arabic = { "/academy": "الأكاديمية", "/community": "المجتمع", "/arena": "المسابقات" };
   return (
     <section aria-labelledby="explore-title">
@@ -138,6 +174,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <RamadanBanner />
       <FastingReminder />
       <PrayerCard />
       <TodayTiles />
@@ -145,6 +182,7 @@ export default function Home() {
 
       <DailyCards />
 
+      <Tools />
       <Explore />
 
       <footer className="foot">

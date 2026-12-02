@@ -61,3 +61,15 @@ export function upcoming(from = new Date(), limit = 6) {
   }
   return out;
 }
+
+// This Ramadan (if we're in it) or the next one: its days and whether it's now.
+export function ramadanInfo(from = new Date()) {
+  const h = hijriOf(midday(from));
+  if (h.month === 9) return { now: true, year: h.year, today: h.day, ...monthDays(from) };
+  let d = midday(from);
+  for (let i = 0; i < 400; i++, d = addDays(d, 1)) {
+    const x = hijriOf(d);
+    if (x.month === 9) return { now: false, year: x.year, inDays: i, ...monthDays(d) };
+  }
+  return null;
+}

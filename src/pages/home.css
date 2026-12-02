@@ -71,3 +71,20 @@
 }
 .hm-hijri { color: inherit; text-decoration: underline dotted rgba(243, 213, 142, 0.6); text-underline-offset: 3px; }
 .hm-hijri:hover { color: #f3d58e; }
+
+/* Tools strip */
+.hm-tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.hm-tool { display: grid; justify-items: center; gap: 8px; padding: 14px 6px; border-radius: 18px; text-align: center; font-size: .82rem; font-weight: 600; color: var(--fg);
+  background: var(--surface-solid); border: 1px solid var(--line); transition: transform .2s var(--ease), border-color .2s; }
+.hm-tool:hover { transform: translateY(-3px); border-color: var(--accent); }
+.hm-tool-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; color: #f3d58e; background: linear-gradient(150deg, #134a37, #0b2a1f); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+@media (max-width: 1100px) { .hm-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Ramadan banner */
+.hm-ramadan { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 22px; color: #eef5f1; box-shadow: var(--shadow-lg);
+  background: radial-gradient(300px 140px at 100% 0%, rgba(232,192,113,.3), transparent 70%), linear-gradient(120deg, #2a1d4a, #0d0a1f); transition: transform .2s var(--ease); }
+.hm-ramadan:hover { transform: translateY(-2px); }
+.hm-ramadan-moon { font-size: 1.8rem; animation: float 6s ease-in-out infinite; }
+.hm-ramadan-text { display: grid; flex: 1; }
+.hm-ramadan-text small { color: rgba(238,245,241,.7); }
+.hm-ramadan-go { font-size: 1.3rem; color: #f3d58e; }

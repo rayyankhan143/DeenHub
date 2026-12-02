@@ -17,6 +17,7 @@ import { BOOKMARK_TABLES, XP_TABLES, bookmarkRoutes, xpRoutes } from "./xp.js";
 import { DESK_TABLES, deskRoutes } from "./desk.js";
 import { COMMUNITY_TABLES, communityRoutes, deenId } from "./community.js";
 import { ACADEMY_TABLES, academyRoutes } from "./academy.js";
+import { PUSH_TABLES, pushRoutes, runPushCron } from "./push.js";
 
 const SESSION_COOKIE = "dh_session";
 const SESSION_DAYS = 30;
@@ -49,7 +50,7 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES].map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES].map((sql) => env.DB.prepare(sql)));
   // Columns added after launch. ALTER fails harmlessly if the column already exists.
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
@@ -300,7 +301,8 @@ Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex
   deskRoutes({ json, readJson, currentUser, hashPassword, randomHex }),
   bookmarkRoutes({ json, readJson, currentUser }),
   communityRoutes({ json, readJson, currentUser }),
-  academyRoutes({ json, readJson, currentUser, randomHex }));
+  academyRoutes({ json, readJson, currentUser, randomHex }),
+  pushRoutes({ json, readJson, currentUser }));
 
 export default {
   async fetch(request, env, ctx) {
@@ -325,5 +327,11 @@ export default {
 
     // Everything else is the app or a file from dist/.
     return env.ASSETS.fetch(request);
+  },
+
+  // Cron trigger (every minute, see wrangler.jsonc): sends due prayer notifications.
+  async scheduled(event, env, ctx) {
+    await ensureTables(env);
+    ctx.waitUntil(runPushCron(env));
   },
 };

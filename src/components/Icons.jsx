@@ -71,3 +71,18 @@ export const CompassIcon = (p) => (
 export const MosqueIcon = (p) => (
   <svg {...base} {...p}><path d="M12 3.5c-1 1.6-4.5 3.6-4.5 7V12h9v-1.5c0-3.4-3.5-5.4-4.5-7Z" /><path d="M5 20.5V12h14v8.5M3 20.5h18M10 20.5v-3a2 2 0 0 1 4 0v3M3.5 20.5V9M3.5 9l.9-2 .9 2M20.5 20.5V9M20.5 9l-.9-2-.9 2" /></svg>
 );
+export const BellIcon = (p) => (
+  <svg {...base} {...p}><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+);
+export const CrescentIcon = (p) => (
+  <svg {...base} {...p}><path d="M16.5 4.2A8.5 8.5 0 1 0 19.8 16 7 7 0 0 1 16.5 4.2Z" /><path d="m18 7 .6 1.4L20 9l-1.4.6L18 11l-.6-1.4L16 9l1.4-.6L18 7Z" /></svg>
+);
+export const KhatmIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z" /><path d="M12 6.5v13" /><path d="m14.5 12 1.5 1.5 3-3" /></svg>
+);
+export const CoinIcon = (p) => (
+  <svg {...base} {...p}><ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /></svg>
+);
+export const StarIcon = (p) => (
+  <svg {...base} {...p}><path d="m12 3 2.1 3.2 3.7-1-.9 3.7L20 11l-3.1 2.1 1 3.7-3.8-.9L12 19l-2.1-3.1-3.7.9 1-3.7L4 11l3.2-2.1-1-3.7 3.7 1L12 3Z" /></svg>
+);

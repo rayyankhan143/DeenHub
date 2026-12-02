@@ -11,6 +11,7 @@ import { useUserState } from "../state/userState.jsx";
 import { BuddyIcon, CertIcon, GridIcon, HeartIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import { BRAND } from "../brand.js";
+import { usePushRefresh } from "../state/push.js";
 
 // Sidebar groups. On phones the dock shows the first four plus "More".
 const WORSHIP = [HOME, ...PILLARS.slice(0, 4)];
@@ -132,6 +133,7 @@ export default function Layout() {
   const { user } = useAuth();
   const doLogout = useLogout();
   const [moreOpen, setMoreOpen] = useState(false);
+  usePushRefresh();
 
   useEffect(() => {
     window.scrollTo(0, 0);
