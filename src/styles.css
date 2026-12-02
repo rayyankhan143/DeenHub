@@ -522,3 +522,18 @@ body {
 .xp-toast.bad { color: #fff; background: #b42318; font-weight: 600; }
 @keyframes toast-up { 0% { opacity: 0; transform: translate(-50%, 20px) scale(0.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.05); } 25% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -20px); } }
 @media (min-width: 768px) { .xp-toast { bottom: 32px; left: calc(50% + var(--sidebar-w) / 2); } }
+
+/* ---------- Bookmarks ---------- */
+.heart { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; transition: transform 0.2s var(--ease), color 0.2s, border-color 0.2s; flex: none; }
+.heart:hover { color: #e5484d; border-color: #e5484d; }
+.heart:active { transform: scale(0.85); }
+.heart.on { color: #e5484d; border-color: color-mix(in srgb, #e5484d 40%, var(--line)); background: color-mix(in srgb, #e5484d 10%, var(--surface)); animation: heart-pop 0.45s var(--ease); }
+@keyframes heart-pop { 0% { transform: scale(0.7); } 50% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.q-bar-right, .hd-top-right { display: inline-flex; align-items: center; gap: 8px; }
+.vault-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.vault-card { display: flex; align-items: center; gap: 10px; padding: 14px 16px; }
+.vault-link { flex: 1; display: grid; min-width: 0; }
+.vault-link strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vault-card:hover { border-color: var(--accent); }
+.flash { animation: flash 2s ease; }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--amber); } 100% { box-shadow: var(--shadow); } }

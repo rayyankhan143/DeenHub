@@ -65,3 +65,41 @@ export function xpRoutes({ json, readJson, currentUser }) {
 
   return { "GET /api/xp/today": today, "POST /api/xp/claim": claim };
 }
+
+// ---------- bookmarks (hearts on ayat and hadith), saved to the account ----------
+export const BOOKMARK_TABLES = [
+  `CREATE TABLE IF NOT EXISTS bookmarks (
+    user_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    ref TEXT NOT NULL,
+    label TEXT NOT NULL DEFAULT '',
+    link TEXT NOT NULL DEFAULT '',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, kind, ref)
+  )`,
+];
+
+export function bookmarkRoutes({ json, readJson, currentUser }) {
+  async function list(request, env) {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: "Please log in." }, 401);
+    const { results } = await env.DB.prepare("SELECT kind, ref, label, link, created_at FROM bookmarks WHERE user_id = ? ORDER BY created_at DESC LIMIT 1000").bind(user.id).all();
+    return json({ bookmarks: results });
+  }
+  async function toggle(request, env) {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: "Please log in." }, 401);
+    const b = await readJson(request);
+    const kind = b?.kind === "hadith" ? "hadith" : b?.kind === "ayah" ? "ayah" : null;
+    const ref = String(b?.ref ?? "");
+    const label = String(b?.label ?? "").slice(0, 200);
+    const link = String(b?.link ?? "");
+    if (!kind || !/^[a-z0-9:-]{1,80}$/i.test(ref)) return json({ error: "Bad bookmark." }, 400);
+    if (!/^\/(quran|hadith)\/[A-Za-z0-9/#:-]{1,120}$/.test(link)) return json({ error: "Bad link." }, 400);
+    const del = await env.DB.prepare("DELETE FROM bookmarks WHERE user_id = ? AND kind = ? AND ref = ?").bind(user.id, kind, ref).run();
+    if (del.meta.changes) return json({ saved: false });
+    await env.DB.prepare("INSERT INTO bookmarks (user_id, kind, ref, label, link) VALUES (?, ?, ?, ?, ?)").bind(user.id, kind, ref, label, link).run();
+    return json({ saved: true });
+  }
+  return { "GET /api/bookmarks": list, "POST /api/bookmarks/toggle": toggle };
+}

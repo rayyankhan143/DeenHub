@@ -5,9 +5,10 @@ import { ARENA, HOME, PILLARS } from "../tabs.js";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
 import { XpProvider } from "../state/xp.jsx";
+import { BookmarksProvider } from "../state/bookmarks.jsx";
 import { PrayerAlert } from "../pages/TodayWidgets.jsx";
 import { useUserState } from "../state/userState.jsx";
-import { BuddyIcon, CertIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
+import { BuddyIcon, CertIcon, HeartIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 
 const NAV = [HOME, ...PILLARS.slice(0, 4), ARENA, PILLARS[4]];
@@ -89,6 +90,7 @@ function AccountMenu() {
           <p className="account-name">{user?.name}</p>
           <p className="muted small account-email">{user?.email}</p>
           <p className="small xp-line">⭐ {(user?.xp || 0).toLocaleString("en")} XP</p>
+          <Link to="/bookmarks" className="account-link" role="menuitem">❤️ Bookmarks</Link>
           <Link to="/certificates" className="account-link" role="menuitem">📜 Certificate Vault</Link>
           <Link to="/help" className="account-link" role="menuitem">💬 Help & contact</Link>
           {user?.role === "admin" && (
@@ -112,6 +114,7 @@ export default function Layout() {
 
   return (
     <XpProvider>
+    <BookmarksProvider>
     <div className="shell">
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar-head">
@@ -122,6 +125,7 @@ export default function Layout() {
           {NAV.map((item) => (
             <NavItem key={item.path} item={item} />
           ))}
+          <NavItem item={{ path: "/bookmarks", label: "Bookmarks", icon: HeartIcon }} />
           <NavItem item={{ path: "/certificates", label: "Certificates", icon: CertIcon }} />
           <NavItem item={{ path: "/help", label: "Help", icon: BuddyIcon }} />
           {user?.role === "admin" && <NavItem item={{ path: "/admin", label: "Admin", icon: ShieldIcon }} />}
@@ -164,6 +168,7 @@ export default function Layout() {
         ))}
       </nav>
     </div>
+    </BookmarksProvider>
     </XpProvider>
   );
 }
