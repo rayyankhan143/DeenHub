@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
 import { ARENA, HOME, PILLARS } from "../tabs.js";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
+import ReplyPopup from "../desk/ReplyPopup.jsx";
 import { XpProvider } from "../state/xp.jsx";
 import { PrayerAlert } from "../pages/TodayWidgets.jsx";
 import { useUserState } from "../state/userState.jsx";
-import { CertIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
+import { BuddyIcon, CertIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 
 const NAV = [HOME, ...PILLARS.slice(0, 4), ARENA, PILLARS[4]];
@@ -89,6 +90,7 @@ function AccountMenu() {
           <p className="muted small account-email">{user?.email}</p>
           <p className="small xp-line">⭐ {(user?.xp || 0).toLocaleString("en")} XP</p>
           <Link to="/certificates" className="account-link" role="menuitem">📜 Certificate Vault</Link>
+          <Link to="/help" className="account-link" role="menuitem">💬 Help & contact</Link>
           {user?.role === "admin" && (
             <Link to="/admin" className="account-link" role="menuitem"><ShieldIcon width={18} height={18} /> Admin</Link>
           )}
@@ -121,6 +123,7 @@ export default function Layout() {
             <NavItem key={item.path} item={item} />
           ))}
           <NavItem item={{ path: "/certificates", label: "Certificates", icon: CertIcon }} />
+          <NavItem item={{ path: "/help", label: "Help", icon: BuddyIcon }} />
           {user?.role === "admin" && <NavItem item={{ path: "/admin", label: "Admin", icon: ShieldIcon }} />}
         </nav>
         <div className="sidebar-foot">
@@ -145,6 +148,7 @@ export default function Layout() {
       </header>
 
       <WinnerPopup />
+      <ReplyPopup />
       <PrayerAlert />
       <main className="content" id="main">
         <ErrorBoundary key={pathname}>

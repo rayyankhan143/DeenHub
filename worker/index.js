@@ -14,6 +14,7 @@
 
 import { COMPETITION_TABLES, competitionRoutes } from "./competitions.js";
 import { XP_TABLES, xpRoutes } from "./xp.js";
+import { DESK_TABLES, deskRoutes } from "./desk.js";
 
 const SESSION_COOKIE = "dh_session";
 const SESSION_DAYS = 30;
@@ -46,9 +47,12 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES].map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES].map((sql) => env.DB.prepare(sql)));
   // Columns added after launch. ALTER fails harmlessly if the column already exists.
-  for (const sql of ["ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0"]) {
+  for (const sql of [
+    "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0",
+  ]) {
     try {
       await env.DB.prepare(sql).run();
     } catch {
@@ -122,7 +126,7 @@ async function currentUser(request, env) {
   return env.DB.prepare(
     `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp
        FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = ? AND s.expires_at > ?`
+      WHERE s.token_hash = ? AND s.expires_at > ? AND COALESCE(u.is_locked, 0) = 0`
   )
     .bind(await sha256(token), new Date().toISOString())
     .first();
@@ -188,6 +192,7 @@ async function login(request, env) {
   }
   const hash = await hashPassword(password, user.password_salt);
   if (!safeEqual(hash, user.password_hash)) return wrong;
+  if (user.is_locked) return json({ error: "This account has been frozen. Please contact DeenHub support." }, 403);
 
   const cookie = await startSession(env, user.id);
   return json({ user: publicUser(user) }, 200, { "set-cookie": cookie });
@@ -289,10 +294,11 @@ const ROUTES = {
   "GET /api/names": names,
 };
 
-Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex }), xpRoutes({ json, readJson, currentUser }));
+Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex }), xpRoutes({ json, readJson, currentUser }),
+  deskRoutes({ json, readJson, currentUser, hashPassword, randomHex }));
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname.startsWith("/api/")) {
@@ -305,7 +311,7 @@ export default {
       }
       try {
         await ensureTables(env);
-        return await handler(request, env);
+        return await handler(request, env, ctx);
       } catch (err) {
         console.error("API error", err);
         return json({ error: "Something went wrong on our side. Please try again." }, 500);

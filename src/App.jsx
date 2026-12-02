@@ -12,6 +12,7 @@ import Duas from "./worship/Duas.jsx";
 import Sunnah from "./worship/Sunnah.jsx";
 import Arena from "./compete/Arena.jsx";
 import Certificates from "./compete/Certificates.jsx";
+import Help from "./desk/Help.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/sunnah/*" element={<Sunnah />} />
         <Route path="/arena/*" element={<Arena />} />
         <Route path="/certificates" element={<Certificates />} />
+        <Route path="/help" element={<Help />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}

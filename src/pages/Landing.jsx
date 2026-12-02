@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Logo, ThemeToggle } from "../components/Layout.jsx";
 import { PILLARS } from "../tabs.js";
 import "./landing.css";
+import "../desk/desk.css";
+import ContactForm from "../desk/ContactForm.jsx";
 
 const WORDS = ["Deen", "Quran", "Salah", "Adhkar", "Sunnah"];
 
@@ -151,6 +153,7 @@ export default function Landing() {
           <nav className="landing-links">
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
+            <a href="#contact">Contact</a>
           </nav>
           <div className="landing-actions">
             <ThemeToggle />
@@ -245,6 +248,14 @@ export default function Landing() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section id="contact" className="lp-contact" aria-labelledby="contact-title">
+          <div className="reveal">
+            <h2 id="contact-title">Get in touch</h2>
+            <p className="muted">Questions, ideas, or want to help build DeenHub? Send us a message and we'll get back to you, in shaa Allah.</p>
+          </div>
+          <div className="card reveal" style={{ "--d": "100ms" }}><ContactForm /></div>
         </section>
 
         <section className="cta-band lp-cta reveal">

@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import AdminCompetitions from "../compete/AdminCompetitions.jsx";
+import AdminDesk from "../desk/AdminDesk.jsx";
+import AdminUsers from "../desk/AdminUsers.jsx";
+import { useAuth } from "../state/auth.jsx";
+import "../desk/desk.css";
 
 // Admin page: a base for future admin tools. For now it shows who has joined.
 function fmt(ts) {
@@ -63,6 +67,7 @@ export default function Admin() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const { user } = useAuth();
 
   useEffect(() => {
     fetch("/api/admin/stats", { credentials: "same-origin" })
@@ -80,7 +85,7 @@ export default function Admin() {
       <section>
         <span className="badge">Admin</span>
         <h1>Admin dashboard</h1>
-        <p className="lead">Run competitions and see who has joined DeenHub.</p>
+        <p className="lead">Answer messages, run competitions and manage accounts.</p>
       </section>
 
       {error && <div className="fallback card" role="alert"><h2>Couldn’t load</h2><p>{error}</p></div>}
@@ -95,39 +100,13 @@ export default function Admin() {
             <div className="card stat"><span className="stat-num">{t.early_names}</span><span className="muted">Early sign-up names</span></div>
           </div>
 
+          <AdminDesk />
+
           <AdminCompetitions />
 
           <AddUser onAdded={() => setReload((n) => n + 1)} />
 
-          <section className="card">
-            <h2 className="coming-title">Newest accounts</h2>
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Last log in</th></tr>
-                </thead>
-                <tbody>
-                  {data.recent_users.map((u) => (
-                    <tr key={u.id}>
-                      <td>{u.name}</td>
-                      <td>{u.email}</td>
-                      <td><span className={"role" + (u.role === "admin" ? " admin" : "")}>{u.role}</span></td>
-                      <td>{fmt(u.created_at)}</td>
-                      <td>{fmt(u.last_login_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section className="card">
-            <h2 className="coming-title">Coming later</h2>
-            <ul className="ticks">
-              <li>Announcements, help desk inbox and account controls</li>
-              <li>Usage numbers for each part of the app</li>
-            </ul>
-          </section>
+          <AdminUsers me={user} reloadKey={reload} />
         </>
       )}
     </>
