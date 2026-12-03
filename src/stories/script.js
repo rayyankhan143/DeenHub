@@ -1,0 +1,154 @@
+// What the narrator says for each scene. Shared by the app (narrator.js) and
+// by scripts/narration.mjs, which records every line once as an mp3, so both
+// must produce exactly the same words. No browser-only code in here.
+import { audioUrl, cleanTranslation, getChapters, getJSON } from "../quran/api.js";
+import { loadHadith } from "../daily/daily.js";
+
+// The recorded voice. Changing it (or the spelling below) records every line again.
+export const VOICE = { name: "en-US-AndrewMultilingualNeural", fallback: "en-US-ChristopherNeural", rate: "-8%", pitch: "-4Hz" };
+
+/* ---------- Sources (ayat and hadith), cached so the card and the voice share them ---------- */
+const sourceCache = new Map();
+export function loadSource(scene) {
+  const key = scene.hadith ? `h:${scene.hadith.book}:${scene.hadith.api || scene.hadith.n}:${scene.hadith.mustInclude || ""}:${scene.hadith.ref}` : `a:${(scene.ayat || []).join(",")}`;
+  if (sourceCache.has(key)) return sourceCache.get(key);
+  let p;
+  if (scene.hadith) {
+    const h = scene.hadith;
+    // Some reports aren't in the free hadith collection: those show the reference only.
+    p = !h.book ? Promise.resolve([]) : loadHadith(h.api || h.n, h.book)
+      .then((x) => (!h.mustInclude || x.english.toLowerCase().includes(h.mustInclude) ? [{ kind: "hadith", ...x }] : []))
+      .catch(() => { sourceCache.delete(key); return []; });
+  } else if (scene.ayat?.length) {
+    p = Promise.all(scene.ayat.map((k) => getJSON(`/verses/by_key/${k}?language=en&words=false&translations=20&fields=text_uthmani`)
+      .then((d) => ({ kind: "ayah", key: k, arabic: d.verse.text_uthmani, english: cleanTranslation(d.verse.translations?.[0]?.text || "") }))))
+      .catch(() => { sourceCache.delete(key); return []; });
+  } else p = Promise.resolve([]);
+  sourceCache.set(key, p);
+  return p;
+}
+
+const audioCache = new Map();
+export function ayahAudio(key) {
+  if (!audioCache.has(key)) {
+    audioCache.set(key, getJSON(`/recitations/7/by_ayah/${key}`).then((d) => audioUrl(d.audio_files[0].url)).catch((e) => { audioCache.delete(key); throw e; }));
+  }
+  return audioCache.get(key);
+}
+
+let surahNames = null;
+async function surahName(n) {
+  try {
+    if (!surahNames) surahNames = getChapters().then((list) => Object.fromEntries(list.map((c) => [c.id, c.name_simple])));
+    const names = await surahNames;
+    return names[n] ? `Surah ${names[n]}` : `Surah number ${n}`;
+  } catch { surahNames = null; return `Surah number ${n}`; }
+}
+
+/* ---------- Saying Arabic names properly ---------- */
+// English voices mangle Arabic names, so the voice reads these spellings
+// instead (only for speaking; the screen keeps the normal spelling).
+const SAY = [
+  [/ﷺ/g, ", sallallahu alayhi wa sallam,"],
+  [/\bAllah\b/g, "Allaah"],
+  [/\bQuran\b/g, "Qur'aan"],
+  [/\bSurah\b/g, "Soorah"],
+  [/\bNuh\b/g, "Nooh"],
+  [/\bIdris\b/g, "Idrees"],
+  [/\bIblis\b/g, "Ibleess"],
+  [/\bHawwa\b/g, "Hawwaa"],
+  [/\bShaytan\b/g, "Shaytaan"],
+  [/\bJibril\b/g, "Jibreel"],
+  [/\bIbrahim\b/g, "Ibraaheem"],
+  [/\bIsma'il\b/g, "Ismaa-eel"],
+  [/\bIsra'il\b/g, "Israa-eel"],
+  [/\bIsra'iliyyat\b/g, "Israa-eeliyyaat"],
+  [/\bMusa\b/g, "Moosaa"],
+  [/\bHarun\b/g, "Haaroon"],
+  [/\bYusuf\b/g, "Yoosuf"],
+  [/'Isa\b/g, "Eesaa"],
+  [/\bYahya\b/g, "Yahyaa"],
+  [/\bZakariyya\b/g, "Zakariyyaa"],
+  [/\bDhul-Kifl\b/g, "Thul-Kifl"],
+  [/\bHud\b/g, "Hood"],
+  [/'Ad\b/g, "Aad"],
+  [/\bWadd\b/g, "Wadd"],
+  [/\bSuwa'/g, "Suwaa"],
+  [/\bYaghuth\b/g, "Yaghooth"],
+  [/\bYa'uq\b/g, "Ya-ooq"],
+  [/\bal-Judi\b/g, "al-Joodee"],
+  [/\bMi'raj\b/g, "Mi-raaj"],
+  [/\bdu'a\b/g, "du-aa"],
+  [/\bsiddiq\b/g, "siddeeq"],
+  [/\bkhalifah\b/g, "khaleefah"],
+  [/\bIbn Kathir\b/g, "Ibn Katheer"],
+  [/\bIbn 'Abbas\b/g, "Ibn Abbaas"],
+  [/\bIbn Ishaq\b/g, "Ibn Is-haaq"],
+  [/\bal-Bukhari\b/g, "al-Bukhaaree"],
+  [/\bSahih\b/g, "Saheeh"],
+  [/\bal-Masjid al-Haram\b/g, "al-Masjid al-Haraam"],
+  [/\bal-Masjid al-Aqsa\b/g, "al-Masjid al-Aqsaa"],
+  [/\bal-Anbiya\b/g, "al-Ambiyaa"],
+  [/\bMaryam\b/g, "Maryam"],
+  [/\bummah\b/g, "ummah"],
+  [/\bal-hamdu lillah\b/g, "al-hamdu lillaah"],
+  [/\bAs-salamu alaykum\b/g, "As-salaamu alaykum"],
+];
+
+export function forSpeech(text = "") {
+  let t = text;
+  for (const [re, to] of SAY) t = t.replace(re, to);
+  return t
+    .replace(/\(\s*,/g, "(").replace(/,\s*\)/g, ")")
+    .replace(/\(\s*sallallahu[^)]*\)/gi, ", sallallahu alayhi wa sallam,")
+    .replace(/:(?=[A-Za-z"“'])/g, ": ")
+    .replace(/[“”"]/g, "")
+    .replace(/\s*·\s*/g, ", ")
+    .replace(/\s+,/g, ",")
+    .replace(/,\s*([,.!?:;])/g, "$1")
+    .replace(/,\s*,/g, ",")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Short, stable file name for a spoken line (FNV-1a hash of voice + words).
+export function voiceKey(spoken) {
+  const s = `${VOICE.name}|${VOICE.rate}|${VOICE.pitch}|${spoken}`;
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ c, 2246822519) >>> 0;
+  }
+  return h1.toString(36) + h2.toString(36);
+}
+
+export const introFor = (prophetName, chapter) => (chapter ? `Chapter ${chapter.n}. ${chapter.title}.` : `The ending of the story of Prophet ${prophetName}.`);
+
+const QURAN_INTROS = [
+  (s) => `Allah mentions this in the Quran, in ${s}.`,
+  (s) => `Listen to how Allah tells it, in ${s}.`,
+  (s) => `Allah says, in ${s}:`,
+  (s) => `This is in the Quran, in ${s}. Listen.`,
+];
+
+// The steps for one scene: { say }, { recite: "11:41" } or { pause: ms }.
+export async function scriptFor(scene, { intro, index = 0 } = {}) {
+  const out = [];
+  if (intro) out.push({ say: intro }, { pause: 350 });
+  out.push({ say: scene.text });
+  if (scene.ayat?.length) {
+    const items = await loadSource(scene);
+    if (!items.length) return out;
+    const surah = await surahName(Number(scene.ayat[0].split(":")[0]));
+    out.push({ pause: 400 }, { say: QURAN_INTROS[index % QURAN_INTROS.length](surah) });
+    for (const k of scene.ayat) out.push({ recite: k });
+    out.push({ pause: 300 }, { say: `Its meaning: ${items.map((x) => x.english).join(" ")}` });
+  } else if (scene.hadith) {
+    const items = await loadSource(scene);
+    const ref = scene.hadith.ref.split("·")[0].trim();
+    const text = items[0]?.english || "";
+    out.push({ pause: 300 }, { say: text && text.split(/\s+/).length <= 80 ? `This is reported in ${ref}: ${text}` : `This is reported in ${ref}.` });
+  }
+  return out;
+}

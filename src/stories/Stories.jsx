@@ -10,7 +10,8 @@ import { PROPHETS, findProphet, honorific } from "./prophets.js";
 import { STORIES } from "./all.js";
 import Scene from "./Scenes.jsx";
 import { GatherGame, MemoryGame, OrderGame, SortGame, SteadyGame, WhispersGame } from "./Games.jsx";
-import { ayahAudio, canSpeak, loadSource, narrateScene, newRun, speak, stopAll, unlock, wait } from "./narrator.js";
+import { ayahAudio, loadSource, narrateScene, newRun, stopAll, unlock, wait } from "./narrator.js";
+import { introFor } from "./script.js";
 import "./stories.css";
 
 export default function Stories() {
@@ -249,17 +250,14 @@ function Player() {
     if (!scene) return;
     const run = newRun();
     (async () => {
-      if (canSpeak) {
-        const intro = idx === 0 ? (isEnd ? `The ending of the story of Prophet ${p.name}.` : `Chapter ${chapter.n}. ${chapter.title}.`) : "";
+      {
+        const intro = idx === 0 ? introFor(p.name, chapter) : "";
         const t0 = Date.now();
         await narrateScene(scene, run, { intro, onStep: setStep, index: idx + (chapter?.n || 0) });
         // If this device has no working voice, speech "ends" at once: still
         // leave enough time to read the scene.
         const minRead = scene.text.split(/\s+/).length * 280 + 2500;
         await wait(Math.max(900, minRead - (Date.now() - t0)), run);
-      } else {
-        const words = scene.text.split(/\s+/).length;
-        await wait(Math.max(6000, words * 330 + 2500 + (scene.ayat?.length || scene.hadith ? 6000 : 0)), run);
       }
       if (!run.cancelled) advance();
     })();
@@ -270,7 +268,7 @@ function Player() {
   useEffect(() => {
     if (auto || !readOnce || phase !== "scene" || !scenes[idx]) return;
     const run = newRun();
-    narrateScene(scenes[idx], run, { onStep: setStep, index: idx });
+    narrateScene(scenes[idx], run, { onStep: setStep, index: idx + (chapter?.n || 0) });
     return () => { run.cancelled = true; stopAll(); setStep("idle"); };
   }, [readOnce]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setReadOnce(0); }, [idx, phase]);
@@ -336,7 +334,7 @@ function Player() {
           <span className="pl-title-ar arabic" lang="ar">{isEnd ? "الخاتمة" : chapter.ar}</span>
           <span className="pl-mode-pick">
             <button type="button" className={"pl-mode" + (auto ? " pick" : "")} onClick={() => start("auto")}>
-              <b>🔊 Auto</b><small>{canSpeak ? "Read aloud to me, with the verses recited. It plays by itself." : "Plays by itself (this browser can't read aloud)."}</small>
+              <b>🔊 Auto</b><small>The narrator tells the story and the verses are recited. It plays by itself.</small>
             </button>
             <button type="button" className={"pl-mode" + (!auto ? " pick" : "")} onClick={() => start("manual")}>
               <b>👆 Manual</b><small>I'll read and tap through myself.</small>
@@ -353,7 +351,7 @@ function Player() {
           <div className="pl-nav">
             <button type="button" className="btn btn-ghost btn-sm pl-back" onClick={back}>← Back</button>
             {auto && !paused && step !== "idle" && <span className="pl-speaking" aria-live="polite">{step === "recite" ? "📖 Reciting…" : "🔊 Reading…"}</span>}
-            {!auto && canSpeak && <button type="button" className="btn btn-ghost btn-sm" onClick={() => (step === "idle" ? setReadOnce((n) => n + 1) : (stopAll(), setReadOnce(0)))}>{step === "idle" ? "🔊 Read aloud" : "■ Stop"}</button>}
+            {!auto && <button type="button" className="btn btn-ghost btn-sm" onClick={() => (step === "idle" ? setReadOnce((n) => n + 1) : (stopAll(), setReadOnce(0)))}>{step === "idle" ? "🔊 Read aloud" : "■ Stop"}</button>}
             <button type="button" className="btn btn-gold" onClick={advance}>{idx + 1 < scenes.length ? "Next →" : isEnd ? "Finish" : chapter.game ? "Play the game →" : "Take the quiz →"}</button>
           </div>
         </div>

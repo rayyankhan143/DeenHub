@@ -1,50 +1,13 @@
-// Read-aloud for the stories, using only free things built into the browser:
-// the Web Speech API speaks our narration, and the verses play as real
-// recitation (Mishary Alafasy, from quran.com's free audio). Nothing here
-// needs a key or costs anything.
-import { audioUrl, cleanTranslation, getChapters, getJSON } from "../quran/api.js";
-import { loadHadith } from "../daily/daily.js";
+// Read-aloud for the stories, all free. The narration is a deep neural voice,
+// recorded once into /narration/*.mp3 by scripts/narration.mjs (run by a
+// GitHub Action). Anything not recorded yet falls back to the browser's own
+// voice (Web Speech API). The verses play as real recitation (Mishary
+// Alafasy, from quran.com's free audio).
+import { ayahAudio, forSpeech, scriptFor, voiceKey } from "./script.js";
+export { ayahAudio, loadSource } from "./script.js";
 
 const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
 export const canSpeak = !!synth && typeof window.SpeechSynthesisUtterance === "function";
-
-/* ---------- Sources (ayat and hadith), cached so the card and the voice share them ---------- */
-const sourceCache = new Map();
-export function loadSource(scene) {
-  const key = scene.hadith ? `h:${scene.hadith.book}:${scene.hadith.api || scene.hadith.n}:${scene.hadith.mustInclude || ""}:${scene.hadith.ref}` : `a:${(scene.ayat || []).join(",")}`;
-  if (sourceCache.has(key)) return sourceCache.get(key);
-  let p;
-  if (scene.hadith) {
-    const h = scene.hadith;
-    // Some reports aren't in the free hadith collection: those show the reference only.
-    p = !h.book ? Promise.resolve([]) : loadHadith(h.api || h.n, h.book)
-      .then((x) => (!h.mustInclude || x.english.toLowerCase().includes(h.mustInclude) ? [{ kind: "hadith", ...x }] : []))
-      .catch(() => []);
-  } else if (scene.ayat?.length) {
-    p = Promise.all(scene.ayat.map((k) => getJSON(`/verses/by_key/${k}?language=en&words=false&translations=20&fields=text_uthmani`)
-      .then((d) => ({ kind: "ayah", key: k, arabic: d.verse.text_uthmani, english: cleanTranslation(d.verse.translations?.[0]?.text || "") }))))
-      .catch(() => { sourceCache.delete(key); return []; });
-  } else p = Promise.resolve([]);
-  sourceCache.set(key, p);
-  return p;
-}
-
-const audioCache = new Map();
-export function ayahAudio(key) {
-  if (!audioCache.has(key)) {
-    audioCache.set(key, getJSON(`/recitations/7/by_ayah/${key}`).then((d) => audioUrl(d.audio_files[0].url)).catch((e) => { audioCache.delete(key); throw e; }));
-  }
-  return audioCache.get(key);
-}
-
-let surahNames = null;
-async function surahName(n) {
-  try {
-    if (!surahNames) surahNames = getChapters().then((list) => Object.fromEntries(list.map((c) => [c.id, c.name_simple])));
-    const names = await surahNames;
-    return names[n] ? `Surah ${names[n]}` : `Surah number ${n}`;
-  } catch { surahNames = null; return `Surah number ${n}`; }
-}
 
 /* ---------- Voice ---------- */
 let voice = null;
@@ -57,19 +20,6 @@ function pickVoice() {
   return voice;
 }
 if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
-
-// Make our text pleasant to hear.
-export function forSpeech(text = "") {
-  return text
-    .replace(/ﷺ/g, ", peace be upon him,")
-    .replace(/\(ﷺ\)|\(saws\)|\(SAW\)/gi, ", peace be upon him,")
-    .replace(/[“”"]/g, "")
-    .replace(/\s*·\s*/g, ", ")
-    .replace(/\s+,/g, ",")
-    .replace(/,\s*,/g, ",")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 // Long text is spoken in sentence-sized pieces: some browsers stop a single
 // long utterance after about 15 seconds.
@@ -106,12 +56,31 @@ function speakOne(text, run) {
   });
 }
 
+// Which lines have a recorded mp3 (a list of keys).
+let recorded = null;
+function loadRecorded() {
+  if (!recorded) {
+    recorded = fetch("/narration/index.json").then((r) => (r.ok ? r.json() : { keys: [] })).then((d) => new Set(d.keys || [])).catch(() => new Set());
+  }
+  return recorded;
+}
+if (typeof window !== "undefined") loadRecorded();
+
 export async function speak(text, run) {
-  for (const c of chunks(forSpeech(text))) {
+  const spoken = forSpeech(text);
+  if (!spoken || run.cancelled) return;
+  const have = await loadRecorded();
+  const key = voiceKey(spoken);
+  if (have.has(key)) {
+    const ok = await playUrl(`/narration/${key}.mp3`, run);
+    if (ok || run.cancelled) return;
+  }
+  for (const c of chunks(spoken)) {
     if (run.cancelled) return;
     await speakOne(c, run);
   }
 }
+
 
 let player = null;
 function getPlayer() { return player || (player = new Audio()); }
@@ -121,11 +90,11 @@ export function playUrl(url, run) {
     if (run.cancelled) return resolve();
     const a = getPlayer();
     let done = false;
-    const finish = () => { if (!done) { done = true; a.onended = a.onerror = null; clearInterval(watch); resolve(); } };
-    a.onended = finish;
-    a.onerror = finish;
+    const finish = (ok) => { if (!done) { done = true; a.onended = a.onerror = null; clearInterval(watch); resolve(ok === true); } };
+    a.onended = () => finish(true);
+    a.onerror = () => finish(false);
     a.src = url;
-    a.play().catch(finish);
+    a.play().catch(() => finish(false));
     const watch = setInterval(() => { if (run.cancelled) { a.pause(); finish(); } }, 200);
   });
 }
@@ -150,43 +119,20 @@ export function unlock() {
   } catch { /* ignore */ }
 }
 
-const QURAN_INTROS = [
-  (s) => `Allah mentions this in the Quran, in ${s}.`,
-  (s) => `Listen to how Allah tells it, in ${s}.`,
-  (s) => `Allah says, in ${s}:`,
-  (s) => `This is in the Quran, in ${s}. Listen.`,
-];
-
 // Read one scene: the narration, then the verse recited in Arabic and its
 // meaning in English, or the hadith. `onStep` reports what is happening.
 export async function narrateScene(scene, run, { intro, onStep = () => {}, index = 0 } = {}) {
-  if (intro) { onStep("voice"); await speak(intro, run); await wait(350, run); }
-  onStep("voice");
-  await speak(scene.text, run);
-  if (run.cancelled) return;
-  if (scene.ayat?.length) {
-    const items = await loadSource(scene);
-    if (run.cancelled || !items.length) return;
-    const surah = await surahName(Number(scene.ayat[0].split(":")[0]));
-    await wait(400, run);
-    await speak(QURAN_INTROS[index % QURAN_INTROS.length](surah), run);
-    onStep("recite");
-    for (const k of scene.ayat) {
-      if (run.cancelled) return;
-      try { await playUrl(await ayahAudio(k), run); } catch { /* skip this ayah's audio */ }
+  const steps = await scriptFor(scene, { intro, index });
+  for (const st of steps) {
+    if (run.cancelled) return;
+    if (st.pause) { await wait(st.pause, run); continue; }
+    if (st.recite) {
+      onStep("recite");
+      try { await playUrl(await ayahAudio(st.recite), run); } catch { /* skip this ayah's audio */ }
+      continue;
     }
-    if (run.cancelled) return;
     onStep("voice");
-    await wait(300, run);
-    await speak(`Its meaning: ${items.map((x) => x.english).join(" ")}`, run);
-  } else if (scene.hadith) {
-    const items = await loadSource(scene);
-    if (run.cancelled) return;
-    const ref = scene.hadith.ref.split("·")[0].trim();
-    const text = items[0]?.english || "";
-    await wait(300, run);
-    if (text && text.split(/\s+/).length <= 80) await speak(`This is reported in ${ref}: ${text}`, run);
-    else await speak(`This is reported in ${ref}.`, run);
+    await speak(st.say, run);
   }
   onStep("idle");
 }
