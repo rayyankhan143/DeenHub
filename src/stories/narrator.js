@@ -60,7 +60,7 @@ function speakOne(text, run) {
 let recorded = null;
 function loadRecorded() {
   if (!recorded) {
-    recorded = fetch("/narration/index.json").then((r) => (r.ok ? r.json() : { keys: [] })).then((d) => new Set(d.keys || [])).catch(() => new Set());
+    recorded = fetch("/narration/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : { keys: [] })).then((d) => new Set(d.keys || [])).catch(() => new Set());
   }
   return recorded;
 }
