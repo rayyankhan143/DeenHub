@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install edge-tts==7.0.2
+      - run: pip install edge-tts==7.4.2
       - run: node scripts/narration.mjs list
       - run: python scripts/narration_tts.py
       - run: node scripts/narration.mjs index

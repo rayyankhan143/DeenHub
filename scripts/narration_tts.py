@@ -27,7 +27,12 @@ async def record(line):
         failed.append(line["key"])
 
 async def main():
-    await asyncio.gather(*(record(l) for l in lines))
+    # Stop early if the voice service refuses us, instead of retrying every line.
+    if lines:
+        await record(lines[0])
+        if failed:
+            sys.exit("The voice service refused the first line; nothing recorded.")
+    await asyncio.gather(*(record(l) for l in lines[1:]))
     print(f"done, {len(failed)} failed")
 
 asyncio.run(main())
