@@ -11,7 +11,7 @@ import { loadHadith } from "../daily/daily.js";
 import { PROPHETS, findProphet, honorific } from "./prophets.js";
 import { STORIES } from "./adam.js";
 import Scene from "./Scenes.jsx";
-import { MemoryGame, OrderGame, WhispersGame } from "./Games.jsx";
+import { GatherGame, MemoryGame, OrderGame, WhispersGame } from "./Games.jsx";
 import "./stories.css";
 
 export default function Stories() {
@@ -165,14 +165,18 @@ function SourceCard({ scene }) {
     } catch { setPlaying(false); }
   };
 
-  if (!items?.length) return null;
-  const ref = items[0].kind === "hadith" ? items[0].ref : `Quran ${items[0].key}${items.length > 1 ? `–${items[items.length - 1].key.split(":")[1]}` : ""}`;
+  // A hadith reference is always shown, even if its text could not be loaded.
+  if (!items?.length) {
+    if (!scene.hadith || items === null) return null;
+    return <figure className="pl-source pl-source-ref"><figcaption><span>{scene.hadith.ref}</span></figcaption></figure>;
+  }
+  const ref = items[0].kind === "hadith" ? scene.hadith.ref : `Quran ${items[0].key}${items.length > 1 ? `–${items[items.length - 1].key.split(":")[1]}` : ""}`;
   return (
     <figure className="pl-source">
       <div className="pl-src-ar arabic" lang="ar" dir="rtl">{items.map((x) => x.arabic).filter(Boolean).join(" ۝ ")}</div>
       <p className="pl-src-en">{items.map((x) => `“${x.english}”`).join(" ")}</p>
       <figcaption>
-        <span>{ref} · {items[0].kind === "hadith" ? items[0].source : "Saheeh International"}</span>
+        <span>{ref}{items[0].kind === "hadith" ? "" : " · Saheeh International"}</span>
         {items[0].kind === "ayah" && <button type="button" className="pl-listen" onClick={listen}>{playing ? "❚❚ Pause" : "▶ Listen"}</button>}
       </figcaption>
     </figure>
@@ -220,6 +224,8 @@ function Player() {
   const [idx, setIdx] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [auto, setAuto] = useState(() => { try { return localStorage.getItem("deenhub_story_auto") === "1"; } catch { return false; } });
+  const toggleAuto = () => setAuto((a) => { try { localStorage.setItem("deenhub_story_auto", a ? "0" : "1"); } catch {} return !a; });
 
   useEffect(() => { setPhase("title"); setIdx(0); setResult(null); setError(""); }, [chParam]);
   useEffect(() => {
@@ -236,6 +242,15 @@ function Player() {
     else setPhase(chapter.game ? "game" : "quiz");
   }, [phase, idx, scenes.length, isEnd, chapter]);
   const back = () => { if (phase === "scene" && idx > 0) setIdx(idx - 1); else if (phase === "scene") setPhase("title"); };
+
+  // Autoplay: move on by itself, giving time to read (games and quizzes wait).
+  useEffect(() => {
+    if (!auto || (phase !== "scene" && phase !== "title")) return;
+    const words = phase === "scene" ? scenes[idx]?.text.split(/\s+/).length || 0 : 0;
+    const extra = phase === "scene" && (scenes[idx]?.ayat?.length || scenes[idx]?.hadith) ? 6000 : 0;
+    const t = setTimeout(advance, phase === "title" ? 3000 : Math.max(6000, words * 330 + 2500 + extra));
+    return () => clearTimeout(t);
+  }, [auto, phase, idx, scenes, advance]);
 
   useEffect(() => {
     const key = (e) => {
@@ -271,11 +286,13 @@ function Player() {
       <div className="pl-stage" key={`${chParam}-${phase}-${idx}`}>
         <Scene art={art} />
       </div>
+      <div className="pl-motes" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 1.3) % 9}s`, animationDuration: `${9 + (i % 5) * 2}s` }} />)}</div>
       <div className="pl-vignette" aria-hidden="true" />
 
       <header className="pl-top">
         <Link to={`/stories/${id}`} className="pl-close" aria-label="Close story">✕</Link>
         <div className="pl-chap">{isEnd ? "The ending" : `Chapter ${chapter.n} · ${chapter.title}`}</div>
+        <button type="button" className={"pl-auto" + (auto ? " on" : "")} onClick={toggleAuto} aria-pressed={auto} title="Play the scenes by themselves">{auto ? "❚❚ Auto" : "▶ Auto"}</button>
         {phase === "scene" && <div className="pl-dots" aria-label={`Scene ${idx + 1} of ${scenes.length}`}>{scenes.map((_, i) => <span key={i} className={i <= idx ? "on" : ""} />)}</div>}
       </header>
 
@@ -291,7 +308,7 @@ function Player() {
       {phase === "scene" && (
         <div className="pl-bottom" key={`t-${idx}`}>
           {isNextTeaser && <p className="pl-next-name">Next: Prophet {findProphet(story.next.id).name} <span className="arabic" lang="ar">{findProphet(story.next.id).ar}</span> 🔒</p>}
-          <p className="pl-text">{scene.text}</p>
+          <p className="pl-text" aria-label={scene.text}>{scene.text.split(" ").map((w, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${0.15 + i * 0.045}s` }}>{w} </span>)}</p>
           <SourceCard scene={scene} />
           <div className="pl-nav">
             <button type="button" className="btn btn-ghost btn-sm pl-back" onClick={back}>← Back</button>
@@ -305,6 +322,7 @@ function Player() {
           {chapter.game === "memory" && <MemoryGame pairs={story.names} onDone={() => setPhase("quiz")} />}
           {chapter.game === "whispers" && <WhispersGame onDone={() => setPhase("quiz")} />}
           {chapter.game === "order" && <OrderGame items={story.order} onDone={() => setPhase("quiz")} />}
+          {chapter.game === "gather" && <GatherGame onDone={() => setPhase("quiz")} />}
           <button type="button" className="pl-skip" onClick={() => setPhase("quiz")}>Skip game</button>
         </div>
       )}

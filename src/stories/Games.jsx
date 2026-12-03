@@ -134,3 +134,60 @@ export function OrderGame({ items, onDone }) {
     </div>
   );
 }
+
+// Gather earth of every colour, as Adam was made from earth taken from all
+// over the land. Grains fall; tap to collect them.
+const EARTH = [["#f1e0b0", "white sand"], ["#c0532d", "red earth"], ["#3d2616", "black soil"], ["#a47148", "brown clay"]];
+export function GatherGame({ onDone, goal = 24, seconds = 30 }) {
+  const [grains, setGrains] = useState([]);
+  const [got, setGot] = useState([0, 0, 0, 0]);
+  const [left, setLeft] = useState(seconds);
+  const [started, setStarted] = useState(false);
+  const id = useRef(0);
+  const total = got.reduce((a, b) => a + b, 0);
+  const won = total >= goal;
+  const over = won || left <= 0;
+
+  useEffect(() => {
+    if (!started || over) return;
+    const spawn = setInterval(() => {
+      const k = id.current++;
+      setGrains((g) => [...g, { k, c: k % 4, x: 8 + Math.random() * 84, dur: 3.2 + Math.random() * 1.6 }]);
+    }, 480);
+    const tick = setInterval(() => setLeft((s) => s - 1), 1000);
+    return () => { clearInterval(spawn); clearInterval(tick); };
+  }, [started, over]);
+
+  const take = (g, e) => {
+    e.stopPropagation();
+    setGrains((list) => list.filter((x) => x.k !== g.k));
+    setGot((n) => n.map((v, i) => (i === g.c ? v + 1 : v)));
+  };
+  const restart = () => { setGrains([]); setGot([0, 0, 0, 0]); setLeft(seconds); setStarted(true); };
+
+  return (
+    <div className="gm">
+      <p className="gm-title">A handful of earth</p>
+      <p className="gm-sub">Adam was made from earth gathered from all over the land. Tap the falling grains to gather {goal}, of every colour.</p>
+      <div className="gm-field gm-earth">
+        {!over && grains.map((g) => (
+          <button key={g.k} type="button" className="gm-grain" style={{ left: `${g.x}%`, background: EARTH[g.c][0], animationDuration: `${g.dur}s` }}
+            onAnimationEnd={() => setGrains((list) => list.filter((x) => x.k !== g.k))} onPointerDown={(e) => take(g, e)} aria-label={EARTH[g.c][1]} />
+        ))}
+        <div className="gm-bowl" style={{ "--fill": `${Math.min(100, (total / goal) * 100)}%` }} />
+        <div className="gm-hud"><span>⏱ {Math.max(0, left)}s</span><span>{EARTH.map(([c], i) => <i key={c} className="gm-dot" style={{ background: c }}>{got[i]}</i>)}</span><span>{total}/{goal}</span></div>
+        {!started && <div className="gm-overlay"><button type="button" className="btn btn-gold" onClick={() => setStarted(true)}>Start</button></div>}
+        {over && (
+          <div className="gm-overlay">
+            <p className="gm-big">{won ? "Earth of every colour" : "Time is up"}</p>
+            <p>{won ? "That is why the children of Adam come in every colour." : `You gathered ${total} grains.`}</p>
+            <div className="gm-row">
+              <button type="button" className="btn btn-ghost" onClick={restart}>Play again</button>
+              <button type="button" className="btn btn-gold" onClick={() => onDone(total)}>Continue →</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
