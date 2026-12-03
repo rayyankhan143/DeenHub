@@ -2,8 +2,7 @@
 // mp3 files (see .github/workflows/narration.yml).
 //   node scripts/narration.mjs list   -> narration-todo.json  [{ key, text }]
 //   node scripts/narration.mjs index  -> public/narration/index.json, and
-//                                        removes recordings no longer used
-import { readdirSync, unlinkSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { readdirSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { STORIES } from "../src/stories/all.js";
 import { findProphet } from "../src/stories/prophets.js";
 import { forSpeech, introFor, scriptFor, voiceKey, VOICE } from "../src/stories/script.js";
@@ -34,8 +33,9 @@ if (mode === "list") {
   const { lines } = JSON.parse(readFileSync("narration-todo.json", "utf8"));
   const want = new Set(lines.map((l) => l.key));
   const have = readdirSync(DIR).filter((f) => f.endsWith(".mp3")).map((f) => f.slice(0, -4));
-  for (const k of have) if (!want.has(k)) unlinkSync(`${DIR}/${k}.mp3`);
-  const keys = have.filter((k) => want.has(k)).sort();
+  // Old recordings are kept (a flaky fetch must never wipe good audio); the app
+  // only asks for the lines it needs.
+  const keys = have.sort();
   writeFileSync(`${DIR}/index.json`, JSON.stringify({ voice: VOICE.name, keys }));
-  console.log(`${keys.length} of ${want.size} lines recorded`);
+  console.log(`${have.filter((k) => want.has(k)).length} of ${want.size} lines recorded`);
 }
