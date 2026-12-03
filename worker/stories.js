@@ -1,7 +1,7 @@
 // Stories of the prophets: chapter progress and quiz marks. Quizzes are marked
 // here (the answers come from src/stories) so XP can't be faked. A chapter
 // opens only after the one before it, and a story after the story before it.
-import { CHAPTER_XP, STORIES, STORY_XP } from "../src/stories/adam.js";
+import { CHAPTER_XP, STORIES, STORY_XP } from "../src/stories/all.js";
 import { PROPHETS } from "../src/stories/prophets.js";
 
 export const STORY_TABLES = [

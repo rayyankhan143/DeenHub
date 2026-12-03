@@ -2,6 +2,7 @@
 // People are shown only as faceless silhouettes; angels only as light;
 // Iblis only as fire and smoke.
 import { useMemo } from "react";
+import { MORE } from "./ScenesMore.jsx";
 
 const W = 1600, H = 900;
 
@@ -29,6 +30,7 @@ function Defs() {
       <linearGradient id="st-figure" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fdf3d6" /><stop offset="1" stopColor="#e9c98a" /></linearGradient>
       <linearGradient id="st-clay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9875a" /><stop offset="1" stopColor="#5d3b22" /></linearGradient>
       <linearGradient id="st-dark-figure" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1b2a24" /><stop offset="1" stopColor="#0b1411" /></linearGradient>
+      <linearGradient id="st-stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8a8f98" /><stop offset="1" stopColor="#3f434a" /></linearGradient>
       <filter id="st-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" /></filter>
       <filter id="st-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
     </defs>
@@ -145,6 +147,9 @@ const SKIES = {
   fire: ["#12050a", "#3a0d0b"],
   gold: ["#1a1406", "#4a3712"],
   earth: ["#1b2b4a", "#e8a35b"],
+  storm: ["#0a0f16", "#2c3a48"],
+  dusk: ["#1a1030", "#7a3b2a"],
+  desert: ["#2a1208", "#c2703a"],
 };
 
 function Sky({ kind = "night" }) {
@@ -869,9 +874,12 @@ function Art({ art }) {
         </>
       );
     default:
-      return <Sky kind="night" />;
+      return MORE[art] ? MORE[art](HELP) : <Sky kind="night" />;
   }
 }
+
+// The shared pieces handed to the scenes in ScenesMore.jsx.
+const HELP = { W, H, X, S, rng, Figure, Orb, Flame, Ground, Tree, Rays, Smoke, Stars, Sky, get narrow() { return NARROW; } };
 
 export default function Scene({ art, narrow }) {
   NARROW = narrow ?? (typeof window !== "undefined" && window.innerWidth < 700);

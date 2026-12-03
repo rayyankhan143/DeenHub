@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
 // Match each picture with its name.
-export function MemoryGame({ pairs, onDone }) {
+export function MemoryGame({ pairs, onDone, title = "Learn the names", sub = "Match each picture with its name." }) {
   const [cards] = useState(() => shuffle(pairs.flatMap(([e, name], i) => [{ id: `e${i}`, pair: i, face: e, big: true }, { id: `n${i}`, pair: i, face: name }])));
   const [open, setOpen] = useState([]);
   const [matched, setMatched] = useState([]);
@@ -26,8 +26,8 @@ export function MemoryGame({ pairs, onDone }) {
   const done = matched.length === pairs.length;
   return (
     <div className="gm">
-      <p className="gm-title">Learn the names</p>
-      <p className="gm-sub">Match each picture with its name. {moves} moves</p>
+      <p className="gm-title">{title}</p>
+      <p className="gm-sub">{sub} {moves} moves</p>
       <div className="gm-memory">
         {cards.map((c) => {
           const up = open.includes(c.id) || matched.includes(c.pair);
@@ -188,6 +188,84 @@ export function GatherGame({ onDone, goal = 24, seconds = 30 }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// Sort each card into the right one of two boxes.
+export function SortGame({ title, sub, bins, items, onDone }) {
+  const [deck] = useState(() => shuffle(items));
+  const [i, setI] = useState(0);
+  const [placed, setPlaced] = useState([[], []]);
+  const [wrong, setWrong] = useState(false);
+  const [mistakes, setMistakes] = useState(0);
+  const card = deck[i];
+  const drop = (b) => {
+    if (!card) return;
+    if (card[1] !== b) { setWrong(true); setMistakes((m) => m + 1); setTimeout(() => setWrong(false), 450); return; }
+    setPlaced((p) => p.map((list, k) => (k === b ? [...list, card[0]] : list)));
+    setI(i + 1);
+  };
+  return (
+    <div className="gm">
+      <p className="gm-title">{title}</p>
+      <p className="gm-sub">{sub}</p>
+      {card ? <div key={i} className={"gm-sort-card" + (wrong ? " wrong" : "")}>{card[0]}</div>
+        : <p className="gm-big" style={{ textAlign: "center" }}>All sorted{mistakes ? ` (${mistakes} slip${mistakes > 1 ? "s" : ""})` : ", no mistakes"}!</p>}
+      <div className="gm-bins">
+        {bins.map((name, b) => (
+          <button key={name} type="button" className="gm-bin" onClick={() => drop(b)} disabled={!card}>
+            <b>{name}</b>
+            {placed[b].map((t) => <small key={t}>✓ {t}</small>)}
+          </button>
+        ))}
+      </div>
+      {!card && <button type="button" className="btn btn-gold" onClick={() => onDone(mistakes)}>Continue →</button>}
+    </div>
+  );
+}
+
+// Patience: hold the button to keep the lamp burning while temptations to
+// give up pop up. Letting go loses some progress.
+const TEMPTATIONS = ["Give up", "It's too hard", "Nobody listens", "Just stop", "Complain", "Skip it", "Why bother?", "Rest forever"];
+export function SteadyGame({ onDone, goal = 100 }) {
+  const [holding, setHolding] = useState(false);
+  const [fill, setFill] = useState(0);
+  const [tempts, setTempts] = useState([]);
+  const id = useRef(0);
+  const won = fill >= goal;
+  useEffect(() => {
+    if (won) return;
+    const t = setInterval(() => setFill((f) => Math.max(0, Math.min(goal, f + (holding ? 1.25 : -2)))), 100);
+    return () => clearInterval(t);
+  }, [holding, won, goal]);
+  useEffect(() => {
+    if (won) return;
+    const t = setInterval(() => {
+      const k = id.current++;
+      setTempts((list) => [...list.slice(-3), { k, t: TEMPTATIONS[k % TEMPTATIONS.length], x: 8 + Math.random() * 60, y: 8 + Math.random() * 70 }]);
+    }, 1300);
+    return () => clearInterval(t);
+  }, [won]);
+  useEffect(() => { if (won) setHolding(false); }, [won]);
+  const on = (e) => { e.preventDefault(); if (!won) setHolding(true); };
+  const off = () => setHolding(false);
+  return (
+    <div className="gm">
+      <p className="gm-title">Hold firm</p>
+      <p className="gm-sub">Patience is holding on. Press and hold the button to keep the lamp burning, and don't let go when the whispers tell you to.</p>
+      <div className={"gm-steady" + (holding || won ? "" : " off")}>
+        <span className="gm-flame" style={{ transform: `scale(${0.7 + (fill / goal) * 0.8})` }}>🪔</span>
+        {!won && tempts.map((t) => <span key={t.k} className="gm-tempt" style={{ left: `${t.x}%`, top: `${t.y}%` }}>{t.t}</span>)}
+        {won && <div className="gm-overlay"><p className="gm-big">You held firm</p><p>Allah is with the patient.</p><button type="button" className="btn btn-gold" onClick={() => onDone(goal)}>Continue →</button></div>}
+      </div>
+      <div className="gm-meter" aria-label={`${Math.round(fill)}%`}><i style={{ width: `${(fill / goal) * 100}%` }} /></div>
+      {!won && (
+        <button type="button" className={"gm-hold" + (holding ? " on" : "")} onPointerDown={on} onPointerUp={off} onPointerLeave={off} onPointerCancel={off} onContextMenu={(e) => e.preventDefault()}
+          onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") on(e); }} onKeyUp={off}>
+          {holding ? "Holding… keep going" : "Press and hold"}
+        </button>
+      )}
     </div>
   );
 }

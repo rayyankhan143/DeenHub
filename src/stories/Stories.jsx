@@ -1,17 +1,16 @@
 // Stories of the prophets (Qisas al-Anbiya): a journey in order, starting with
 // Adam. Each story is a cinematic, scene-by-scene experience with the real
 // ayat on screen, games between chapters and a quiz for XP.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import { api } from "../compete/api.js";
 import { useAuth } from "../state/auth.jsx";
-import { audioUrl, cleanTranslation, getJSON } from "../quran/api.js";
-import { loadHadith } from "../daily/daily.js";
 import { PROPHETS, findProphet, honorific } from "./prophets.js";
-import { STORIES } from "./adam.js";
+import { STORIES } from "./all.js";
 import Scene from "./Scenes.jsx";
-import { GatherGame, MemoryGame, OrderGame, WhispersGame } from "./Games.jsx";
+import { GatherGame, MemoryGame, OrderGame, SortGame, SteadyGame, WhispersGame } from "./Games.jsx";
+import { ayahAudio, canSpeak, loadSource, narrateScene, newRun, speak, stopAll, unlock, wait } from "./narrator.js";
 import "./stories.css";
 
 export default function Stories() {
@@ -127,35 +126,28 @@ function StoryIntro() {
             : <div className="card sj-ch locked"><span className="sj-ch-n">★</span><span><b>The ending</b><small className="muted">Unlocks after chapter {story.chapters.length}</small></span></div>}
         </li>
       </ol>
-      <p className="small muted sj-sources">Narration is our own short retelling. Every ayah is shown from quran.com (Saheeh International), and hadith from Sahih al-Bukhari. Isra'iliyyat details (such as the serpent and the peacock) are left out, as Ibn Kathir advises.</p>
+      <p className="small muted sj-sources">Narration is our own short retelling. Every ayah is shown from quran.com (Saheeh International) and recited by Mishary Alafasy, and every hadith shows its reference. {story.sources}</p>
     </>
   );
 }
 
 /* ---------------- Ayah / hadith card ---------------- */
-function SourceCard({ scene }) {
+function SourceCard({ scene, reciting }) {
   const [items, setItems] = useState(null);
   const [playing, setPlaying] = useState(false);
   const audio = useRef(null);
   useEffect(() => {
     let alive = true;
     setItems(null);
-    if (scene.hadith) {
-      loadHadith(scene.hadith.n, scene.hadith.book)
-        .then((h) => alive && setItems(h.english.toLowerCase().includes(scene.hadith.mustInclude) ? [{ kind: "hadith", ...h }] : []))
-        .catch(() => alive && setItems([]));
-    } else if (scene.ayat?.length) {
-      Promise.all(scene.ayat.map((k) => getJSON(`/verses/by_key/${k}?language=en&words=false&translations=20&fields=text_uthmani`).then((d) => ({ kind: "ayah", key: k, arabic: d.verse.text_uthmani, english: cleanTranslation(d.verse.translations?.[0]?.text || "") }))))
-        .then((v) => alive && setItems(v)).catch(() => alive && setItems([]));
-    } else setItems([]);
+    loadSource(scene).then((v) => alive && setItems(v));
     return () => { alive = false; audio.current?.pause(); setPlaying(false); };
   }, [scene]);
 
   const listen = async () => {
     if (playing) { audio.current?.pause(); setPlaying(false); return; }
     try {
-      const keys = scene.ayat;
-      const urls = await Promise.all(keys.map((k) => getJSON(`/recitations/7/by_ayah/${k}`).then((d) => audioUrl(d.audio_files[0].url))));
+      stopAll();
+      const urls = await Promise.all(scene.ayat.map(ayahAudio));
       let i = 0;
       const a = audio.current || (audio.current = new Audio());
       const play = () => { a.src = urls[i]; a.play().catch(() => setPlaying(false)); };
@@ -172,12 +164,12 @@ function SourceCard({ scene }) {
   }
   const ref = items[0].kind === "hadith" ? scene.hadith.ref : `Quran ${items[0].key}${items.length > 1 ? `–${items[items.length - 1].key.split(":")[1]}` : ""}`;
   return (
-    <figure className="pl-source">
+    <figure className={"pl-source" + (reciting ? " reciting" : "")}>
       <div className="pl-src-ar arabic" lang="ar" dir="rtl">{items.map((x) => x.arabic).filter(Boolean).join(" ۝ ")}</div>
       <p className="pl-src-en">{items.map((x) => `“${x.english}”`).join(" ")}</p>
       <figcaption>
         <span>{ref}{items[0].kind === "hadith" ? "" : " · Saheeh International"}</span>
-        {items[0].kind === "ayah" && <button type="button" className="pl-listen" onClick={listen}>{playing ? "❚❚ Pause" : "▶ Listen"}</button>}
+        {items[0].kind === "ayah" && (reciting ? <span className="pl-listen on">◉ Reciting</span> : <button type="button" className="pl-listen" onClick={listen}>{playing ? "❚❚ Pause" : "▶ Listen"}</button>)}
       </figcaption>
     </figure>
   );
@@ -219,18 +211,24 @@ function Player() {
   const { progress, reload } = useStoryProgress();
   const isEnd = chParam === "end";
   const chapter = isEnd ? null : story?.chapters.find((c) => c.n === Number(chParam));
-  const scenes = isEnd ? [...story.ending, story.next] : chapter?.scenes || [];
+  const scenes = useMemo(() => (isEnd ? (story ? [...story.ending, story.next] : []) : chapter?.scenes || []), [isEnd, story, chapter]);
   const [phase, setPhase] = useState("title"); // title | scene | game | quiz | result | finale
   const [idx, setIdx] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [auto, setAuto] = useState(() => { try { return localStorage.getItem("deenhub_story_auto") === "1"; } catch { return false; } });
-  const toggleAuto = () => setAuto((a) => { try { localStorage.setItem("deenhub_story_auto", a ? "0" : "1"); } catch {} return !a; });
+  // Auto = the story is read aloud, the verses are recited, and it moves on by
+  // itself. Manual = tap through (a scene can still be read aloud on request).
+  const [mode, setModeState] = useState(() => { try { return localStorage.getItem("deenhub_story_mode") || "auto"; } catch { return "auto"; } });
+  const auto = mode === "auto";
+  const [paused, setPaused] = useState(false);
+  const [step, setStep] = useState("idle"); // idle | voice | recite
+  const [readOnce, setReadOnce] = useState(0); // manual mode: "read this scene" taps
+  const setMode = (m) => { setModeState(m); setPaused(false); try { localStorage.setItem("deenhub_story_mode", m); } catch { /* ignore */ } };
 
-  useEffect(() => { setPhase("title"); setIdx(0); setResult(null); setError(""); }, [chParam]);
+  useEffect(() => { setPhase("title"); setIdx(0); setResult(null); setError(""); setReadOnce(0); }, [chParam]);
   useEffect(() => {
     document.body.classList.add("pl-open");
-    return () => document.body.classList.remove("pl-open");
+    return () => { document.body.classList.remove("pl-open"); stopAll(); };
   }, []);
 
   const locked = progress && story && (isEnd ? !isDone(progress, story) : chapter && chapter.n > 1 && !progress[id]?.[chapter.n - 1]);
@@ -243,18 +241,50 @@ function Player() {
   }, [phase, idx, scenes.length, isEnd, chapter]);
   const back = () => { if (phase === "scene" && idx > 0) setIdx(idx - 1); else if (phase === "scene") setPhase("title"); };
 
-  // Autoplay: move on by itself, giving time to read (games and quizzes wait).
+  // Auto mode: read each scene aloud (or, with no voice in this browser, give
+  // time to read), then move on. Games and quizzes wait for the visitor.
   useEffect(() => {
-    if (!auto || (phase !== "scene" && phase !== "title")) return;
-    const words = phase === "scene" ? scenes[idx]?.text.split(/\s+/).length || 0 : 0;
-    const extra = phase === "scene" && (scenes[idx]?.ayat?.length || scenes[idx]?.hadith) ? 6000 : 0;
-    const t = setTimeout(advance, phase === "title" ? 3000 : Math.max(6000, words * 330 + 2500 + extra));
-    return () => clearTimeout(t);
-  }, [auto, phase, idx, scenes, advance]);
+    if (!auto || paused || phase !== "scene") return;
+    const scene = scenes[idx];
+    if (!scene) return;
+    const run = newRun();
+    (async () => {
+      if (canSpeak) {
+        const intro = idx === 0 ? (isEnd ? `The ending of the story of Prophet ${p.name}.` : `Chapter ${chapter.n}. ${chapter.title}.`) : "";
+        const t0 = Date.now();
+        await narrateScene(scene, run, { intro, onStep: setStep, index: idx + (chapter?.n || 0) });
+        // If this device has no working voice, speech "ends" at once: still
+        // leave enough time to read the scene.
+        const minRead = scene.text.split(/\s+/).length * 280 + 2500;
+        await wait(Math.max(900, minRead - (Date.now() - t0)), run);
+      } else {
+        const words = scene.text.split(/\s+/).length;
+        await wait(Math.max(6000, words * 330 + 2500 + (scene.ayat?.length || scene.hadith ? 6000 : 0)), run);
+      }
+      if (!run.cancelled) advance();
+    })();
+    return () => { run.cancelled = true; stopAll(); setStep("idle"); };
+  }, [auto, paused, phase, idx, scenes, advance, isEnd, chapter, p]);
+
+  // Manual mode: read just this scene aloud when asked.
+  useEffect(() => {
+    if (auto || !readOnce || phase !== "scene" || !scenes[idx]) return;
+    const run = newRun();
+    narrateScene(scenes[idx], run, { onStep: setStep, index: idx });
+    return () => { run.cancelled = true; stopAll(); setStep("idle"); };
+  }, [readOnce]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setReadOnce(0); }, [idx, phase]);
+
+  const start = (m) => { if (m === "auto") unlock(); setMode(m); advance(); };
+  const toggleAuto = () => {
+    if (!auto) { unlock(); setMode("auto"); if (phase === "title") advance(); return; }
+    if (paused) unlock();
+    setPaused((x) => !x);
+  };
 
   useEffect(() => {
     const key = (e) => {
-      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); advance(); }
+      if (e.key === "ArrowRight" || (e.key === " " && phase !== "title")) { e.preventDefault(); advance(); }
       if (e.key === "ArrowLeft") back();
       if (e.key === "Escape") navigate(`/stories/${id}`);
     };
@@ -292,26 +322,38 @@ function Player() {
       <header className="pl-top">
         <Link to={`/stories/${id}`} className="pl-close" aria-label="Close story">✕</Link>
         <div className="pl-chap">{isEnd ? "The ending" : `Chapter ${chapter.n} · ${chapter.title}`}</div>
-        <button type="button" className={"pl-auto" + (auto ? " on" : "")} onClick={toggleAuto} aria-pressed={auto} title="Play the scenes by themselves">{auto ? "❚❚ Auto" : "▶ Auto"}</button>
+        {phase !== "title" && <span className="pl-modes">
+          <button type="button" className={"pl-auto" + (auto && !paused ? " on" : "")} onClick={toggleAuto} aria-pressed={auto && !paused} title={auto ? (paused ? "Carry on reading aloud" : "Pause the reading") : "Read aloud and play by itself"}>{auto ? (paused ? "▶ Resume" : "❚❚ Pause") : "▶ Auto"}</button>
+          {auto && <button type="button" className="pl-auto" onClick={() => setMode("manual")} title="Tap through by yourself">Manual</button>}
+        </span>}
         {phase === "scene" && <div className="pl-dots" aria-label={`Scene ${idx + 1} of ${scenes.length}`}>{scenes.map((_, i) => <span key={i} className={i <= idx ? "on" : ""} />)}</div>}
       </header>
 
       {phase === "title" && (
-        <button type="button" className="pl-title" onClick={advance}>
+        <div className="pl-title">
           <span className="pl-title-kicker">{isEnd ? `Prophet ${p.name}` : `Chapter ${chapter.n}`}</span>
           <span className="pl-title-main">{isEnd ? "The Ending" : chapter.title}</span>
           <span className="pl-title-ar arabic" lang="ar">{isEnd ? "الخاتمة" : chapter.ar}</span>
-          <span className="pl-tap">Tap to begin</span>
-        </button>
+          <span className="pl-mode-pick">
+            <button type="button" className={"pl-mode" + (auto ? " pick" : "")} onClick={() => start("auto")}>
+              <b>🔊 Auto</b><small>{canSpeak ? "Read aloud to me, with the verses recited. It plays by itself." : "Plays by itself (this browser can't read aloud)."}</small>
+            </button>
+            <button type="button" className={"pl-mode" + (!auto ? " pick" : "")} onClick={() => start("manual")}>
+              <b>👆 Manual</b><small>I'll read and tap through myself.</small>
+            </button>
+          </span>
+        </div>
       )}
 
       {phase === "scene" && (
         <div className="pl-bottom" key={`t-${idx}`}>
           {isNextTeaser && <p className="pl-next-name">Next: Prophet {findProphet(story.next.id).name} <span className="arabic" lang="ar">{findProphet(story.next.id).ar}</span> 🔒</p>}
           <p className="pl-text" aria-label={scene.text}>{scene.text.split(" ").map((w, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${0.15 + i * 0.045}s` }}>{w} </span>)}</p>
-          <SourceCard scene={scene} />
+          <SourceCard scene={scene} reciting={step === "recite"} />
           <div className="pl-nav">
             <button type="button" className="btn btn-ghost btn-sm pl-back" onClick={back}>← Back</button>
+            {auto && !paused && step !== "idle" && <span className="pl-speaking" aria-live="polite">{step === "recite" ? "📖 Reciting…" : "🔊 Reading…"}</span>}
+            {!auto && canSpeak && <button type="button" className="btn btn-ghost btn-sm" onClick={() => (step === "idle" ? setReadOnce((n) => n + 1) : (stopAll(), setReadOnce(0)))}>{step === "idle" ? "🔊 Read aloud" : "■ Stop"}</button>}
             <button type="button" className="btn btn-gold" onClick={advance}>{idx + 1 < scenes.length ? "Next →" : isEnd ? "Finish" : chapter.game ? "Play the game →" : "Take the quiz →"}</button>
           </div>
         </div>
@@ -323,6 +365,10 @@ function Player() {
           {chapter.game === "whispers" && <WhispersGame onDone={() => setPhase("quiz")} />}
           {chapter.game === "order" && <OrderGame items={story.order} onDone={() => setPhase("quiz")} />}
           {chapter.game === "gather" && <GatherGame onDone={() => setPhase("quiz")} />}
+          {chapter.game === "signs" && <MemoryGame pairs={story.signs} title="The signs of Allah" sub="Nuh pointed his people to the signs around them. Match each sign with its name." onDone={() => setPhase("quiz")} />}
+          {chapter.game === "pairs" && <MemoryGame pairs={story.pairs} title="Two of every kind" sub="Match the pairs and bring them aboard the ark." onDone={() => setPhase("quiz")} />}
+          {chapter.game === "steady" && <SteadyGame onDone={() => setPhase("quiz")} />}
+          {chapter.game === "sort" && <SortGame {...story.sorts[chapter.n]} onDone={() => setPhase("quiz")} />}
           <button type="button" className="pl-skip" onClick={() => setPhase("quiz")}>Skip game</button>
         </div>
       )}
@@ -361,9 +407,11 @@ function Player() {
             <span className="pl-seal big" aria-hidden="true">✦</span>
             <p className="gm-title">Story complete</p>
             <h2 className="qz-q">Prophet {p.name} <span className="arabic" lang="ar">{honorific(p)}</span></h2>
-            <p className="muted">The story of Prophet {findProphet(story.next.id).name} is being prepared. It will unlock here, in shaa Allah.</p>
+            {STORIES[story.next.id] ? <p className="muted">The story of Prophet {findProphet(story.next.id).name} is now open.</p>
+              : <p className="muted">The story of Prophet {findProphet(story.next.id).name} is being prepared. It will unlock here, in shaa Allah.</p>}
             <div className="gm-row">
-              <Link to="/stories" className="btn btn-gold">Back to the journey</Link>
+              {STORIES[story.next.id] ? <Link to={`/stories/${story.next.id}`} className="btn btn-gold">Begin Prophet {findProphet(story.next.id).name} →</Link>
+                : <Link to="/stories" className="btn btn-gold">Back to the journey</Link>}
               <Link to={`/stories/${id}`} className="btn btn-ghost">Chapters</Link>
             </div>
           </div>

@@ -9,12 +9,15 @@
 //
 // Scene "art" names match the animated scenes in Scenes.jsx.
 
-const H = (book, n, ref, mustInclude) => ({ book, n, ref, mustInclude });
+// `api` is the number in the free hadith collection when it differs from the
+// usual reference number (Sahih Muslim is numbered differently there).
+const H = (book, n, ref, mustInclude, api) => ({ book, n, ref, mustInclude, api });
 
 export const ADAM = {
   id: "adam",
   title: "Adam",
   subtitle: "The first human, and the first prophet",
+  sources: "Isra'iliyyat details (such as the serpent and the peacock) are left out, as Ibn Kathir advises.",
   chapters: [
     {
       n: 1,
@@ -22,7 +25,7 @@ export const ADAM = {
       ar: "قبل البشر",
       scenes: [
         { art: "cosmos", text: "Long before any human walked the earth, Allah created the heavens and the earth. Everything that exists, He brought into being.", ayat: [] },
-        { art: "lightborn", text: "He created the angels from light. The Prophet ﷺ told us that the angels were created from light, the jinn from smokeless fire, and Adam from what you have been told of.", hadith: H("muslim", 2996, "Sahih Muslim 2996", "light") },
+        { art: "lightborn", text: "He created the angels from light. The Prophet ﷺ told us that the angels were created from light, the jinn from smokeless fire, and Adam from what you have been told of.", hadith: H("muslim", 2996, "Sahih Muslim 2996", "light", 7495) },
         { art: "worship", text: "The angels worship Allah without tiring. They glorify Him night and day, and never slacken, and they never disobey His command.", ayat: ["21:19", "21:20"] },
         { art: "fireworld", text: "Before mankind, Allah had also created the jinn, from a scorching fire. They had free will, like us: some would obey, and some would not.", ayat: ["15:27"] },
         { art: "angels", text: "Then Allah told the angels: I am placing a khalifah, a successor, on the earth. The angels asked how this could be, when such a one might spread corruption, while they glorify Him. Allah answered: I know what you do not know.", ayat: ["2:30"] },
@@ -44,7 +47,7 @@ export const ADAM = {
         { art: "clay", text: "The dust was joined with water and became clay, sticky clay that holds its shape.", ayat: ["37:11"] },
         { art: "mud", text: "It became dark, altered mud, shaped and formed with care.", ayat: ["15:26"] },
         { art: "pottery", text: "Then the form was left to dry, until it was like pottery: hard clay that rings when it is struck.", ayat: ["55:14"] },
-        { art: "roam", text: "While the form of Adam lay there, Iblis walked around it, looking at it. When he saw that it was hollow inside, he knew it was a creation that would not be able to control itself.", hadith: H("muslim", 2611, "Sahih Muslim 2611", "hollow") },
+        { art: "roam", text: "While the form of Adam lay there, Iblis walked around it, looking at it. When he saw that it was hollow inside, he knew it was a creation that would not be able to control itself.", hadith: H("muslim", 2611, "Sahih Muslim 2611", "hollow", 6649) },
       ],
       game: "gather",
       quiz: [
@@ -61,9 +64,9 @@ export const ADAM = {
         { art: "spirit", text: "Allah had told the angels: when I have formed him and breathed into him of the soul I created, fall down before him in prostration.", ayat: ["15:28", "15:29"] },
         { art: "awaken", text: "Then the soul entered him, and the clay became a living man. Adam opened his eyes to a world he had never seen.", ayat: [] },
         { art: "sneeze", text: "The first thing Adam did was sneeze, and say: al-hamdu lillah, all praise is for Allah. And his Lord answered him with mercy.", hadith: H("tirmidhi", 3368, "Jami' at-Tirmidhi 3368 · Hasan", "sneez") },
-        { art: "tall", text: "Adam was created tall, sixty cubits in height. His children have been growing shorter ever since.", hadith: H("bukhari", 3326, "Sahih al-Bukhari 3326", "sixty") },
+        { art: "tall", text: "Adam was created tall, sixty cubits in height. His children have been growing shorter ever since.", hadith: H("bukhari", 3326, "Sahih al-Bukhari 3326", "60") },
         { art: "salam", text: "Allah told him to go and greet a gathering of angels and listen to their reply. He said: As-salamu alaykum. They replied: wa alaykum as-salam wa rahmatullah. It became the greeting of his children until the end of time.", hadith: H("bukhari", 3326, "Sahih al-Bukhari 3326", "salam") },
-        { art: "friday", text: "And it was on a Friday that Adam was created. Friday, the Prophet ﷺ said, is the best day on which the sun rises.", hadith: H("muslim", 854, "Sahih Muslim 854", "friday") },
+        { art: "friday", text: "And it was on a Friday that Adam was created. Friday, the Prophet ﷺ said, is the best day on which the sun rises.", hadith: H("muslim", 854, "Sahih Muslim 854", "friday", 1976) },
       ],
       quiz: [
         ["What did Adam say after he sneezed?", ["Subhan Allah", "Al-hamdu lillah", "Allahu akbar", "Nothing"], 1],
@@ -202,6 +205,4 @@ export const ADAM = {
   names: [["☀️", "Sun"], ["🌙", "Moon"], ["⭐", "Star"], ["🌳", "Tree"], ["⛰️", "Mountain"], ["🌊", "Sea"], ["🐦", "Bird"], ["💧", "Water"]],
 };
 
-export const STORIES = { adam: ADAM };
-export const CHAPTER_XP = 20;
-export const STORY_XP = 50;
+

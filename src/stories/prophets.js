@@ -3,8 +3,8 @@
 // before it. Only stories with `live: true` are built so far.
 export const PROPHETS = [
   { id: "adam", name: "Adam", ar: "آدم", live: true, tagline: "The first human, and the first prophet" },
-  { id: "idris", name: "Idris", ar: "إدريس", tagline: "A man of truth, raised to a high station" },
-  { id: "nuh", name: "Nuh", ar: "نوح", tagline: "Patience through 950 years, and the Ark" },
+  { id: "idris", name: "Idris", ar: "إدريس", live: true, tagline: "A man of truth, raised to a high station" },
+  { id: "nuh", name: "Nuh", ar: "نوح", live: true, tagline: "Patience through 950 years, and the Ark" },
   { id: "hud", name: "Hud", ar: "هود", tagline: "The people of 'Ad and their towering pride" },
   { id: "salih", name: "Salih", ar: "صالح", tagline: "Thamud and the she-camel of Allah" },
   { id: "ibrahim", name: "Ibrahim", ar: "إبراهيم", tagline: "The friend of Allah, and the fire made cool" },
