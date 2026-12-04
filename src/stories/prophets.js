@@ -1,6 +1,11 @@
 // The journey through the stories of the prophets, in order (following the
 // order of Ibn Kathir's Qasas al-Anbiya). Each one unlocks after the one
 // before it. Only stories with `live: true` are built so far.
+// TESTING SWITCH: true opens every built prophet and chapter, so the owner can
+// test them all. Set back to false to lock them in order again (also used by
+// the server in worker/stories.js).
+export const UNLOCK_ALL = true;
+
 export const PROPHETS = [
   { id: "adam", name: "Adam", ar: "آدم", live: true, tagline: "The first human, and the first prophet" },
   { id: "idris", name: "Idris", ar: "إدريس", live: true, tagline: "A man of truth, raised to a high station" },

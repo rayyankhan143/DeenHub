@@ -2,7 +2,7 @@
 // here (the answers come from src/stories) so XP can't be faked. A chapter
 // opens only after the one before it, and a story after the story before it.
 import { CHAPTER_XP, STORIES, STORY_XP } from "../src/stories/all.js";
-import { PROPHETS } from "../src/stories/prophets.js";
+import { PROPHETS, UNLOCK_ALL } from "../src/stories/prophets.js";
 
 export const STORY_TABLES = [
   `CREATE TABLE IF NOT EXISTS story_progress (
@@ -39,11 +39,11 @@ export function storyRoutes({ json, readJson, currentUser }) {
       const done = (s, n) => results.some((r) => r.story === s && r.chapter === n);
       // The story before this one must be finished, and so must the chapter before.
       const idx = PROPHETS.findIndex((p) => p.id === story.id);
-      if (idx > 0) {
+      if (idx > 0 && !UNLOCK_ALL) {
         const prev = STORIES[PROPHETS[idx - 1].id];
         if (prev && !prev.chapters.every((c) => done(prev.id, c.n))) return json({ error: "Finish the story before this one first." }, 403);
       }
-      if (chapter.n > 1 && !done(story.id, chapter.n - 1)) return json({ error: "Finish the chapter before this one first." }, 403);
+      if (!UNLOCK_ALL && chapter.n > 1 && !done(story.id, chapter.n - 1)) return json({ error: "Finish the chapter before this one first." }, 403);
 
       const answers = Array.isArray(b.answers) ? b.answers : [];
       const score = chapter.quiz.filter((q, i) => answers[i] === q[2]).length;

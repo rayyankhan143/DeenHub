@@ -6,7 +6,7 @@ import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import { api } from "../compete/api.js";
 import { useAuth } from "../state/auth.jsx";
-import { PROPHETS, findProphet, honorific } from "./prophets.js";
+import { PROPHETS, UNLOCK_ALL, findProphet, honorific } from "./prophets.js";
 import { STORIES } from "./all.js";
 import Scene from "./Scenes.jsx";
 import { GatherGame, MemoryGame, OrderGame, SortGame, SteadyGame, WhispersGame } from "./Games.jsx";
@@ -54,7 +54,7 @@ function Journey() {
         {PROPHETS.map((p, i) => {
           const story = STORIES[p.id];
           const done = isDone(progress, story);
-          const open = i <= cur && p.live;
+          const open = (UNLOCK_ALL || i <= cur) && p.live;
           const state = done ? "done" : open ? "open" : "locked";
           const inner = (
             <>
@@ -109,7 +109,7 @@ function StoryIntro() {
       <ol className="sj-chapters">
         {story.chapters.map((c) => {
           const done = !!progress?.[id]?.[c.n];
-          const open = c.n === 1 || !!progress?.[id]?.[c.n - 1];
+          const open = UNLOCK_ALL || c.n === 1 || !!progress?.[id]?.[c.n - 1];
           return (
             <li key={c.n}>
               {open ? (
@@ -124,7 +124,7 @@ function StoryIntro() {
           );
         })}
         <li>
-          {all ? <Link to={`/stories/${id}/play/end`} className="card sj-ch done"><span className="sj-ch-n">★</span><span><b>The ending</b><small className="muted">And what comes next…</small></span></Link>
+          {all || UNLOCK_ALL ? <Link to={`/stories/${id}/play/end`} className="card sj-ch done"><span className="sj-ch-n">★</span><span><b>The ending</b><small className="muted">And what comes next…</small></span></Link>
             : <div className="card sj-ch locked"><span className="sj-ch-n">★</span><span><b>The ending</b><small className="muted">Unlocks after chapter {story.chapters.length}</small></span></div>}
         </li>
       </ol>
@@ -233,7 +233,7 @@ function Player() {
     return () => { document.body.classList.remove("pl-open"); stopAll(); };
   }, []);
 
-  const locked = progress && story && (isEnd ? !isDone(progress, story) : chapter && chapter.n > 1 && !progress[id]?.[chapter.n - 1]);
+  const locked = !UNLOCK_ALL && progress && story && (isEnd ? !isDone(progress, story) : chapter && chapter.n > 1 && !progress[id]?.[chapter.n - 1]);
   const advance = useCallback(() => {
     if (phase === "title") { setPhase("scene"); setIdx(0); return; }
     if (phase !== "scene") return;
