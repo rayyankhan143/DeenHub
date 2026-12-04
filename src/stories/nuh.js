@@ -63,6 +63,7 @@ export const NUH = {
         { art: "growth", text: "Allah made you grow from the earth like plants. He will return you into it and bring you out again. And He spread the earth out for you, to walk its wide paths.", ayat: ["71:17", "71:18", "71:19", "71:20"] },
       ],
       game: "signs",
+      lesson: {"text": "Nuh pointed his people to the rain, the rivers, the sun and the moon. Everything around you is a sign pointing to Allah. And asking Allah's forgiveness brings blessings down.", "ar": "اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا", "ref": "Surah Nuh 71:10-16"},
       quiz: [
         ["What did his people do when Nuh called them?", ["Listened carefully", "Put their fingers in their ears", "Became Muslim", "Built a mosque"], 1],
         ["What did Nuh say would come if they asked for forgiveness?", ["Rain, wealth, children, gardens and rivers", "Nothing", "A storm", "Darkness"], 0],
@@ -100,6 +101,7 @@ export const NUH = {
         { art: "nomore", text: "Then Allah revealed to Nuh: none of your people will believe, except those who already have. So do not grieve over what they do.", ayat: ["11:36"] },
       ],
       game: "steady",
+      lesson: {"text": "Nuh called his people for 950 years and never gave up. Our job is to keep doing what is right. The results are in Allah's hands.", "ref": "Surah al-'Ankabut 29:14"},
       quiz: [
         ["How long did Nuh call his people?", ["50 years", "950 years", "10 years", "100 years"], 1],
         ["What did his people say to each other?", ["Let us follow Nuh", "Never leave your gods", "Let us build a ship", "Let us pray"], 1],
@@ -137,6 +139,7 @@ export const NUH = {
         { art: "pairs", text: "Allah said: load into it two of every kind, a male and a female, and your family, except those already decreed, and those who believed. And only a few believed with him.", ayat: ["11:40"] },
       ],
       game: "pairs",
+      lesson: {"text": "Nuh built the ark while the chiefs laughed at him. Do what Allah asks even when people mock you. They mocked the ark, and the ark is what saved.", "ref": "Surah Hud 11:38"},
       quiz: [
         ["Who told Nuh how to build the ship?", ["His people", "Allah, by inspiration", "The chiefs", "No one"], 1],
         ["What did the chiefs do when they passed by the ship?", ["Helped him", "Mocked him", "Prayed", "Bought it"], 1],
@@ -156,6 +159,7 @@ export const NUH = {
         { art: "wife", text: "Nuh's wife was not saved either. Allah gives her as an example: she was married to a righteous servant, but betrayed him in faith, and being close to him did not help her.", ayat: ["66:10"] },
       ],
       game: "order",
+      lesson: {"text": "Nuh's son ran to a mountain instead of answering his father's call. Nothing can protect us from Allah's decree except His mercy, so hold on to it.", "ar": "لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا مَن رَّحِمَ", "ref": "Surah Hud 11:43"},
       quiz: [
         ["What did Nuh say as they boarded?", ["Hurry up", "In the name of Allah is its sailing and its anchoring", "Goodbye", "Nothing"], 1],
         ["Where did Nuh's son say he would take refuge?", ["On a mountain", "In the ark", "In a cave", "In a tower"], 0],

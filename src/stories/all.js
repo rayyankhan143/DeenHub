@@ -3,7 +3,28 @@
 import { ADAM } from "./adam.js";
 import { IDRIS } from "./idris.js";
 import { NUH } from "./nuh.js";
+import { HUD } from "./hud.js";
+import { SALIH } from "./salih.js";
+import { IBRAHIM } from "./ibrahim.js";
+import { LUT } from "./lut.js";
+import { ISMAIL } from "./ismail.js";
 
-export const STORIES = { adam: ADAM, idris: IDRIS, nuh: NUH };
+// The newer stories write each correct answer first; this moves it to a fixed
+// but varied place (from the question's text), the same on the app and server.
+function mixAnswers(story) {
+  for (const ch of story.chapters) {
+    ch.quiz = ch.quiz.map(([q, opts, a]) => {
+      let h = 0;
+      for (let i = 0; i < q.length; i++) h = (h * 31 + q.charCodeAt(i)) >>> 0;
+      const k = h % opts.length;
+      const right = opts[a];
+      const rest = opts.filter((_, i) => i !== a);
+      return [q, [...rest.slice(0, k), right, ...rest.slice(k)], k];
+    });
+  }
+  return story;
+}
+
+export const STORIES = { adam: ADAM, idris: IDRIS, nuh: NUH, hud: mixAnswers(HUD), salih: mixAnswers(SALIH), ibrahim: mixAnswers(IBRAHIM), lut: mixAnswers(LUT), ismail: mixAnswers(ISMAIL) };
 export const CHAPTER_XP = 20;
 export const STORY_XP = 50;

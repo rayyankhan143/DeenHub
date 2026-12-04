@@ -26,6 +26,7 @@ jobs:
           python-version: "3.12"
       - run: pip install edge-tts==7.4.2
       - run: node scripts/narration.mjs list
+      - run: python scripts/narration_samples.py
       - run: python scripts/narration_tts.py
       - run: node scripts/narration.mjs index
       - name: Commit the recordings

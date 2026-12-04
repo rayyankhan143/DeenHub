@@ -5,7 +5,7 @@ import { audioUrl, cleanTranslation, getChapters, getJSON } from "../quran/api.j
 import { loadHadith } from "../daily/daily.js";
 
 // The recorded voice. Changing it (or the spelling below) records every line again.
-export const VOICE = { name: "en-US-AndrewMultilingualNeural", fallback: "en-US-ChristopherNeural", rate: "-8%", pitch: "-4Hz" };
+export const VOICE = { name: "en-GB-RyanNeural", fallback: "en-GB-ThomasNeural", rate: "-10%", pitch: "-6Hz" };
 
 /* ---------- Sources (ayat and hadith), cached so the card and the voice share them ---------- */
 const sourceCache = new Map();
@@ -93,6 +93,30 @@ const SAY = [
   [/\bummah\b/g, "ummah"],
   [/\bal-hamdu lillah\b/g, "al-hamdu lillaah"],
   [/\bAs-salamu alaykum\b/g, "As-salaamu alaykum"],
+  [/\bThamud\b/g, "Thamood"],
+  [/\bSalih\b/g, "Saalih"],
+  [/\bal-Ahqaf\b/g, "al-Ahqaaf"],
+  [/\bal-Hijr\b/g, "al-Hijr"],
+  [/\bLut\b/g, "Loot"],
+  [/\bHajar\b/g, "Haajar"],
+  [/\bSafa\b/g, "Safaa"],
+  [/\bAzar\b/g, "Aazar"],
+  [/\bNamrud\b/g, "Namrood"],
+  [/\bIshaq\b/g, "Is-haaq"],
+  [/\bYa'qub\b/g, "Ya-qoob"],
+  [/\bSarah\b/g, "Saarah"],
+  [/\bKa'bah\b/g, "Kaabah"],
+  [/'Umrah\b/g, "Umrah"],
+  [/\bTabuk\b/g, "Tabook"],
+  [/\bSham\b/g, "Shaam"],
+  [/\bHijaz\b/g, "Hijaaz"],
+  [/\btafsir\b/g, "tafseer"],
+  [/\bQasas al-Anbiya\b/g, "Qasas al-Ambiyaa"],
+  [/\bal-Yasa'/g, "al-Yasa"],
+  [/\bYunus\b/g, "Yoonus"],
+  [/'A'ishah\b/g, "Aa-ishah"],
+  [/\bEid al-Adha\b/g, "Eed al-Ad-haa"],
+  [/\bJurhum\b/g, "Jurhum"],
 ];
 
 export function forSpeech(text = "") {

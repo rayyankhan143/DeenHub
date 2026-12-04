@@ -50,6 +50,7 @@ export const ADAM = {
         { art: "roam", text: "While the form of Adam lay there, Iblis walked around it, looking at it. When he saw that it was hollow inside, he knew it was a creation that would not be able to control itself.", hadith: H("muslim", 2611, "Sahih Muslim 2611", "hollow", 6649) },
       ],
       game: "gather",
+      lesson: {"text": "Allah made Adam from a handful of earth gathered from all over the land, so his children came in every colour, just like the earth. No colour is better than another. The best of people is the one most mindful of Allah.", "ar": "إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ", "ref": "Surah al-Hujurat 49:13 · the handful of earth: Sunan Abi Dawud 4693, sahih"},
       quiz: [
         ["Adam was created from earth taken from…", ["One single place", "All over the land", "The bottom of the sea", "The moon"], 1],
         ["What did the dry clay become like?", ["Glass", "Gold", "Pottery that rings when struck", "Ice"], 2],
@@ -85,6 +86,7 @@ export const ADAM = {
         { art: "honour", text: "Knowledge was the honour Allah gave to mankind. To this day, He raises in rank those who believe and those who are given knowledge.", ayat: ["58:11"] },
       ],
       game: "memory",
+      lesson: {"text": "Allah taught Adam the names of all things. Knowledge is a gift from Allah: it honoured Adam, so seek it, and thank the One who teaches.", "ar": "وَعَلَّمَ آدَمَ الْأَسْمَاءَ كُلَّهَا", "ref": "Surah al-Baqarah 2:31"},
       quiz: [
         ["What did Allah teach Adam?", ["How to build houses", "The names of all things", "How to fly", "Poetry"], 1],
         ["What did the angels say when they were asked the names?", ["They knew all of them", "They only know what Allah has taught them", "They refused to answer", "They asked Iblis"], 1],
@@ -105,6 +107,7 @@ export const ADAM = {
         { art: "shield", text: "But Allah answered: over My true servants you will have no authority, except those who choose to follow you.", ayat: ["15:42"] },
       ],
       game: "whispers",
+      lesson: {"text": "Shaytan promised to come at us from every side. When a bad whisper comes, don't argue with it: seek refuge in Allah and move on.", "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ", "ref": "Surah al-A'raf 7:17 and 7:200"},
       quiz: [
         ["Who refused to prostrate to Adam?", ["The angels", "Iblis", "Adam's wife", "No one"], 1],
         ["Iblis was one of the…", ["Angels", "Jinn", "Humans", "Animals"], 1],
@@ -142,6 +145,7 @@ export const ADAM = {
         { art: "accepted", text: "Adam received words from his Lord, and Allah accepted his repentance. He is the Accepting of repentance, the Most Merciful.", ayat: ["2:37"] },
       ],
       game: "order",
+      lesson: {"text": "Adam and Hawwa slipped, then turned back to Allah straight away. Everyone makes mistakes. The best are those who say sorry to Allah quickly, with these very words.", "ar": "رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ", "ref": "Surah al-A'raf 7:23"},
       quiz: [
         ["What did Shaytan call the forbidden tree?", ["The tree of knowledge", "The tree of eternity", "The tree of light", "The tree of the sun"], 1],
         ["What did Adam and his wife do after their mistake?", ["Blamed Shaytan and argued", "Repented: “Our Lord, we have wronged ourselves…”", "Hid forever", "Did nothing"], 1],

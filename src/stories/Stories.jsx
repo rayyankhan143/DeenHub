@@ -10,6 +10,7 @@ import { PROPHETS, findProphet, honorific } from "./prophets.js";
 import { STORIES } from "./all.js";
 import Scene from "./Scenes.jsx";
 import { GatherGame, MemoryGame, OrderGame, SortGame, SteadyGame, WhispersGame } from "./Games.jsx";
+import { ChoiceGame, LessonCard, ReasonGame, SaiGame, TurnsGame, WordsGame } from "./GamesLesson.jsx";
 import { ayahAudio, loadSource, narrateScene, newRun, stopAll, unlock, wait } from "./narrator.js";
 import { introFor } from "./script.js";
 import "./stories.css";
@@ -213,7 +214,7 @@ function Player() {
   const isEnd = chParam === "end";
   const chapter = isEnd ? null : story?.chapters.find((c) => c.n === Number(chParam));
   const scenes = useMemo(() => (isEnd ? (story ? [...story.ending, story.next] : []) : chapter?.scenes || []), [isEnd, story, chapter]);
-  const [phase, setPhase] = useState("title"); // title | scene | game | quiz | result | finale
+  const [phase, setPhase] = useState("title"); // title | scene | game | lesson | quiz | result | finale
   const [idx, setIdx] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -304,6 +305,8 @@ function Player() {
     } catch (e) { setError(e.message); setPhase("result"); setResult({ passed: false, score: 0, total: chapter.quiz.length, xp: 0 }); }
   };
 
+  // After a game, show what the chapter teaches before the quiz.
+  const afterGame = () => setPhase(chapter?.lesson ? "lesson" : "quiz");
   const scene = phase === "scene" ? scenes[idx] : null;
   const art = phase === "title" ? (isEnd ? "earth" : chapter.scenes[0].art) : scene?.art || (phase === "finale" ? "next" : chapter?.scenes[chapter.scenes.length - 1].art);
   const last = isEnd || chapter.n === story.chapters.length;
@@ -359,17 +362,24 @@ function Player() {
 
       {phase === "game" && (
         <div className="pl-panel">
-          {chapter.game === "memory" && <MemoryGame pairs={story.names} onDone={() => setPhase("quiz")} />}
-          {chapter.game === "whispers" && <WhispersGame onDone={() => setPhase("quiz")} />}
-          {chapter.game === "order" && <OrderGame items={story.order} onDone={() => setPhase("quiz")} />}
-          {chapter.game === "gather" && <GatherGame onDone={() => setPhase("quiz")} />}
-          {chapter.game === "signs" && <MemoryGame pairs={story.signs} title="The signs of Allah" sub="Nuh pointed his people to the signs around them. Match each sign with its name." onDone={() => setPhase("quiz")} />}
-          {chapter.game === "pairs" && <MemoryGame pairs={story.pairs} title="Two of every kind" sub="Match the pairs and bring them aboard the ark." onDone={() => setPhase("quiz")} />}
-          {chapter.game === "steady" && <SteadyGame onDone={() => setPhase("quiz")} />}
-          {chapter.game === "sort" && <SortGame {...story.sorts[chapter.n]} onDone={() => setPhase("quiz")} />}
-          <button type="button" className="pl-skip" onClick={() => setPhase("quiz")}>Skip game</button>
+          {chapter.game === "choice" && <ChoiceGame {...story.play[chapter.n]} onDone={afterGame} />}
+          {chapter.game === "words" && <WordsGame {...story.play[chapter.n]} onDone={afterGame} />}
+          {chapter.game === "reason" && <ReasonGame onDone={afterGame} />}
+          {chapter.game === "sai" && <SaiGame onDone={afterGame} />}
+          {chapter.game === "turns" && <TurnsGame onDone={afterGame} />}
+          {chapter.game === "memory" && <MemoryGame pairs={story.names} onDone={afterGame} />}
+          {chapter.game === "whispers" && <WhispersGame onDone={afterGame} />}
+          {chapter.game === "order" && <OrderGame items={story.order} onDone={afterGame} />}
+          {chapter.game === "gather" && <GatherGame onDone={afterGame} />}
+          {chapter.game === "signs" && <MemoryGame pairs={story.signs} title="The signs of Allah" sub="Nuh pointed his people to the signs around them. Match each sign with its name." onDone={afterGame} />}
+          {chapter.game === "pairs" && <MemoryGame pairs={story.pairs} title="Two of every kind" sub="Match the pairs and bring them aboard the ark." onDone={afterGame} />}
+          {chapter.game === "steady" && <SteadyGame onDone={afterGame} />}
+          {chapter.game === "sort" && <SortGame {...story.sorts[chapter.n]} onDone={afterGame} />}
+          <button type="button" className="pl-skip" onClick={afterGame}>Skip game</button>
         </div>
       )}
+
+      {phase === "lesson" && chapter.lesson && <div className="pl-panel"><LessonCard lesson={chapter.lesson} onDone={() => setPhase("quiz")} /></div>}
 
       {phase === "quiz" && <div className="pl-panel"><Quiz chapter={chapter} onSubmit={submit} /></div>}
 

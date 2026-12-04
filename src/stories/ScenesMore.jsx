@@ -1047,3 +1047,6 @@ export const MORE = {
     </>
   ),
 };
+
+// Shared with ScenesProphets.jsx.
+export { Label, Glyph, Crowd, Statue, House, Lamp, Book, Scale, Sea, Rain, Clouds, Mountain, SunMoon, Rings, Animals };

@@ -64,6 +64,7 @@ export const IDRIS = {
         { art: "dayoftruth", text: "On the Day of Judgment, Allah will say: this is the Day when the truthful will benefit from their truthfulness.", ayat: ["5:119"] },
       ],
       game: "sort",
+      lesson: {"text": "Allah called Idris a siddiq, a man of truth. The Prophet ﷺ said truthfulness leads to goodness, and goodness leads to Paradise.", "ref": "Surah Maryam 19:56 · Sahih al-Bukhari 6094"},
       quiz: [
         ["What does siddiq mean?", ["A king", "Someone completely truthful", "A traveller", "A builder"], 1],
         ["Where does truthfulness lead, as the Prophet ﷺ taught?", ["To righteousness, then Paradise", "To wealth", "To fame", "Nowhere"], 0],
@@ -83,6 +84,7 @@ export const IDRIS = {
         { art: "measure", text: "And the patient will be given their reward without measure.", ayat: ["39:10"] },
       ],
       game: "steady",
+      lesson: {"text": "Idris was among the patient. Patience is holding on to what is right when it is hard, and Allah is with those who do it.", "ar": "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "ref": "Surah al-Anbiya 21:85 · Surah al-Baqarah 2:153"},
       quiz: [
         ["Who is named with Idris among the patient?", ["Isma'il and Dhul-Kifl", "Fir'awn and Haman", "Qarun", "No one"], 0],
         ["Allah is with…", ["The patient", "The proud", "The wealthy", "The loud"], 0],
@@ -119,6 +121,7 @@ export const IDRIS = {
         { art: "station", text: "Scholars explained the high station as the honour of prophethood and his rank with Allah, and some pointed to his place in the fourth heaven, as the hadith shows. Allah knows best.", ayat: [] },
       ],
       game: "order",
+      lesson: {"text": "Allah raised Idris to a high station. Real honour doesn't come from fame or money. It comes from Allah, through truth and worship.", "ref": "Surah Maryam 19:57"},
       quiz: [
         ["In which heaven did the Prophet ﷺ meet Idris?", ["The first", "The fourth", "The seventh", "He did not meet him"], 1],
         ["How did Idris greet the Prophet ﷺ?", ["Welcome, righteous prophet and righteous brother", "Who are you?", "Go back", "He was silent"], 0],
@@ -137,6 +140,7 @@ export const IDRIS = {
         { art: "humble", text: "Not knowing everything is not a weakness. The angels themselves said: Glory be to You, we have no knowledge except what You have taught us.", ayat: ["2:32"] },
       ],
       game: "sort",
+      lesson: {"text": "We only say about Allah's prophets what is authentic. When we don't know, we are not ashamed to say: Allah knows best.", "ar": "وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِ عِلْمٌ", "ref": "Surah al-Isra 17:36"},
       quiz: [
         ["What are Isra'iliyyat?", ["Verses of the Quran", "Reports from old books of the People of the Book", "Sahih hadith", "Arabic poems"], 1],
         ["Is it authentic that Idris was the first to write with a pen?", ["Yes, the Quran says so", "No, it is not established", "Yes, in Sahih al-Bukhari", "Yes, in Surah Maryam"], 1],

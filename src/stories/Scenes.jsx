@@ -3,6 +3,7 @@
 // Iblis only as fire and smoke.
 import { useMemo } from "react";
 import { MORE } from "./ScenesMore.jsx";
+import { PROPHET_SCENES } from "./ScenesProphets.jsx";
 
 const W = 1600, H = 900;
 
@@ -150,6 +151,9 @@ const SKIES = {
   storm: ["#0a0f16", "#2c3a48"],
   dusk: ["#1a1030", "#7a3b2a"],
   desert: ["#2a1208", "#c2703a"],
+  day: ["#2b5f8f", "#f0c98a"],
+  dust: ["#3a200e", "#a8642e"],
+  green: ["#14324a", "#9fc8a0"],
 };
 
 function Sky({ kind = "night" }) {
@@ -874,7 +878,7 @@ function Art({ art }) {
         </>
       );
     default:
-      return MORE[art] ? MORE[art](HELP) : <Sky kind="night" />;
+      return MORE[art] ? MORE[art](HELP) : PROPHET_SCENES[art] ? PROPHET_SCENES[art](HELP) : <Sky kind="night" />;
   }
 }
 
