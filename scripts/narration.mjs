@@ -2,10 +2,10 @@
 // mp3 files (see .github/workflows/narration.yml).
 //   node scripts/narration.mjs list   -> narration-todo.json  [{ key, text }]
 //   node scripts/narration.mjs index  -> public/narration/index.json, and
-import { readdirSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { readdirSync, writeFileSync, readFileSync, mkdirSync, unlinkSync } from "node:fs";
 import { STORIES } from "../src/stories/all.js";
 import { findProphet } from "../src/stories/prophets.js";
-import { forSpeech, introFor, scriptFor, voiceKey, VOICE } from "../src/stories/script.js";
+import { forSpeech, introFor, scriptFor, sourceErrors, voiceKey, VOICE } from "../src/stories/script.js";
 
 const DIR = "public/narration";
 mkdirSync(DIR, { recursive: true });
@@ -27,15 +27,23 @@ if (mode === "list") {
     }
   }
   const todo = [...lines].map(([key, text]) => ({ key, text }));
-  writeFileSync("narration-todo.json", JSON.stringify({ voice: VOICE, lines: todo }, null, 1));
-  console.log(`${todo.length} lines`);
+  writeFileSync("narration-todo.json", JSON.stringify({ voice: VOICE, complete: sourceErrors.count === 0, lines: todo }, null, 1));
+  console.log(`${todo.length} lines, ${sourceErrors.count} sources failed to load`);
 } else {
-  const { lines } = JSON.parse(readFileSync("narration-todo.json", "utf8"));
+  const { lines, complete } = JSON.parse(readFileSync("narration-todo.json", "utf8"));
   const want = new Set(lines.map((l) => l.key));
   const have = readdirSync(DIR).filter((f) => f.endsWith(".mp3")).map((f) => f.slice(0, -4));
   // Old recordings are kept (a flaky fetch must never wipe good audio); the app
   // only asks for the lines it needs.
-  const keys = have.sort();
+  // Once every line has its recording, the old ones (an older voice or wording)
+  // are removed, so the repository doesn't keep growing.
+  const done = have.filter((k) => want.has(k)).length;
+  let keys = have;
+  if (complete && done === want.size) {
+    for (const k of have) if (!want.has(k)) unlinkSync(`${DIR}/${k}.mp3`);
+    keys = have.filter((k) => want.has(k));
+  }
+  keys.sort();
   writeFileSync(`${DIR}/index.json`, JSON.stringify({ voice: VOICE.name, keys }));
-  console.log(`${have.filter((k) => want.has(k)).length} of ${want.size} lines recorded`);
+  console.log(`${done} of ${want.size} lines recorded, ${have.length - keys.length} old recordings removed`);
 }

@@ -5,10 +5,15 @@ import { audioUrl, cleanTranslation, getChapters, getJSON } from "../quran/api.j
 import { loadHadith } from "../daily/daily.js";
 
 // The recorded voice. Changing it (or the spelling below) records every line again.
-export const VOICE = { name: "en-GB-RyanNeural", fallback: "en-GB-ThomasNeural", rate: "-10%", pitch: "-6Hz" };
+// `deepen` lowers the whole voice a little after recording (scripts/narration_tts.py),
+// which makes it sound deeper and fuller than the pitch setting alone.
+export const VOICE = { name: "en-GB-RyanNeural", fallback: "en-GB-ThomasNeural", rate: "-12%", pitch: "-10Hz", deepen: 0.92 };
 
 /* ---------- Sources (ayat and hadith), cached so the card and the voice share them ---------- */
 const sourceCache = new Map();
+// How many sources failed to load (the recording script only tidies up old
+// recordings when nothing failed).
+export const sourceErrors = { count: 0 };
 export function loadSource(scene) {
   const key = scene.hadith ? `h:${scene.hadith.book}:${scene.hadith.api || scene.hadith.n}:${scene.hadith.mustInclude || ""}:${scene.hadith.ref}` : `a:${(scene.ayat || []).join(",")}`;
   if (sourceCache.has(key)) return sourceCache.get(key);
@@ -18,11 +23,11 @@ export function loadSource(scene) {
     // Some reports aren't in the free hadith collection: those show the reference only.
     p = !h.book ? Promise.resolve([]) : loadHadith(h.api || h.n, h.book)
       .then((x) => (!h.mustInclude || x.english.toLowerCase().includes(h.mustInclude) ? [{ kind: "hadith", ...x }] : []))
-      .catch(() => { sourceCache.delete(key); return []; });
+      .catch(() => { sourceErrors.count++; sourceCache.delete(key); return []; });
   } else if (scene.ayat?.length) {
     p = Promise.all(scene.ayat.map((k) => getJSON(`/verses/by_key/${k}?language=en&words=false&translations=20&fields=text_uthmani`)
       .then((d) => ({ kind: "ayah", key: k, arabic: d.verse.text_uthmani, english: cleanTranslation(d.verse.translations?.[0]?.text || "") }))))
-      .catch(() => { sourceCache.delete(key); return []; });
+      .catch(() => { sourceErrors.count++; sourceCache.delete(key); return []; });
   } else p = Promise.resolve([]);
   sourceCache.set(key, p);
   return p;
@@ -55,14 +60,15 @@ const SAY = [
   [/\bSurah\b/g, "Soorah"],
   [/\bNuh\b/g, "Nooh"],
   [/\bIdris\b/g, "Idrees"],
-  [/\bIblis\b/g, "Ibleess"],
+  [/\bIblis\b/g, "Ib-lees"],
   [/\bHawwa\b/g, "Hawwaa"],
   [/\bShaytan\b/g, "Shaytaan"],
   [/\bJibril\b/g, "Jibreel"],
-  [/\bIbrahim\b/g, "Ibraaheem"],
-  [/\bIsma'il\b/g, "Ismaa-eel"],
-  [/\bIsra'il\b/g, "Israa-eel"],
-  [/\bIsra'iliyyat\b/g, "Israa-eeliyyaat"],
+  [/\bIbrahim's\b/g, "Ib raheem's"],
+  [/\bIbrahim\b/g, "Ib-raheem"],
+  [/\bIsma'il\b/g, "Isma eel"],
+  [/\bIsra'il\b/g, "Isra eel"],
+  [/\bIsra'iliyyat\b/g, "Isra eeliyyaat"],
   [/\bMusa\b/g, "Moosaa"],
   [/\bHarun\b/g, "Haaroon"],
   [/\bYusuf\b/g, "Yoosuf"],
@@ -75,13 +81,13 @@ const SAY = [
   [/\bWadd\b/g, "Wadd"],
   [/\bSuwa'/g, "Suwaa"],
   [/\bYaghuth\b/g, "Yaghooth"],
-  [/\bYa'uq\b/g, "Ya-ooq"],
+  [/\bYa'uq\b/g, "Yah-ooq"],
   [/\bal-Judi\b/g, "al-Joodee"],
-  [/\bMi'raj\b/g, "Mi-raaj"],
-  [/\bdu'a\b/g, "du-aa"],
+  [/\bMi'raj\b/g, "Meeraaj"],
+  [/\bdu'a\b/g, "doo-ah"],
   [/\bsiddiq\b/g, "siddeeq"],
   [/\bkhalifah\b/g, "khaleefah"],
-  [/\bIbn Kathir\b/g, "Ibn Katheer"],
+  [/\bIbn Kathir\b/g, "Ibn Kathir"],
   [/\bIbn 'Abbas\b/g, "Ibn Abbaas"],
   [/\bIbn Ishaq\b/g, "Ibn Is-haaq"],
   [/\bal-Bukhari\b/g, "al-Bukhaaree"],
@@ -103,7 +109,7 @@ const SAY = [
   [/\bAzar\b/g, "Aazar"],
   [/\bNamrud\b/g, "Namrood"],
   [/\bIshaq\b/g, "Is-haaq"],
-  [/\bYa'qub\b/g, "Ya-qoob"],
+  [/\bYa'qub\b/g, "Yah-qoob"],
   [/\bSarah\b/g, "Saarah"],
   [/\bKa'bah\b/g, "Kaabah"],
   [/'Umrah\b/g, "Umrah"],
@@ -117,6 +123,7 @@ const SAY = [
   [/'A'ishah\b/g, "Aa-ishah"],
   [/\bEid al-Adha\b/g, "Eed al-Ad-haa"],
   [/\bJurhum\b/g, "Jurhum"],
+  [/\bRifqa\b/g, "Rif-qah"],
 ];
 
 export function forSpeech(text = "") {
@@ -137,7 +144,7 @@ export function forSpeech(text = "") {
 
 // Short, stable file name for a spoken line (FNV-1a hash of voice + words).
 export function voiceKey(spoken) {
-  const s = `${VOICE.name}|${VOICE.rate}|${VOICE.pitch}|${spoken}`;
+  const s = `${VOICE.name}|${VOICE.rate}|${VOICE.pitch}|${VOICE.deepen}|${spoken}`;
   let h1 = 0x811c9dc5, h2 = 0x01000193;
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);
