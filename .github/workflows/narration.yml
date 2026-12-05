@@ -1,0 +1,40 @@
+# Records the story narration as mp3 files with a free neural voice and
+# commits them to the branch, so the preview and the site can play them.
+name: Record story narration
+on:
+  push:
+    paths:
+      - "src/stories/**"
+      - "scripts/narration*"
+      - ".github/workflows/narration.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: narration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install edge-tts==7.4.2
+      - run: node scripts/narration.mjs list
+      - run: python scripts/narration_samples.py
+      - run: python scripts/narration_tts.py
+      - run: node scripts/narration.mjs index
+      - name: Commit the recordings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/narration
+          if git diff --cached --quiet; then echo "Nothing new to record"; exit 0; fi
+          git commit -m "Record story narration"
+          git push
