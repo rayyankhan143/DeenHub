@@ -3,20 +3,26 @@ import asyncio, subprocess, json, edge_tts, torch, soundfile as sf, numpy as np
 from transformers import AutoProcessor, AutoModelForCTC
 
 CANDS = {
- "Ibrahim": ["Ibraaheem", "Ibraheem", "Ibrahim", "Ib-raheem", "Ibb-raheem", "Ibruh-heem", "Ih-braheem", "Ibraheem,"],
- "Isma'il": ["Ismaa-eel", "Ismaeel", "Isma-eel", "Ismail", "Iss-maa-eel", "Ismaa'eel"],
- "Ishaq": ["Is-haaq", "Is-haq", "Ishaq", "Iss-haaq", "Is haaq"],
- "Ya'qub": ["Ya-qoob", "Yaqoob", "Ya'qoob", "Yah-qoob", "Yaa-qoob"],
- "Idris": ["Idrees", "Idris", "Id-rees"],
- "Iblis": ["Ibleess", "Iblees", "Ib-lees", "Iblis"],
- "Isra'il": ["Israa-eel", "Israeel", "Isra-eel"],
- "Yusuf": ["Yoosuf", "Yusuf", "Yoo-suf"],
- "Isa": ["Eesaa", "Eesa", "Eessa"],
- "Allah": ["Allaah", "Allah", "Al-laah"],
- "Hajar": ["Haajar", "Hajar", "Haa-jar"],
- "Isma'il2": ["Ismaa-eel and Is-haaq", "Ismaeel and Is-haq"],
+ "Isma'il": ["Ismah-eel", "Is-mah-eel", "Isma eel", "Ismaaeel", "Ismaa eel", "Ismaa-ill", "Iss-mah-eel", "Isma-ill"],
+ "Isra'il": ["Israh-eel", "Is-rah-eel", "Isra eel", "Israa eel", "Iz-rah-eel"],
+ "Idris": ["Idrees", "Id-reess", "Idd-rees", "Idreess"],
+ "Ya'uq": ["Ya-ooq", "Yah-ooq", "Yah-oowq"],
+ "Mi'raj": ["Mi-raaj", "Mih-raaj", "Meeraaj"],
+ "du'a": ["du-aa", "doo-aa", "duaa", "doo-ah"],
+ "Aishah": ["Aa-ishah", "Aah-isha", "Aisha"],
+ "Ka'bah": ["Kaabah", "Kah-bah", "Kaaba"],
+ "Harun": ["Haaroon", "Haroon"],
+ "Shaytan": ["Shaytaan", "Shaitaan"],
+ "Ibn": ["Ibn Katheer", "Ibn Abbaas", "Ibn Is-haaq"],
+ "Ishaq": ["Is-haaq", "Is-haaq's"],
+ "Ibrahim": ["Ib-raheem", "Ib-raheem's", "Ib-raheem, Ismah-eel, Is-haaq and Yah-qoob"],
+ "Yaqub": ["Yah-qoob", "Yah-qoob's", "Yah-qoob, also called Israh-eel"],
+ "Iblis": ["Ib-lees", "Ib-leess"],
+ "Zamzam": ["Zamzam", "Haajar and Ismah-eel"],
+ "Rifqa": ["Rifqa", "Rif-qah", "Harran", "Haarraan"],
 }
 VOICES = [("en-GB-RyanNeural", "-12%", "-10Hz")]
+import subprocess as _s; print(_s.run(["edge-tts","--list-voices"],capture_output=True,text=True).stdout)
 
 proc = AutoProcessor.from_pretrained("facebook/wav2vec2-lv-60-espeak-cv-ft")
 model = AutoModelForCTC.from_pretrained("facebook/wav2vec2-lv-60-espeak-cv-ft")
