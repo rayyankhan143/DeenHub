@@ -578,3 +578,6 @@ export const PROPHET_SCENES = {
   "is-endsalam": (k) => <>{B(k, "night", { stars: 300, seed: 735, rays: 0.14 })}<k.Ground color="#0c1712" y={820} /><Kaaba k={k} x={800} y={820} s={0.6} />{AR(k, "صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ", { y: 260 })}</>,
   nextishaq: (k) => <>{B(k, "green", { sun: [1300, 200], rays: 0.1 })}<Hill k={k} x={400} h={260} color="#3f6a3a" /><Hill k={k} x={1200} h={300} color="#356a3a" /><House k={k} x={800} y={800} s={1} />{Glow(k, 800, 680, 160)}</>,
 };
+
+// Shared with ScenesFamily.jsx (Ishaq, Ya'qub and the prophets after them).
+export { B, Dunes, P, Dark, People, T, AR, Angel, Glow, Hill, Palm, Palms, Wind, Camel, Ram, City, Birds, Spring, Door, Crown, Scroll, Kaaba, Fire };
