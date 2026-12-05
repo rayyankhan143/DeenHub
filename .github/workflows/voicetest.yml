@@ -11,5 +11,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install edge-tts==7.4.2 torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install transformers soundfile phonemizer
       - run: python scripts/voicetest.py
