@@ -1,0 +1,49 @@
+# Records name candidates, then lists the phonemes a speech model hears.
+import asyncio, subprocess, json, edge_tts, torch, soundfile as sf, numpy as np
+from transformers import AutoProcessor, AutoModelForCTC
+
+CANDS = {
+ "Ibrahim": ["Ibraaheem", "Ibraheem", "Ibrahim", "Ib-raheem", "Ibb-raheem", "Ibruh-heem", "Ih-braheem", "Ibraheem,"],
+ "Isma'il": ["Ismaa-eel", "Ismaeel", "Isma-eel", "Ismail", "Iss-maa-eel", "Ismaa'eel"],
+ "Ishaq": ["Is-haaq", "Is-haq", "Ishaq", "Iss-haaq", "Is haaq"],
+ "Ya'qub": ["Ya-qoob", "Yaqoob", "Ya'qoob", "Yah-qoob", "Yaa-qoob"],
+ "Idris": ["Idrees", "Idris", "Id-rees"],
+ "Iblis": ["Ibleess", "Iblees", "Ib-lees", "Iblis"],
+ "Isra'il": ["Israa-eel", "Israeel", "Isra-eel"],
+ "Yusuf": ["Yoosuf", "Yusuf", "Yoo-suf"],
+ "Isa": ["Eesaa", "Eesa", "Eessa"],
+ "Allah": ["Allaah", "Allah", "Al-laah"],
+ "Hajar": ["Haajar", "Hajar", "Haa-jar"],
+ "Isma'il2": ["Ismaa-eel and Is-haaq", "Ismaeel and Is-haq"],
+}
+VOICES = [("en-GB-RyanNeural", "-12%", "-10Hz")]
+
+proc = AutoProcessor.from_pretrained("facebook/wav2vec2-lv-60-espeak-cv-ft")
+model = AutoModelForCTC.from_pretrained("facebook/wav2vec2-lv-60-espeak-cv-ft")
+
+def phonemes(path):
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path, "-ar", "16000", "-ac", "1", "/tmp/x.wav"], check=True)
+    a, sr = sf.read("/tmp/x.wav")
+    x = proc(a, sampling_rate=16000, return_tensors="pt").input_values
+    with torch.no_grad(): ids = model(x).logits.argmax(-1)
+    return proc.batch_decode(ids)[0]
+
+async def main():
+    out = []
+    for v, rate, pitch in VOICES:
+        for name, cands in CANDS.items():
+            for c in cands:
+                p = f"/tmp/{abs(hash(c))}.mp3"
+                await edge_tts.Communicate(f"Then {c} said.", v, rate=rate, pitch=pitch).save(p)
+                ph = phonemes(p)
+                print(f"{name:10} | {c:24} | {ph}", flush=True)
+    # reference: plain English words, so we know how the model writes vowels
+    for w in ["Then I said.", "Then he said.", "Then it said.", "Then eat said."]:
+        await edge_tts.Communicate(w, "en-GB-RyanNeural").save("/tmp/r.mp3")
+        print(f"REF        | {w:24} | {phonemes('/tmp/r.mp3')}", flush=True)
+    # deepen chain check
+    await edge_tts.Communicate("To the people of Aad, Allah sent their brother Hood.", "en-GB-RyanNeural", rate="-12%", pitch="-10Hz").save("/tmp/d.mp3")
+    r = subprocess.run(["ffmpeg", "-y", "-i", "/tmp/d.mp3", "-af", "asetrate=24000*0.92,aresample=24000,atempo=1.0869565,equalizer=f=110:t=q:w=1:g=3,loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "24000", "-ac", "1", "-c:a", "libmp3lame", "-q:a", "3", "/tmp/d2.mp3"], capture_output=True, text=True)
+    print("ffmpeg rc", r.returncode, r.stderr[-300:])
+
+asyncio.run(main())
