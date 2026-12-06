@@ -67,7 +67,10 @@ async function surahName(n) {
 // Checked with a speech recogniser: the voice already says plain "Quran"
 // right (respellings like "Qur'aan" or "Kur-aan" came out as "que rain").
 const QURAN_SAY = "Quran";
-const SALLA_SAY = "sal-lal-laahu alayhi wa sallam";
+// ﷺ is spoken in real Arabic by an Arabic voice: the recording script swaps
+// this marker for "صلى الله عليه وسلم" (the browser fallback says it in English letters).
+export const SALLA_MARK = "{SAW}";
+const SALLA_SAY = SALLA_MARK;
 const SAY = [
   [/ﷺ/g, ", SALLA_SAY,"],
   [/\bAr-Rahman\b/g, "ar-Rah-maan"],

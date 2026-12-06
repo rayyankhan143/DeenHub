@@ -28,10 +28,17 @@ def polish(path):
 # Silence after each kind of break, in milliseconds.
 PAUSE = {".": 520, "!": 520, "?": 560, ":": 380, ";": 360, '"': 260, "—": 300}
 
+# The salawat after the Prophet's name (ﷺ) is said in Arabic by an Arabic voice.
+SALLA = ("صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ", "ar-SA-HamedNeural", "-8%", "-4Hz")
+
 def pieces(text):
     """[(words, pause_after_ms)]: split at sentence ends, colons/semicolons and quotes."""
     out = []
-    for part in re.split(r'(")', text):
+    for part in re.split(r'("|\{SAW\})', text):
+        if part == "{SAW}":
+            if out: out[-1][1] = max(out[-1][1], 140)
+            out.append([part, 160])
+            continue
         if part == '"':
             if out: out[-1][1] = max(out[-1][1], PAUSE['"'])
             continue
@@ -47,7 +54,10 @@ def pieces(text):
 TRIM = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse"
 
 async def say(words, name, path):
-    await edge_tts.Communicate(words, name, rate=voice["rate"], pitch=voice["pitch"]).save(path)
+    if words == "{SAW}":
+        await edge_tts.Communicate(SALLA[0], SALLA[1], rate=SALLA[2], pitch=SALLA[3]).save(path)
+    else:
+        await edge_tts.Communicate(words, name, rate=voice["rate"], pitch=voice["pitch"]).save(path)
     if os.path.getsize(path) < 800:
         raise RuntimeError("empty recording")
 

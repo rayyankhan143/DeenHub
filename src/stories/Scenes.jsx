@@ -44,6 +44,7 @@ function Defs() {
       <radialGradient id="st-vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient>
       <radialGradient id="st-leak" cx=".15" cy="0" r=".9"><stop offset="0" stopColor="#ffd9a0" stopOpacity=".22" /><stop offset=".6" stopColor="#ffb070" stopOpacity="0" /></radialGradient>
       <radialGradient id="st-bokeh"><stop offset="0" stopColor="#fff6dc" stopOpacity=".55" /><stop offset=".6" stopColor="#fff6dc" stopOpacity=".18" /><stop offset="1" stopColor="#fff6dc" stopOpacity="0" /></radialGradient>
+      <linearGradient id="st-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff3d6" stopOpacity="0" /><stop offset=".5" stopColor="#fff3d6" stopOpacity=".09" /><stop offset="1" stopColor="#fff3d6" stopOpacity="0" /></linearGradient>
       <filter id="st-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.45" /></filter>
     </defs>
   );
@@ -55,7 +56,7 @@ function Stars({ n = 140, seed = 1, h = H }) {
     return Array.from({ length: n }, () => ({ x: r() * W, y: r() * h, s: r() * 2.2 + 0.4, d: r() * 5 }));
   }, [n, seed, h]);
   return (
-    <g>
+    <g className="pz-far">
       {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.s} fill={i % 7 === 0 ? "#ffe9c4" : i % 5 === 0 ? "#cfe0ff" : "#fff"} className="st-tw" style={{ animationDelay: `${s.d}s` }} />)}
       {stars.filter((_, i) => i % 23 === 0).map((s, i) => (
         <g key={`g${i}`} className="st-tw" style={{ animationDelay: `${s.d + 1}s` }} opacity=".8">
@@ -80,7 +81,7 @@ export function Figure({ x, y, s = 1, pose = "stand", fill = "url(#st-figure)", 
   const body = pose === "kneel" ? KNEEL : pose === "bow" ? BOW : ROBE;
   const cloth = pose === "kneel" ? KCLOTH : pose === "bow" ? BCLOTH : CLOTH;
   return (
-    <g className={className}><g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g className="pz-near"><g className={className}><g transform={`translate(${x} ${y}) scale(${s})`}>
       <ellipse cx="0" cy="2" rx={pose === "bow" ? 110 : 100} ry="12" fill="#000" opacity=".35" filter="url(#st-soft)" />
       {glow && <ellipse cx="0" cy={pose === "stand" ? -140 : -80} rx="130" ry="180" fill="url(#st-glow)" opacity=".35" />}
       <g className="st-breathe">
@@ -99,7 +100,7 @@ export function Figure({ x, y, s = 1, pose = "stand", fill = "url(#st-figure)", 
         <path d={cloth} fill="#000" opacity=".08" />
         <path d={body} fill="none" stroke="#fff6dc" strokeOpacity={glow ? ".45" : ".14"} strokeWidth="3" strokeDasharray="0 0" style={{ clipPath: "inset(0 55% 0 0)" }} />
       </g>
-    </g></g>
+    </g></g></g>
   );
 }
 
@@ -207,11 +208,11 @@ function Sky({ kind = "night" }) {
   const [a, b] = SKIES[kind] || SKIES.night;
   const glow = mix(b, "#ffe2b0", DARK_SKIES.has(kind) ? 0.12 : 0.35);
   return (
-    <>
+    <g className="pz-far">
       <linearGradient id={`st-sky-${kind}`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor={mix(a, "#000000", 0.25)} /><stop offset=".45" stopColor={a} /><stop offset=".82" stopColor={b} /><stop offset="1" stopColor={glow} />
       </linearGradient>
-      <rect width={W} height={H} fill={`url(#st-sky-${kind})`} />
+      <rect x="-200" y="-200" width={W + 400} height={H + 400} fill={`url(#st-sky-${kind})`} />
       <ellipse cx={W / 2} cy={H * 0.86} rx={W * 0.75} ry={H * 0.28} fill={glow} opacity={DARK_SKIES.has(kind) ? 0.16 : 0.3} filter="url(#st-cloudf)" />
       {kind === "night" && <path d="M-100 620 C300 420 700 380 1000 260 C1250 160 1450 120 1700 60" stroke="#9fb4ff" strokeOpacity=".08" strokeWidth="160" fill="none" filter="url(#st-cloudf)" />}
       <g className="st-cloudbank" opacity={DARK_SKIES.has(kind) ? 0.06 : 0.16}>
@@ -219,7 +220,7 @@ function Sky({ kind = "night" }) {
         <ellipse cx="1180" cy="130" rx="420" ry="30" fill={mix(b, "#ffffff", 0.5)} filter="url(#st-cloudf)" />
         <ellipse cx="820" cy="300" rx="300" ry="22" fill={mix(b, "#ffffff", 0.45)} filter="url(#st-cloudf)" />
       </g>
-    </>
+    </g>
   );
 }
 
@@ -955,6 +956,7 @@ function Finish() {
     <g pointerEvents="none">
       <rect width={W} height={H} fill="url(#st-leak)" className="st-leak" style={{ mixBlendMode: "screen" }} />
       {dust.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={b.r} fill="url(#st-bokeh)" className="st-bokeh" style={{ animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}
+      <rect x="-600" y="-100" width="500" height={H + 200} fill="url(#st-sweep)" className="st-sweep" style={{ mixBlendMode: "screen" }} />
       <rect width={W} height={H} fill="url(#st-vig)" />
       <rect width={W} height={H} filter="url(#st-grain)" opacity=".07" style={{ mixBlendMode: "overlay" }} />
     </g>
@@ -963,11 +965,23 @@ function Finish() {
 
 export default function Scene({ art, narrow }) {
   NARROW = narrow ?? (typeof window !== "undefined" && window.innerWidth < 700);
+  // The scene is drawn twice: the back layer shows only the sky and stars,
+  // the front layer everything else. Each layer is its own GPU layer, so the
+  // camera can glide them at different speeds smoothly (parallax).
   return (
-    <svg className="st-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <Defs />
-      <g className="st-cam"><Art art={art} /></g>
-      <Finish />
-    </svg>
+    <div className="st-scene">
+      <svg className="st-svg st-far-layer" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <Defs />
+        <g className="st-cam"><Art art={art} /></g>
+      </svg>
+      <svg className="st-svg st-main-layer" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <Defs />
+        <g className="st-cam"><Art art={art} /></g>
+      </svg>
+      <svg className="st-svg st-finish" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <Defs />
+        <Finish />
+      </svg>
+    </div>
   );
 }

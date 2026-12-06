@@ -529,3 +529,38 @@ body.pl-open { overflow: hidden; }
 .pl-nav { position: sticky; bottom: 0; padding-top: 8px; background: linear-gradient(to top, #020617 60%, transparent); }
 @keyframes gk-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .gm-placed li.missed { opacity: .6; }
+
+/* ---------- parallax camera (2026-12-06 b) ----------
+   Back layer = sky and stars, front layer = the world, figures float a bit
+   more in front. Each layer glides at its own speed with a slow eased camera,
+   after a dolly-in when the scene starts. */
+.st-scene { position: absolute; inset: 0; overflow: hidden; }
+.st-far-layer .st-cam > :not(.pz-far) { visibility: hidden; }
+.st-main-layer .st-cam > .pz-far { visibility: hidden; }
+.st-finish { pointer-events: none; }
+.pl-stage .st-svg { animation: none; }
+.pl-stage .st-far-layer, .pl-stage .st-main-layer { will-change: transform; transform-origin: 50% 62%; backface-visibility: hidden; }
+.pl-stage .st-far-layer { animation: lay-far-in 1.8s cubic-bezier(.16, .8, .2, 1) both, cam-far 18s 1.8s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.pl-stage .st-main-layer { animation: lay-main-in 1.8s cubic-bezier(.16, .8, .2, 1) both, cam-main 18s 1.8s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes lay-far-in { from { transform: scale(1.12) translate3d(.8%, 0, 0); } to { transform: scale(1.08) translate3d(-.5%, 0, 0); } }
+@keyframes cam-far { from { transform: scale(1.08) translate3d(-.5%, 0, 0); } to { transform: scale(1.1) translate3d(.5%, -.3%, 0); } }
+@keyframes lay-main-in { from { transform: scale(1.2) translate3d(3%, .6%, 0); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1.07) translate3d(-1.6%, .3%, 0); } }
+@keyframes cam-main { from { transform: scale(1.07) translate3d(-1.6%, .3%, 0); } to { transform: scale(1.12) translate3d(1.6%, -.6%, 0); } }
+.pl-stage .pz-near { animation: pz-near-in 1.6s .25s cubic-bezier(.16, .8, .2, 1) both, pz-near 18s 1.85s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes pz-near-in { from { transform: translate(70px, 12px); opacity: 0; } to { transform: translate(0, 0); opacity: 1; } }
+@keyframes pz-near { from { transform: translate(0, 0); } to { transform: translate(34px, -4px); } }
+.st-sweep { animation: st-sweep 14s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes st-sweep { 0% { transform: translateX(0) skewX(-18deg); } 60%, 100% { transform: translateX(2800px) skewX(-18deg); } }
+.pl-stage.out .st-far-layer, .pl-stage.out .st-main-layer { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pl-stage .st-far-layer, .pl-stage .st-main-layer, .pl-stage .pz-near, .st-sweep { animation: none; } }
+
+/* the words column scrolls when a scene has a lot of text */
+.pl-body { grid-template-rows: minmax(0, 1fr); height: 100%; overflow: hidden; }
+.pl-art { grid-row: 1; }
+.pl-side { grid-row: 1; height: 100%; max-height: none; align-content: safe center; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (max-width: 900px) {
+  .pl-body { grid-template-rows: auto minmax(0, 1fr); }
+  .pl-art { grid-row: 1; }
+  .pl-side { grid-row: 2; align-content: start; }
+  .pl-game .pl-side, .pl-quiz .pl-side, .pl-result .pl-side { grid-row: 1; }
+}
