@@ -35,6 +35,16 @@ function Defs() {
       <linearGradient id="st-stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8a8f98" /><stop offset="1" stopColor="#3f434a" /></linearGradient>
       <filter id="st-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" /></filter>
       <filter id="st-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
+      <filter id="st-haze" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
+      <filter id="st-cloudf" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="22" /></filter>
+      {/* Volume: light from the upper left, shadow on the right */}
+      <linearGradient id="st-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset=".38" stopColor="#fff" stopOpacity="0" /><stop offset=".62" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".42" /></linearGradient>
+      <linearGradient id="st-shade-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".12" /><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".35" /></linearGradient>
+      <radialGradient id="st-leaf-shade" cx=".35" cy=".3" r=".75"><stop offset="0" stopColor="#d8ffd0" stopOpacity=".35" /><stop offset=".5" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".38" /></radialGradient>
+      <radialGradient id="st-vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".6" /></radialGradient>
+      <radialGradient id="st-leak" cx=".15" cy="0" r=".9"><stop offset="0" stopColor="#ffd9a0" stopOpacity=".22" /><stop offset=".6" stopColor="#ffb070" stopOpacity="0" /></radialGradient>
+      <radialGradient id="st-bokeh"><stop offset="0" stopColor="#fff6dc" stopOpacity=".55" /><stop offset=".6" stopColor="#fff6dc" stopOpacity=".18" /><stop offset="1" stopColor="#fff6dc" stopOpacity="0" /></radialGradient>
+      <filter id="st-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 -.45" /></filter>
     </defs>
   );
 }
@@ -44,34 +54,51 @@ function Stars({ n = 140, seed = 1, h = H }) {
     const r = rng(seed);
     return Array.from({ length: n }, () => ({ x: r() * W, y: r() * h, s: r() * 2.2 + 0.4, d: r() * 5 }));
   }, [n, seed, h]);
-  return <g>{stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.s} fill="#fff" className="st-tw" style={{ animationDelay: `${s.d}s` }} />)}</g>;
+  return (
+    <g>
+      {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.s} fill={i % 7 === 0 ? "#ffe9c4" : i % 5 === 0 ? "#cfe0ff" : "#fff"} className="st-tw" style={{ animationDelay: `${s.d}s` }} />)}
+      {stars.filter((_, i) => i % 23 === 0).map((s, i) => (
+        <g key={`g${i}`} className="st-tw" style={{ animationDelay: `${s.d + 1}s` }} opacity=".8">
+          <circle cx={s.x} cy={s.y} r="10" fill="url(#st-orb)" />
+          <path d={`M${s.x - 14} ${s.y} L${s.x + 14} ${s.y} M${s.x} ${s.y - 14} L${s.x} ${s.y + 14}`} stroke="#fff" strokeWidth="1" strokeOpacity=".7" />
+        </g>
+      ))}
+    </g>
+  );
 }
 
-// A faceless figure. Origin is at the feet. pose: stand | kneel | bow
+// A faceless figure in a robe and head-cloth. Origin is at the feet.
+// pose: stand | kneel | bow. Shaded for volume, with a soft rim of light.
+const ROBE = "M-20 -226 C-50 -222 -68 -204 -72 -168 C-76 -124 -82 -64 -98 0 L98 0 C84 -64 78 -124 74 -168 C70 -204 50 -222 20 -226 Z";
+const CLOTH = "M0 -294 C-25 -294 -36 -274 -36 -252 C-37 -236 -46 -222 -66 -208 C-40 -214 -20 -216 0 -216 C20 -216 40 -214 66 -208 C46 -222 37 -236 36 -252 C36 -274 25 -294 0 -294 Z";
+const KNEEL = "M-14 -150 C-46 -146 -60 -120 -62 -84 C-64 -50 -84 -24 -96 0 L84 0 C76 -26 62 -44 58 -80 C56 -118 42 -146 22 -150 Z";
+const KCLOTH = "M6 -212 C-18 -212 -28 -194 -28 -174 C-29 -160 -38 -150 -56 -138 C-30 -143 -12 -144 6 -144 C24 -144 42 -143 64 -138 C48 -150 40 -160 40 -174 C40 -194 30 -212 6 -212 Z";
+const BOW = "M-88 0 C-92 -56 -60 -104 -2 -102 C46 -100 76 -84 84 -60 C90 -40 82 -18 70 0 Z";
+const BCLOTH = "M66 -96 C44 -96 34 -80 36 -62 C38 -44 58 -26 92 -14 C104 -26 108 -50 100 -70 C94 -86 82 -96 66 -96 Z";
 export function Figure({ x, y, s = 1, pose = "stand", fill = "url(#st-figure)", className = "", glow = true }) {
   x = X(x); s = S(s);
+  const body = pose === "kneel" ? KNEEL : pose === "bow" ? BOW : ROBE;
+  const cloth = pose === "kneel" ? KCLOTH : pose === "bow" ? BCLOTH : CLOTH;
   return (
     <g className={className}><g transform={`translate(${x} ${y}) scale(${s})`}>
-      {glow && <ellipse cx="0" cy={pose === "stand" ? -140 : -80} rx="120" ry="170" fill="url(#st-glow)" opacity=".35" />}
-      {pose === "stand" && (
-        <>
-          <circle cx="0" cy="-262" r="26" fill={fill} />
-          <path d="M-18 -232 C-50 -226 -64 -198 -68 -156 L-84 0 L84 0 L68 -156 C64 -198 50 -226 18 -232 Z" fill={fill} />
-        </>
-      )}
-      {pose === "kneel" && (
-        <>
-          <circle cx="6" cy="-170" r="25" fill={fill} />
-          <path d="M-14 -142 C-48 -136 -60 -110 -62 -70 C-64 -40 -80 -20 -84 0 L76 0 C70 -24 60 -40 58 -70 C56 -110 44 -136 24 -142 Z" fill={fill} />
-          <path d="M-40 -120 C-60 -150 -58 -190 -40 -205 M48 -120 C66 -150 64 -190 48 -205" stroke={fill} strokeWidth="16" strokeLinecap="round" fill="none" />
-        </>
-      )}
-      {pose === "bow" && (
-        <>
-          <circle cx="70" cy="-62" r="24" fill={fill} />
-          <path d="M-70 0 C-74 -60 -40 -110 20 -100 C60 -94 70 -70 60 -40 L50 0 Z" fill={fill} />
-        </>
-      )}
+      <ellipse cx="0" cy="2" rx={pose === "bow" ? 110 : 100} ry="12" fill="#000" opacity=".35" filter="url(#st-soft)" />
+      {glow && <ellipse cx="0" cy={pose === "stand" ? -140 : -80} rx="130" ry="180" fill="url(#st-glow)" opacity=".35" />}
+      <g className="st-breathe">
+        <path d={body} fill={fill} />
+        <path d={body} fill="url(#st-shade)" />
+        <path d={body} fill="url(#st-shade-v)" />
+        {pose === "stand" && (
+          <>
+            <path d="M-30 -196 C-38 -130 -46 -62 -56 0 M14 -200 C18 -130 26 -60 34 0 M-6 -206 C-8 -140 -6 -70 -2 0" stroke="#000" strokeOpacity=".16" strokeWidth="5" fill="none" />
+            <path d="M-58 -170 C-64 -120 -70 -70 -80 -8 L-64 -8 C-56 -70 -50 -122 -46 -170 Z" fill="#fff" opacity=".1" />
+          </>
+        )}
+        {pose === "kneel" && <path d="M-40 -124 C-62 -152 -60 -192 -40 -206 M50 -124 C70 -152 68 -192 50 -206" stroke={fill} strokeWidth="16" strokeLinecap="round" fill="none" />}
+        <path d={cloth} fill={fill} />
+        <path d={cloth} fill="url(#st-shade)" />
+        <path d={cloth} fill="#000" opacity=".08" />
+        <path d={body} fill="none" stroke="#fff6dc" strokeOpacity={glow ? ".45" : ".14"} strokeWidth="3" strokeDasharray="0 0" style={{ clipPath: "inset(0 55% 0 0)" }} />
+      </g>
     </g></g>
   );
 }
@@ -98,7 +125,16 @@ function Flame({ x, y, s = 1, className = "" }) {
 }
 
 function Ground({ color = "#0c1f18", y = 760 }) {
-  return <path d={`M0 ${y} C300 ${y - 40} 600 ${y + 20} 900 ${y - 10} C1200 ${y - 40} 1400 ${y} ${W} ${y - 20} L${W} ${H} L0 ${H} Z`} fill={color} />;
+  const d = `M0 ${y} C300 ${y - 40} 600 ${y + 20} 900 ${y - 10} C1200 ${y - 40} 1400 ${y} ${W} ${y - 20} L${W} ${H} L0 ${H} Z`;
+  return (
+    <g>
+      <path d={`M0 ${y - 120} C160 ${y - 190} 330 ${y - 150} 470 ${y - 210} C640 ${y - 270} 760 ${y - 160} 960 ${y - 200} C1140 ${y - 240} 1300 ${y - 150} 1460 ${y - 190} C1530 ${y - 205} 1570 ${y - 180} ${W} ${y - 170} L${W} ${y + 40} L0 ${y + 40} Z`} fill={color} opacity=".38" filter="url(#st-haze)" />
+      <path d={`M0 ${y - 50} C220 ${y - 110} 420 ${y - 60} 620 ${y - 100} C820 ${y - 140} 1000 ${y - 70} 1200 ${y - 105} C1380 ${y - 130} 1500 ${y - 80} ${W} ${y - 90} L${W} ${y + 40} L0 ${y + 40} Z`} fill={color} opacity=".62" />
+      <path d={d} fill={color} />
+      <path d={d} fill="url(#st-shade-v)" />
+      <path d={`M0 ${y} C300 ${y - 40} 600 ${y + 20} 900 ${y - 10} C1200 ${y - 40} 1400 ${y} ${W} ${y - 20}`} fill="none" stroke="#fff3d0" strokeOpacity=".16" strokeWidth="3" />
+    </g>
+  );
 }
 
 function Tree({ x, y, s = 1, glow = false, className = "" }) {
@@ -106,7 +142,9 @@ function Tree({ x, y, s = 1, glow = false, className = "" }) {
   return (
     <g className={className}><g transform={`translate(${x} ${y}) scale(${s})`}>
       {glow && <circle cx="0" cy="-230" r="260" fill="url(#st-glow)" opacity=".45" className="st-pulse" />}
+      <ellipse cx="0" cy="4" rx="130" ry="16" fill="#000" opacity=".3" filter="url(#st-soft)" />
       <path d="M-14 0 C-10 -80 -18 -140 -6 -200 L6 -200 C18 -140 10 -80 14 0 Z" fill="#3a2516" />
+      <path d="M-14 0 C-10 -80 -18 -140 -6 -200 L6 -200 C18 -140 10 -80 14 0 Z" fill="url(#st-shade)" />
       <path d="M-4 -150 C-50 -170 -80 -200 -100 -230 M4 -170 C50 -190 80 -220 96 -250" stroke="#3a2516" strokeWidth="10" fill="none" strokeLinecap="round" />
       <g className="st-sway">
         <circle cx="-90" cy="-260" r="80" fill="#1f6f50" />
@@ -114,6 +152,7 @@ function Tree({ x, y, s = 1, glow = false, className = "" }) {
         <circle cx="-10" cy="-330" r="100" fill="#2a9468" />
         <circle cx="-40" cy="-220" r="70" fill="#1b5e44" />
         <circle cx="60" cy="-210" r="66" fill="#1f6f50" />
+        {[[-90, -260, 80], [70, -280, 90], [-10, -330, 100], [-40, -220, 70], [60, -210, 66]].map(([cx, cy, r], i) => <circle key={`s${i}`} cx={cx} cy={cy} r={r} fill="url(#st-leaf-shade)" />)}
         {[[-60, -280], [40, -310], [0, -240], [90, -250], [-100, -230]].map(([fx, fy], i) => (
           <circle key={i} cx={fx} cy={fy} r="11" fill={glow ? "#ffd27a" : "#f3a45b"} className="st-tw" style={{ animationDelay: `${i * 0.4}s` }} />
         ))}
@@ -157,12 +196,29 @@ const SKIES = {
   green: ["#14324a", "#9fc8a0"],
 };
 
+// Mix two #rrggbb colours (t = 0 gives a, 1 gives b).
+function mix(a, b, t) {
+  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+const DARK_SKIES = new Set(["night", "fire", "storm"]);
 function Sky({ kind = "night" }) {
-  const [a, b] = SKIES[kind];
+  const [a, b] = SKIES[kind] || SKIES.night;
+  const glow = mix(b, "#ffe2b0", DARK_SKIES.has(kind) ? 0.12 : 0.35);
   return (
     <>
-      <linearGradient id={`st-sky-${kind}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>
+      <linearGradient id={`st-sky-${kind}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={mix(a, "#000000", 0.25)} /><stop offset=".45" stopColor={a} /><stop offset=".82" stopColor={b} /><stop offset="1" stopColor={glow} />
+      </linearGradient>
       <rect width={W} height={H} fill={`url(#st-sky-${kind})`} />
+      <ellipse cx={W / 2} cy={H * 0.86} rx={W * 0.75} ry={H * 0.28} fill={glow} opacity={DARK_SKIES.has(kind) ? 0.16 : 0.3} filter="url(#st-cloudf)" />
+      {kind === "night" && <path d="M-100 620 C300 420 700 380 1000 260 C1250 160 1450 120 1700 60" stroke="#9fb4ff" strokeOpacity=".08" strokeWidth="160" fill="none" filter="url(#st-cloudf)" />}
+      <g className="st-cloudbank" opacity={DARK_SKIES.has(kind) ? 0.06 : 0.16}>
+        <ellipse cx="300" cy="190" rx="360" ry="34" fill={mix(b, "#ffffff", 0.55)} filter="url(#st-cloudf)" />
+        <ellipse cx="1180" cy="130" rx="420" ry="30" fill={mix(b, "#ffffff", 0.5)} filter="url(#st-cloudf)" />
+        <ellipse cx="820" cy="300" rx="300" ry="22" fill={mix(b, "#ffffff", 0.45)} filter="url(#st-cloudf)" />
+      </g>
     </>
   );
 }
@@ -313,7 +369,9 @@ function Art({ art }) {
           <circle cx="1250" cy="160" r="90" fill="url(#st-glow)" className="st-pulse" />
           <path d="M0 600 C300 520 600 620 900 560 C1200 500 1400 560 1600 520 L1600 900 L0 900 Z" fill="#2a8a62" />
           <path d="M0 700 C300 640 600 720 900 680 C1200 640 1400 700 1600 660 L1600 900 L0 900 Z" fill="#1f6f50" />
-          <path d="M-20 780 C300 740 520 820 820 780 C1120 740 1300 820 1620 770" stroke="#8fe0ff" strokeWidth="26" fill="none" strokeDasharray="40 30" className="st-river" opacity=".85" />
+          <path d="M-20 780 C300 740 520 820 820 780 C1120 740 1300 820 1620 770" stroke="#2f8fb0" strokeWidth="44" fill="none" opacity=".9" />
+          <path d="M-20 780 C300 740 520 820 820 780 C1120 740 1300 820 1620 770" stroke="#8fe0ff" strokeWidth="22" fill="none" opacity=".55" />
+          <path d="M-20 776 C300 736 520 816 820 776 C1120 736 1300 816 1620 766" stroke="#eafcff" strokeWidth="3" fill="none" strokeDasharray="60 90" className="st-river" opacity=".8" />
           <Tree x={240} y={640} s={0.9} />
           <Tree x={520} y={620} s={0.7} />
           <Tree x={1180} y={610} s={0.8} />
@@ -886,12 +944,30 @@ function Art({ art }) {
 // The shared pieces handed to the scenes in ScenesMore.jsx.
 const HELP = { W, H, X, S, rng, Figure, Orb, Flame, Ground, Tree, Rays, Smoke, Stars, Sky, get narrow() { return NARROW; } };
 
+// The same finishing layer on every scene: drifting dust in the light, a warm
+// light leak, a vignette and a fine film grain.
+function Finish() {
+  const dust = useMemo(() => {
+    const r = rng(404);
+    return Array.from({ length: 9 }, () => ({ x: r() * W, y: 120 + r() * 640, r: 14 + r() * 34, d: r() * 8, t: 10 + r() * 8 }));
+  }, []);
+  return (
+    <g pointerEvents="none">
+      <rect width={W} height={H} fill="url(#st-leak)" className="st-leak" style={{ mixBlendMode: "screen" }} />
+      {dust.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={b.r} fill="url(#st-bokeh)" className="st-bokeh" style={{ animationDelay: `${b.d}s`, animationDuration: `${b.t}s` }} />)}
+      <rect width={W} height={H} fill="url(#st-vig)" />
+      <rect width={W} height={H} filter="url(#st-grain)" opacity=".07" style={{ mixBlendMode: "overlay" }} />
+    </g>
+  );
+}
+
 export default function Scene({ art, narrow }) {
   NARROW = narrow ?? (typeof window !== "undefined" && window.innerWidth < 700);
   return (
     <svg className="st-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <Defs />
-      <Art art={art} />
+      <g className="st-cam"><Art art={art} /></g>
+      <Finish />
     </svg>
   );
 }

@@ -7,7 +7,7 @@ import { loadHadith } from "../daily/daily.js";
 // The recorded voice. Changing it (or the spelling below) records every line again.
 // `deepen` lowers the whole voice a little after recording (scripts/narration_tts.py),
 // which makes it sound deeper and fuller than the pitch setting alone.
-export const VOICE = { name: "en-GB-RyanNeural", fallback: "en-GB-ThomasNeural", rate: "-12%", pitch: "-10Hz", deepen: 0.92 };
+export const VOICE = { name: "en-GB-RyanNeural", fallback: "en-GB-ThomasNeural", rate: "-12%", pitch: "-10Hz", deepen: 0.92, pauses: 2 };
 
 /* ---------- Sources (ayat and hadith), cached so the card and the voice share them ---------- */
 const sourceCache = new Map();
@@ -41,22 +41,38 @@ export function ayahAudio(key) {
   return audioCache.get(key);
 }
 
+// How the voice should say the surahs the stories use (the screen shows the
+// normal names). Spellings checked against a speech recogniser.
+const SURAH_SAY = {
+  2: "al-Baqarah", 3: "Aali Imraan", 4: "an-Nisaa", 5: "al-Maa-idah", 6: "al-An-aam", 7: "al-A-raaf", 9: "at-Tawbah",
+  11: "Hood", 12: "Yoosuf", 14: "Ib-raheem", 15: "al-Hijr", 16: "an-Nahl", 17: "al-Israa", 18: "al-Kahf", 19: "Maryam",
+  20: "Taa Haa", 21: "al-Ambiyaa", 22: "al-Hajj", 26: "ash-Shu-araa", 27: "an-Naml", 29: "al-Ankaboot", 37: "as-Saaffaat",
+  38: "Saad", 39: "az-Zumar", 41: "Fussilat", 46: "al-Ahqaaf", 51: "ath-Thaariyaat", 54: "al-Qamar", 55: "ar-Rah-maan",
+  58: "al-Mujaadilah", 66: "at-Tahreem", 69: "al-Haaqqah", 71: "Nooh", 89: "al-Fajr", 91: "ash-Shams",
+};
+
 let surahNames = null;
 async function surahName(n) {
   try {
     if (!surahNames) surahNames = getChapters().then((list) => Object.fromEntries(list.map((c) => [c.id, c.name_simple])));
     const names = await surahNames;
-    return names[n] ? `Surah ${names[n]}` : `Surah number ${n}`;
+    return SURAH_SAY[n] ? `Soorah ${SURAH_SAY[n]}` : names[n] ? `Surah ${names[n]}` : `Surah number ${n}`;
   } catch { surahNames = null; return `Surah number ${n}`; }
 }
 
 /* ---------- Saying Arabic names properly ---------- */
 // English voices mangle Arabic names, so the voice reads these spellings
 // instead (only for speaking; the screen keeps the normal spelling).
+// "Quran" and the salawat on the Prophet are the ones people notice most.
+// Checked with a speech recogniser: the voice already says plain "Quran"
+// right (respellings like "Qur'aan" or "Kur-aan" came out as "que rain").
+const QURAN_SAY = "Quran";
+const SALLA_SAY = "sal-lal-laahu alayhi wa sallam";
 const SAY = [
-  [/ﷺ/g, ", sallallahu alayhi wa sallam,"],
+  [/ﷺ/g, ", SALLA_SAY,"],
+  [/\bAr-Rahman\b/g, "ar-Rah-maan"],
   [/\bAllah\b/g, "Allaah"],
-  [/\bQuran\b/g, "Qur'aan"],
+  [/\bQur'?an\b/g, QURAN_SAY],
   [/\bSurah\b/g, "Soorah"],
   [/\bNuh\b/g, "Nooh"],
   [/\bIdris\b/g, "Idrees"],
@@ -131,9 +147,11 @@ export function forSpeech(text = "") {
   for (const [re, to] of SAY) t = t.replace(re, to);
   return t
     .replace(/\(\s*,/g, "(").replace(/,\s*\)/g, ")")
-    .replace(/\(\s*sallallahu[^)]*\)/gi, ", sallallahu alayhi wa sallam,")
+    .replace(/\(\s*sallallahu[^)]*\)/gi, ", SALLA_SAY,")
+    .replace(/SALLA_SAY/g, SALLA_SAY)
     .replace(/:(?=[A-Za-z"“'])/g, ": ")
-    .replace(/[“”"]/g, "")
+    // Quotes stay (as a plain ") so the recording pauses around what was said.
+    .replace(/[“”"]/g, '"').replace(/"\s*"/g, '"')
     .replace(/\s*·\s*/g, ", ")
     .replace(/\s+,/g, ",")
     .replace(/,\s*([,.!?:;])/g, "$1")
@@ -144,7 +162,7 @@ export function forSpeech(text = "") {
 
 // Short, stable file name for a spoken line (FNV-1a hash of voice + words).
 export function voiceKey(spoken) {
-  const s = `${VOICE.name}|${VOICE.rate}|${VOICE.pitch}|${VOICE.deepen}|${spoken}`;
+  const s = `${VOICE.name}|${VOICE.rate}|${VOICE.pitch}|${VOICE.deepen}|p${VOICE.pauses}|${spoken}`;
   let h1 = 0x811c9dc5, h2 = 0x01000193;
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i);

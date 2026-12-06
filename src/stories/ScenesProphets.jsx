@@ -28,6 +28,9 @@ function Dunes({ k, y = 760, tint = 0 }) {
       <path d={`M0 ${y - 60} C250 ${y - 160} 500 ${y - 20} 800 ${y - 90} C1100 ${y - 170} 1350 ${y - 40} 1600 ${y - 110} L1600 900 L0 900 Z`} fill={c[0]} />
       <path d={`M0 ${y} C300 ${y - 80} 650 ${y + 20} 950 ${y - 50} C1200 ${y - 100} 1400 ${y - 10} 1600 ${y - 30} L1600 900 L0 900 Z`} fill={c[1]} />
       <path d={`M0 ${y + 70} C400 ${y + 20} 800 ${y + 90} 1600 ${y + 40} L1600 900 L0 900 Z`} fill={c[2]} />
+      <path d={`M0 ${y - 60} C250 ${y - 160} 500 ${y - 20} 800 ${y - 90} C1100 ${y - 170} 1350 ${y - 40} 1600 ${y - 110}`} fill="none" stroke="#ffd9a8" strokeOpacity=".22" strokeWidth="3" />
+      <path d={`M0 ${y} C300 ${y - 80} 650 ${y + 20} 950 ${y - 50} C1200 ${y - 100} 1400 ${y - 10} 1600 ${y - 30}`} fill="none" stroke="#ffd9a8" strokeOpacity=".16" strokeWidth="3" />
+      <path d={`M0 ${y - 60} C250 ${y - 160} 500 ${y - 20} 800 ${y - 90} C1100 ${y - 170} 1350 ${y - 40} 1600 ${y - 110} L1600 900 L0 900 Z`} fill="url(#st-shade-v)" />
     </g>
   );
 }
@@ -68,7 +71,8 @@ function Tower({ k, x, y = 600, h = 300, d = 0, glow = false }) {
 
 function Hill({ k, x, y = 900, w = 600, h = 300, color = "#5a3a22" }) {
   x = k.X(x); w = k.narrow ? w * 0.6 : w;
-  return <path d={`M${x - w / 2} ${y} C${x - w / 4} ${y - h} ${x + w / 4} ${y - h} ${x + w / 2} ${y} Z`} fill={color} />;
+  const d = `M${x - w / 2} ${y} C${x - w / 4} ${y - h} ${x + w / 4} ${y - h} ${x + w / 2} ${y} Z`;
+  return <g><path d={d} fill={color} /><path d={d} fill="url(#st-shade)" /><path d={d} fill="url(#st-shade-v)" /></g>;
 }
 
 function Palm({ k, x, y = 790, s = 1, fallen = false, d = 0 }) {
@@ -205,6 +209,8 @@ function City({ k, x = 800, y = 790, w = 1000, n = 9, lit = true, cls = "", dark
         return (
           <g key={i}>
             <rect x={k.X(bx)} y={y - bh} width={k.narrow ? bw * 0.4 : bw} height={bh} fill={dark ? "#1a1412" : "#3a2a1e"} />
+            <rect x={k.X(bx)} y={y - bh} width={k.narrow ? bw * 0.4 : bw} height={bh} fill="url(#st-shade)" />
+            <rect x={k.X(bx) - 4} y={y - bh - 8} width={(k.narrow ? bw * 0.4 : bw) + 8} height="10" fill={dark ? "#2a201c" : "#5a4230"} />
             {lit && [0.3, 0.6].map((f) => <rect key={f} x={k.X(bx) + (k.narrow ? 6 : 16)} y={y - bh * f - 20} width="16" height="18" fill="#ffd27a" opacity=".8" className="st-tw" style={{ animationDelay: `${r() * 3}s` }} />)}
           </g>
         );

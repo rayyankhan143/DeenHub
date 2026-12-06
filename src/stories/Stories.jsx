@@ -177,6 +177,24 @@ function SourceCard({ scene, reciting }) {
   );
 }
 
+/* ---------------- Art with a crossfade ---------------- */
+// The old picture fades and blurs away while the new one grows in, like a
+// film cut, instead of jumping.
+function ArtStage({ art }) {
+  const [layers, setLayers] = useState([{ art, k: 0 }]);
+  useEffect(() => {
+    setLayers((ls) => (ls[ls.length - 1].art === art ? ls : [...ls.slice(-1), { art, k: ls[ls.length - 1].k + 1 }]));
+  }, [art]);
+  useEffect(() => {
+    if (layers.length < 2) return;
+    const t = setTimeout(() => setLayers((ls) => ls.slice(-1)), 1300);
+    return () => clearTimeout(t);
+  }, [layers]);
+  return layers.map((l, i) => (
+    <div key={l.k} className={"pl-stage" + (i < layers.length - 1 ? " out" : "")}><Scene art={l.art} narrow={false} /></div>
+  ));
+}
+
 /* ---------------- Quiz ---------------- */
 function Quiz({ chapter, onSubmit }) {
   const [i, setI] = useState(0);
@@ -313,13 +331,7 @@ function Player() {
   const isNextTeaser = isEnd && phase === "scene" && idx === scenes.length - 1;
 
   return (
-    <div className="pl" role="dialog" aria-label={`Story of ${p.name}`}>
-      <div className="pl-stage" key={`${chParam}-${phase}-${idx}`}>
-        <Scene art={art} />
-      </div>
-      <div className="pl-motes" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 1.3) % 9}s`, animationDuration: `${9 + (i % 5) * 2}s` }} />)}</div>
-      <div className="pl-vignette" aria-hidden="true" />
-
+    <div className={"pl pl-" + phase} role="dialog" aria-label={`Story of ${p.name}`}>
       <header className="pl-top">
         <Link to={`/stories/${id}`} className="pl-close" aria-label="Close story">✕</Link>
         <div className="pl-chap">{isEnd ? "The ending" : `Chapter ${chapter.n} · ${chapter.title}`}</div>
@@ -330,6 +342,15 @@ function Player() {
         {phase === "scene" && <div className="pl-dots" aria-label={`Scene ${idx + 1} of ${scenes.length}`}>{scenes.map((_, i) => <span key={i} className={i <= idx ? "on" : ""} />)}</div>}
       </header>
 
+      <div className="pl-body">
+        <section className="pl-art" aria-hidden="true">
+          <div className="pl-frame">
+            <ArtStage art={art} />
+            <div className="pl-motes">{Array.from({ length: 12 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 1.3) % 9}s`, animationDuration: `${9 + (i % 5) * 2}s` }} />)}</div>
+            {isNextTeaser && <p className="pl-next-name">Next: Prophet {findProphet(story.next.id).name} <span className="arabic" lang="ar">{findProphet(story.next.id).ar}</span> 🔒</p>}
+          </div>
+        </section>
+        <section className="pl-side">
       {phase === "title" && (
         <div className="pl-title">
           <span className="pl-title-kicker">{isEnd ? `Prophet ${p.name}` : `Chapter ${chapter.n}`}</span>
@@ -348,7 +369,6 @@ function Player() {
 
       {phase === "scene" && (
         <div className="pl-bottom" key={`t-${idx}`}>
-          {isNextTeaser && <p className="pl-next-name">Next: Prophet {findProphet(story.next.id).name} <span className="arabic" lang="ar">{findProphet(story.next.id).ar}</span> 🔒</p>}
           <p className="pl-text" aria-label={scene.text}>{scene.text.split(" ").map((w, i) => <span key={i} aria-hidden="true" style={{ animationDelay: `${0.15 + i * 0.045}s` }}>{w} </span>)}</p>
           <SourceCard scene={scene} reciting={step === "recite"} />
           <div className="pl-nav">
@@ -425,6 +445,8 @@ function Player() {
           </div>
         </div>
       )}
+        </section>
+      </div>
     </div>
   );
 }

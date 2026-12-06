@@ -75,7 +75,7 @@ export async function speak(text, run) {
     const ok = await playUrl(`/narration/${key}.mp3`, run);
     if (ok || run.cancelled) return;
   }
-  for (const c of chunks(spoken)) {
+  for (const c of chunks(spoken.replace(/"/g, ""))) {
     if (run.cancelled) return;
     await speakOne(c, run);
   }
