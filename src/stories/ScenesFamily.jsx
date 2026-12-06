@@ -219,3 +219,5 @@ export const FAMILY_SCENES = {
   "yq-endtribes": (k) => <>{B(k, "night", { stars: 300, seed: 949 })}<Dunes k={k} tint={1} />{People(k, 800, 12, { s: 0.4, gap: 115, y: 850, fill: "url(#st-figure)" })}<Well k={k} x={800} y={700} s={0.6} /></>,
   nextyusuf: (k) => <><Well k={k} x={800} inside />{P(k, 800, { s: 0.6, y: 860, pose: "kneel" })}{Glow(k, 800, 120, 200)}</>,
 };
+
+export { E, Green, Tent, Well, Shirt, Dream, Gates, Throne, Sacks, Tears, Egypt, Nile, Sheep };

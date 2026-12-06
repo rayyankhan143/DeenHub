@@ -10,6 +10,8 @@ import { LUT } from "./lut.js";
 import { ISMAIL } from "./ismail.js";
 import { ISHAQ } from "./ishaq.js";
 import { YAQUB } from "./yaqub.js";
+import { YUSUF } from "./yusuf.js";
+import { AYYUB } from "./ayyub.js";
 
 // The newer stories write each correct answer first; this moves it to a fixed
 // but varied place (from the question's text), the same on the app and server.
@@ -27,6 +29,6 @@ function mixAnswers(story) {
   return story;
 }
 
-export const STORIES = { adam: ADAM, idris: IDRIS, nuh: NUH, hud: mixAnswers(HUD), salih: mixAnswers(SALIH), ibrahim: mixAnswers(IBRAHIM), lut: mixAnswers(LUT), ismail: mixAnswers(ISMAIL), ishaq: mixAnswers(ISHAQ), yaqub: mixAnswers(YAQUB) };
+export const STORIES = { adam: ADAM, idris: IDRIS, nuh: NUH, hud: mixAnswers(HUD), salih: mixAnswers(SALIH), ibrahim: mixAnswers(IBRAHIM), lut: mixAnswers(LUT), ismail: mixAnswers(ISMAIL), ishaq: mixAnswers(ISHAQ), yaqub: mixAnswers(YAQUB), yusuf: mixAnswers(YUSUF), ayyub: mixAnswers(AYYUB) };
 export const CHAPTER_XP = 20;
 export const STORY_XP = 50;

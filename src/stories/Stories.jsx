@@ -10,6 +10,7 @@ import { PROPHETS, UNLOCK_ALL, findProphet, honorific } from "./prophets.js";
 import { STORIES } from "./all.js";
 import Scene from "./Scenes.jsx";
 import { GatherGame, MemoryGame, OrderGame, SortGame, SteadyGame, WhispersGame } from "./Games.jsx";
+import { GranaryGame, LocustsGame } from "./ArcadeMore.jsx";
 import { ChoiceGame, LessonCard, ReasonGame, SaiGame, TurnsGame, WordsGame } from "./GamesLesson.jsx";
 import { ayahAudio, loadSource, narrateScene, newRun, stopAll, unlock, wait } from "./narrator.js";
 import { introFor } from "./script.js";
@@ -394,6 +395,8 @@ function Player() {
           {chapter.game === "signs" && <MemoryGame pairs={story.signs} title="The signs of Allah" sub="Nuh pointed his people to the signs around them. Match each sign with its name." onDone={afterGame} />}
           {chapter.game === "pairs" && <MemoryGame pairs={story.pairs} title="Two of every kind" sub="Match the pairs and bring them aboard the ark." onDone={afterGame} />}
           {chapter.game === "steady" && <SteadyGame onDone={afterGame} />}
+          {chapter.game === "granary" && <GranaryGame onDone={afterGame} />}
+          {chapter.game === "locusts" && <LocustsGame onDone={afterGame} />}
           {chapter.game === "sort" && <SortGame {...story.sorts[chapter.n]} onDone={afterGame} />}
           <button type="button" className="pl-skip" onClick={afterGame}>Skip game</button>
         </div>

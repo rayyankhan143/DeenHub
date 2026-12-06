@@ -564,3 +564,7 @@ body.pl-open { overflow: hidden; }
   .pl-side { grid-row: 2; align-content: start; }
   .pl-game .pl-side, .pl-quiz .pl-side, .pl-result .pl-side { grid-row: 1; }
 }
+
+/* Gold rain and golden locusts (Ayyub) */
+.st-goldfall { animation: st-goldfall 4s linear infinite; }
+@keyframes st-goldfall { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(18px, 520px); } to { transform: translate(-10px, 1100px); opacity: .9; } }

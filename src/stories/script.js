@@ -48,7 +48,7 @@ const SURAH_SAY = {
   11: "Hood", 12: "Yoosuf", 14: "Ib-raheem", 15: "al-Hijr", 16: "an-Nahl", 17: "al-Israa", 18: "al-Kahf", 19: "Maryam",
   20: "Taa Haa", 21: "al-Ambiyaa", 22: "al-Hajj", 26: "ash-Shu-araa", 27: "an-Naml", 29: "al-Ankaboot", 37: "as-Saaffaat",
   38: "Saad", 39: "az-Zumar", 41: "Fussilat", 46: "al-Ahqaaf", 51: "ath-Thaariyaat", 54: "al-Qamar", 55: "ar-Rah-maan",
-  58: "al-Mujaadilah", 66: "at-Tahreem", 69: "al-Haaqqah", 71: "Nooh", 89: "al-Fajr", 91: "ash-Shams",
+  58: "al-Mujaadilah", 66: "at-Tahreem", 69: "al-Haaqqah", 71: "Nooh", 89: "al-Fajr", 91: "ash-Shams", 94: "ash-Sharh",
 };
 
 let surahNames = null;
@@ -76,6 +76,7 @@ const SAY = [
   [/\bAr-Rahman\b/g, "ar-Rah-maan"],
   [/\bAllah\b/g, "Allaah"],
   [/\bQur'?an\b/g, QURAN_SAY],
+  [/\bSurah Sad\b/g, "Soorah Saad"],
   [/\bSurah\b/g, "Soorah"],
   [/\bNuh\b/g, "Nooh"],
   [/\bIdris\b/g, "Idrees"],
@@ -143,6 +144,16 @@ const SAY = [
   [/\bEid al-Adha\b/g, "Eed al-Ad-haa"],
   [/\bJurhum\b/g, "Jurhum"],
   [/\bRifqa\b/g, "Rif-qah"],
+  [/\bAyyub's\b/g, "Ayyoob's"],
+  [/\bAyyub\b/g, "Ayyoob"],
+  [/\bDawud\b/g, "Daawood"],
+  [/\bSulayman\b/g, "Sulaymaan"],
+  [/\bShu'ayb\b/g, "Shu-ayb"],
+  [/\bMadyan\b/g, "Madyan"],
+  [/\bal-'Aziz\b/g, "al-Azeez"],
+  [/\bIbn Hibban\b/g, "Ibn Hibbaan"],
+  [/\bal-Albani\b/g, "al-Albaanee"],
+  [/\bJami' at-Tirmidhi\b/g, "Jaami at-Tirmithee"],
 ];
 
 export function forSpeech(text = "") {
