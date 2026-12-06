@@ -1,7 +1,7 @@
 name: Voice test
 on:
   push:
-    branches: [claude/voice-test]
+    branches: [claude/voice-test-2]
 jobs:
   t:
     runs-on: ubuntu-latest
