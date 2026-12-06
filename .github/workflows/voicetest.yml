@@ -1,0 +1,15 @@
+name: Voice test
+on:
+  push:
+    branches: [claude/voice-test]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install edge-tts==7.4.2 faster-whisper
+      - run: cd scripts && python voicetest.py
+      - uses: actions/upload-artifact@v4
+        with: {name: audio, path: scripts/o}
