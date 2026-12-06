@@ -12,5 +12,7 @@ import os; os.makedirs("o",exist_ok=True)
 asyncio.run(main())
 m=WhisperModel("small.en",compute_type="int8")
 for i,t in enumerate(C):
-  segs,_=m.transcribe(f"o/{i}.mp3",beam_size=5,condition_on_previous_text=False)
+  import numpy as np
+  raw=subprocess.run(["ffmpeg","-loglevel","error","-i",f"o/{i}.mp3","-f","f32le","-ac","1","-ar","16000","-"],capture_output=True).stdout
+  segs,_=m.transcribe(np.frombuffer(raw,np.float32),beam_size=5,condition_on_previous_text=False)
   print(f"RESULT {i} | {t} || {' '.join(s.text for s in segs).strip()}")
