@@ -14,7 +14,9 @@ import { GranaryGame, LocustsGame } from "./ArcadeMore.jsx";
 import { ChoiceGame, LessonCard, ReasonGame, SaiGame, TurnsGame, WordsGame } from "./GamesLesson.jsx";
 import { ayahAudio, loadSource, narrateScene, newRun, stopAll, unlock, wait } from "./narrator.js";
 import { introFor } from "./script.js";
+import { CinemaFx, ambienceOn, cutFor, moodFor, setAmbience, shakeFor, shotFor, toggleAmbience, useLean, wakeAmbience } from "./Cinema.jsx";
 import "./stories.css";
+import "./cinema.css";
 
 export default function Stories() {
   return (
@@ -181,18 +183,20 @@ function SourceCard({ scene, reciting }) {
 /* ---------------- Art with a crossfade ---------------- */
 // The old picture fades and blurs away while the new one grows in, like a
 // film cut, instead of jumping.
-function ArtStage({ art }) {
-  const [layers, setLayers] = useState([{ art, k: 0 }]);
+// Each scene gets its own camera shot (push in, pan, crane up…) and its own
+// kind of cut (zoom, whip pan, flash of light, iris, dip to black).
+function ArtStage({ art, shot = "push", cut = "zoom", shake = false }) {
+  const [layers, setLayers] = useState([{ art, k: 0, shot, cut, shake }]);
   useEffect(() => {
-    setLayers((ls) => (ls[ls.length - 1].art === art ? ls : [...ls.slice(-1), { art, k: ls[ls.length - 1].k + 1 }]));
-  }, [art]);
+    setLayers((ls) => (ls[ls.length - 1].art === art ? ls : [...ls.slice(-1), { art, k: ls[ls.length - 1].k + 1, shot, cut, shake }]));
+  }, [art]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (layers.length < 2) return;
     const t = setTimeout(() => setLayers((ls) => ls.slice(-1)), 1300);
     return () => clearTimeout(t);
   }, [layers]);
   return layers.map((l, i) => (
-    <div key={l.k} className={"pl-stage" + (i < layers.length - 1 ? " out" : "")}><Scene art={l.art} narrow={false} /></div>
+    <div key={l.k} className={`pl-stage shot-${l.shot} cut-${l.cut}` + (l.shake ? " shake" : "") + (i < layers.length - 1 ? " out" : "")}><Scene art={l.art} narrow={false} /></div>
   ));
 }
 
@@ -293,7 +297,7 @@ function Player() {
   }, [readOnce]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setReadOnce(0); }, [idx, phase]);
 
-  const start = (m) => { if (m === "auto") unlock(); setMode(m); advance(); };
+  const start = (m) => { if (m === "auto") unlock(); wakeAmbience(); setMode(m); advance(); };
   const toggleAuto = () => {
     if (!auto) { unlock(); setMode("auto"); if (phase === "title") advance(); return; }
     if (paused) unlock();
@@ -309,6 +313,17 @@ function Player() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
+
+  // Cinema layer: the mood of the scene drives particles, colour and sound.
+  const frameRef = useRef(null);
+  useLean(frameRef);
+  const [ambience, setAmbienceOn] = useState(ambienceOn);
+  const moodScene = phase === "scene" ? scenes[idx] : phase === "title" ? scenes[0] : null;
+  const mood = moodScene ? moodFor(moodScene) : "dust";
+  useEffect(() => {
+    setAmbience(phase === "scene" || phase === "title" || phase === "finale" ? mood : null);
+  }, [mood, phase]);
+  useEffect(() => () => setAmbience(null), []);
 
   if (!story || (!chapter && !isEnd)) return <div className="card">Chapter not found. <Link to="/stories">Back</Link></div>;
   if (locked) return <div className="card sj-soon"><h2>This part is still locked</h2><p className="muted">Finish the chapter before it first.</p><Link className="btn btn-primary" to={`/stories/${id}`}>Back to the chapters</Link></div>;
@@ -332,10 +347,11 @@ function Player() {
   const isNextTeaser = isEnd && phase === "scene" && idx === scenes.length - 1;
 
   return (
-    <div className={"pl pl-" + phase} role="dialog" aria-label={`Story of ${p.name}`}>
+    <div className={"pl pl-" + (phase === "title" ? "opening" : phase)} role="dialog" aria-label={`Story of ${p.name}`}>
       <header className="pl-top">
         <Link to={`/stories/${id}`} className="pl-close" aria-label="Close story">✕</Link>
         <div className="pl-chap">{isEnd ? "The ending" : `Chapter ${chapter.n} · ${chapter.title}`}</div>
+        <button type="button" className={"pl-auto cx-snd" + (ambience ? " on" : "")} onClick={() => setAmbienceOn(toggleAmbience())} aria-pressed={ambience} title={ambience ? "Turn the background sound off" : "Turn the background sound on"}>{ambience ? "🎧" : "🔇"}<span className="cx-snd-label"> Sound</span></button>
         {phase !== "title" && <span className="pl-modes">
           <button type="button" className={"pl-auto" + (auto && !paused ? " on" : "")} onClick={toggleAuto} aria-pressed={auto && !paused} title={auto ? (paused ? "Carry on reading aloud" : "Pause the reading") : "Read aloud and play by itself"}>{auto ? (paused ? "▶ Resume" : "❚❚ Pause") : "▶ Auto"}</button>
           {auto && <button type="button" className="pl-auto" onClick={() => setMode("manual")} title="Tap through by yourself">Manual</button>}
@@ -345,9 +361,12 @@ function Player() {
 
       <div className="pl-body">
         <section className="pl-art" aria-hidden="true">
-          <div className="pl-frame">
-            <ArtStage art={art} />
-            <div className="pl-motes">{Array.from({ length: 12 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 1.3) % 9}s`, animationDuration: `${9 + (i % 5) * 2}s` }} />)}</div>
+          <div className={`pl-frame cx-frame cx-m-${mood}` + (phase === "title" ? " cx-opening" : "")} ref={frameRef}>
+            <ArtStage art={art} shot={shotFor(idx + (chapter?.n || 0))} cut={phase === "scene" && idx > 0 ? cutFor(idx + (chapter?.n || 0)) : "zoom"} shake={!!scene && shakeFor(scene)} />
+            <CinemaFx mood={mood} frameRef={frameRef} />
+            <div className="cx-grade" />
+            <div className="cx-flare" />
+            <div className="cx-bars"><i /><i /></div>
             {isNextTeaser && <p className="pl-next-name">Next: Prophet {findProphet(story.next.id).name} <span className="arabic" lang="ar">{findProphet(story.next.id).ar}</span> 🔒</p>}
           </div>
         </section>
@@ -355,7 +374,7 @@ function Player() {
       {phase === "title" && (
         <div className="pl-title">
           <span className="pl-title-kicker">{isEnd ? `Prophet ${p.name}` : `Chapter ${chapter.n}`}</span>
-          <span className="pl-title-main">{isEnd ? "The Ending" : chapter.title}</span>
+          <span className="pl-title-main" aria-label={isEnd ? "The Ending" : chapter.title}>{(() => { let n = 0; return (isEnd ? "The Ending" : chapter.title).split(" ").map((w, j) => <span key={j} className="cx-word" aria-hidden="true">{w.split("").map((ch, i) => <span key={i} style={{ animationDelay: `${0.5 + n++ * 0.045}s` }}>{ch}</span>)}</span>); })()}</span>
           <span className="pl-title-ar arabic" lang="ar">{isEnd ? "الخاتمة" : chapter.ar}</span>
           <span className="pl-mode-pick">
             <button type="button" className={"pl-mode" + (auto ? " pick" : "")} onClick={() => start("auto")}>
