@@ -25,11 +25,6 @@ export const HUD = {
         { art: "hd-strong", text: "They were tall and strong. When they struck, they struck hard. No people around them could stand against them.", ayat: ["26:130"] },
         { art: "hd-forgot", text: "But with every blessing they grew further from the One who gave it. They forgot the lesson of the flood, and began to worship idols they had carved with their own hands.", ayat: [] },
       ],
-      quiz: [
-        ["Where did the people of 'Ad live?", ["Al-Ahqaf, the curving sand dunes", "Egypt", "On an island", "In the mountains of Makkah"], 0],
-        ["What was Iram known for?", ["Its lofty pillars", "Its river", "Its ships", "Its small houses"], 0],
-        ["Whose successors were 'Ad?", ["The people of Nuh", "The people of Musa", "The angels", "No one"], 0],
-      ],
     },
     {
       n: 2,
@@ -45,11 +40,6 @@ export const HUD = {
       ],
       game: "sort",
       lesson: { text: "'Ad asked: who is greater than us in strength? Allah, who made their strength, was greater. Whatever we have, our strength, brains or money, is a gift from Allah. Thank Him for it, and never look down on anyone.", ar: "أَوَلَمْ يَرَوْا أَنَّ اللَّهَ الَّذِي خَلَقَهُمْ هُوَ أَشَدُّ مِنْهُمْ قُوَّةً", ref: "Surah Fussilat 41:15" },
-      quiz: [
-        ["Why did 'Ad build monuments on every high place?", ["To pray", "To show off, for amusement", "To watch for enemies", "To store food"], 1],
-        ["What did 'Ad say in their pride?", ["Who is greater than us in strength?", "We are weak", "Allah is the Greatest", "Help us"], 0],
-        ["Who is greater in strength than 'Ad, as Allah reminds them?", ["Allah, who created them", "Their idols", "Their kings", "Nobody"], 0],
-      ],
     },
     {
       n: 3,
@@ -63,11 +53,6 @@ export const HUD = {
         { art: "hd-remember", text: "Do you wonder that a reminder has come to you from your Lord, through a man from among you, to warn you? Remember the favours of Allah, so that you may succeed.", ayat: ["7:69"] },
         { art: "hd-fear", text: "I fear for you, Hud told them, the punishment of a terrible day.", ayat: ["26:135"] },
       ],
-      quiz: [
-        ["Who did Allah send to 'Ad?", ["Their brother Hud", "Nuh", "An angel", "A king"], 0],
-        ["What did Hud say istighfar would bring?", ["Rain and more strength", "Gold", "Nothing", "A storm"], 0],
-        ["What reward did Hud ask for?", ["A palace", "None, his reward is from Allah", "Camels", "To be their king"], 1],
-      ],
     },
     {
       n: 4,
@@ -80,11 +65,6 @@ export const HUD = {
         { art: "hd-possessed", text: "We only say that one of our gods has struck you with madness.", ayat: ["11:54"] },
         { art: "hd-fathers", text: "Have you come so that we worship Allah alone, and leave what our fathers worshipped?", ayat: ["7:70"] },
         { art: "hd-names", text: "Hud said: do you argue with me about mere names, which you and your fathers made up, for which Allah sent down no authority? Then wait, and I will wait with you.", ayat: ["7:71"] },
-      ],
-      quiz: [
-        ["What did the chiefs call Hud?", ["Wise", "Foolish and a liar", "A king", "An angel"], 1],
-        ["How did Hud answer their insults?", ["He insulted them back", "Calmly: I am a sincere adviser to you", "He ran away", "He stayed silent forever"], 1],
-        ["What were their idols, according to Hud?", ["Mere names they made up", "Powerful helpers", "Angels", "Prophets"], 0],
       ],
     },
     {
@@ -100,11 +80,6 @@ export const HUD = {
       ],
       game: "words",
       lesson: { text: "Hud was one man facing a whole nation of giants, and he wasn't afraid, because every creature is in Allah's hand. When something scares you, do your best, then trust Allah with the rest.", ar: "إِنِّي تَوَكَّلْتُ عَلَى اللَّهِ رَبِّي وَرَبِّكُم", ref: "Surah Hud 11:56" },
-      quiz: [
-        ["What did Hud dare his people to do?", ["Plot against him, all together", "Build a tower", "Leave the city", "Follow their fathers"], 0],
-        ["In whom did Hud put his trust?", ["His tribe", "Allah, my Lord and your Lord", "His wealth", "The chiefs"], 1],
-        ["What does Allah hold every creature by?", ["Its forelock", "Its hand", "A rope", "Nothing"], 0],
-      ],
     },
     {
       n: 6,
@@ -117,11 +92,6 @@ export const HUD = {
         { art: "hd-anger", text: "Already, he warned them, punishment and anger from your Lord have fallen due upon you.", ayat: ["7:71"] },
         { art: "hd-drought", text: "Ibn Kathir mentions that the rain had been held back from them for a long time, so the land was dry and they longed for clouds. Hud had told them the way to rain: ask your Lord for forgiveness.", hadith: R("Ibn Kathir, Qasas al-Anbiya, on the story of Hud") },
         { art: "hd-waiting", text: "But they would not ask forgiveness. They turned to their idols, and waited for the clouds.", ayat: [] },
-      ],
-      quiz: [
-        ["What did 'Ad dare Hud to do?", ["Bring the punishment, if he was truthful", "Build a ship", "Leave", "Pray for them"], 0],
-        ["Who knows when the punishment comes?", ["Only Allah", "Hud", "The chiefs", "The idols"], 0],
-        ["What did 'Ad say about the warning?", ["It's all the same to us", "We are afraid", "We repent", "Thank you"], 0],
       ],
     },
     {
@@ -138,11 +108,6 @@ export const HUD = {
       ],
       game: "choice",
       lesson: { text: "'Ad saw a cloud and thought only of rain. The Prophet ﷺ, when he saw strong wind, would ask Allah for its good and seek refuge from its harm. A believer is never careless with Allah's signs, and never stops hoping in His mercy.", ar: "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا وَأَعُوذُ بِكَ مِنْ شَرِّهَا", ref: "Sahih Muslim 899" },
-      quiz: [
-        ["What did 'Ad think the cloud was bringing?", ["Rain", "Snow", "Birds", "Nothing"], 0],
-        ["How long did the wind blow?", ["One hour", "Seven nights and eight days", "A whole year", "Three days"], 1],
-        ["What were the fallen people likened to?", ["Hollow trunks of palm trees", "Leaves", "Stones", "Feathers"], 0],
-      ],
     },
     {
       n: 8,
@@ -158,11 +123,6 @@ export const HUD = {
       ],
       game: "order",
       lesson: { text: "'Ad had the biggest bodies, the strongest buildings and the sharpest minds, and none of it helped them. Only belief and Allah's mercy saved Hud and the believers.", ref: "Surah al-Ahqaf 46:26 · Surah Hud 11:58" },
-      quiz: [
-        ["Who was saved?", ["Hud and the believers with him", "Everyone", "Only the chiefs", "No one"], 0],
-        ["Which wind destroyed 'Ad, as the Prophet ﷺ said?", ["The west wind", "The east wind", "A warm breeze", "No wind"], 0],
-        ["What did the Prophet ﷺ feel when he saw strong winds?", ["Worry, remembering 'Ad", "Nothing", "Joy only", "Anger"], 0],
-      ],
     },
   ],
   ending: [

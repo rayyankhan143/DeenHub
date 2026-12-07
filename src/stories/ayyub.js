@@ -30,11 +30,6 @@ export const AYYUB = {
         { art: "ay-generous", text: "And they say that he was generous with all of it: feeding the poor, caring for orphans and widows, and thanking Allah day and night. Allah knows best.", hadith: KATHIR },
         { art: "ay-test", text: "Allah says: We will surely test you with some fear and hunger, and loss of wealth, lives and crops. But give good news to the patient.", ayat: ["2:155"] },
       ],
-      quiz: [
-        ["Which prophet's family was Ayyub from?", ["Ibrahim's", "Nuh's only", "Musa's", "Adam's only"], 0],
-        ["Where do the long tales about Ayyub's wealth come from?", ["The People of the Book", "The Quran", "Sahih al-Bukhari", "Nobody knows"], 0],
-        ["Who does Allah say to give good news to, when tested?", ["The patient", "The rich", "The strong", "The famous"], 0],
-      ],
     },
     {
       n: 2,
@@ -50,11 +45,6 @@ export const AYYUB = {
       ],
       game: "sort",
       lesson: { text: "Being tested doesn't mean Allah hates you. The prophets, the people Allah loves most, were tested the hardest. Every hardship can wipe away sins and raise you up.", ar: "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ", ref: "Surah al-Baqarah 2:156" },
-      quiz: [
-        ["What do the patient say when disaster hits?", ["We belong to Allah, and to Him we return", "Why me?", "It's not fair", "Nothing"], 0],
-        ["Who are tested the hardest, in the hadith?", ["The prophets", "The rich", "Bad people", "Children"], 0],
-        ["What happens even when a thorn pricks a Muslim?", ["Allah wipes away some sins", "Nothing", "He becomes weak", "He must give charity"], 0],
-      ],
     },
     {
       n: 3,
@@ -71,11 +61,6 @@ export const AYYUB = {
       ],
       game: "steady",
       lesson: { text: "Ayyub held on for eighteen years. Patience isn't one big moment, it's choosing again every day not to give up on Allah. And his wife's loyalty was patience too.", ar: "إِنَّا وَجَدْنَاهُ صَابِرًا", ref: "Surah Sad 38:44" },
-      quiz: [
-        ["How long did Ayyub's trial last, in the report from Anas?", ["Eighteen years", "One week", "A hundred years", "One month"], 0],
-        ["Who stayed with Ayyub when others left?", ["His wife and two friends", "Nobody", "His whole town", "A king"], 0],
-        ["What does Allah say about Ayyub?", ["We found him patient", "He gave up", "He complained", "He was rich"], 0],
-      ],
     },
     {
       n: 4,
@@ -91,11 +76,6 @@ export const AYYUB = {
       ],
       game: "choice",
       lesson: { text: "When someone is going through something hard, don't ask 'what did they do to deserve this?' Ask 'how can I help?' Ayyub's friend got it wrong. Don't repeat it.", ar: "وَاللَّهُ يَعْلَمُ وَأَنتُمْ لَا تَعْلَمُونَ", ref: "Surah al-Baqarah 2:216" },
-      quiz: [
-        ["What did one friend wrongly think about Ayyub?", ["He must have sinned terribly", "He was faking", "He was rich", "He was asleep"], 0],
-        ["What did Ayyub used to do when he heard men misuse Allah's name?", ["Make up for them at home", "Join in", "Laugh", "Report them"], 0],
-        ["Does a hard test mean Allah is angry with someone?", ["No, only Allah knows why", "Yes, always", "Only for kings", "Only after 10 years"], 0],
-      ],
     },
     {
       n: 5,
@@ -110,11 +90,6 @@ export const AYYUB = {
       ],
       game: "words",
       lesson: { text: "The best du'a is humble: tell Allah how you feel, and remind yourself how merciful He is. Then keep asking, and never say 'it didn't work'.", ar: "أَنِّي مَسَّنِيَ الضُّرُّ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ", ref: "Surah al-Anbiya 21:83" },
-      quiz: [
-        ["How did Ayyub describe Allah in his du'a?", ["The most merciful of all who show mercy", "The one who hurt me", "Far away", "Angry"], 0],
-        ["Who did Ayyub blame for his harm?", ["Shaytan, never Allah", "Allah", "His wife", "His friends"], 0],
-        ["When is a du'a not answered, in the hadith?", ["When you give up saying 'I wasn't answered'", "When it's short", "When it's in English", "At night"], 0],
-      ],
     },
     {
       n: 6,
@@ -130,11 +105,6 @@ export const AYYUB = {
       ],
       game: "choice",
       lesson: { text: "Allah's help can come in one moment, from where you'd never expect: a stamp of the foot, and a spring. Keep your hope alive. Relief is closer than you think.", ar: "ارْكُضْ بِرِجْلِكَ", ref: "Surah Sad 38:42" },
-      quiz: [
-        ["What did Allah tell Ayyub to do?", ["Strike the ground with his foot", "Climb a mountain", "Leave his town", "Build a house"], 0],
-        ["What came out of the ground?", ["A cool spring", "Gold", "Fire", "A tree"], 0],
-        ["Why didn't his wife recognise him?", ["He was healed and looked better than ever", "He wore a mask", "It was dark", "He had moved away"], 0],
-      ],
     },
     {
       n: 7,
@@ -150,11 +120,6 @@ export const AYYUB = {
       ],
       game: "locusts",
       lesson: { text: "Ayyub was patient when he had nothing, and grateful when he had everything. Hardship and ease are both tests. Patience for one, thankfulness for the other.", ar: "لَا غِنَى بِي عَنْ بَرَكَتِكَ", ref: "Sahih al-Bukhari 3391" },
-      quiz: [
-        ["What did Allah give back to Ayyub?", ["His family, and as many again", "Nothing", "Only his house", "Only his health"], 0],
-        ["What fell on Ayyub while he was bathing?", ["Golden locusts", "Rain", "Snow", "Leaves"], 0],
-        ["Why did Ayyub gather them?", ["He could never have enough of Allah's blessing", "He was greedy", "He was poor", "To sell them"], 0],
-      ],
     },
     {
       n: 8,
@@ -169,11 +134,6 @@ export const AYYUB = {
       ],
       game: "choice",
       lesson: { text: "Keep your word, even when it's hard. And notice who stays with you in hard times. Ayyub's wife stood by him for eighteen years, and Allah honoured her for it.", ar: "نِّعْمَ الْعَبْدُ إِنَّهُ أَوَّابٌ", ref: "Surah Sad 38:44" },
-      quiz: [
-        ["How did Allah let Ayyub keep his oath?", ["Strike once with a bundle of thin stalks", "Break the oath", "Strike 100 times", "Forget it"], 0],
-        ["What did Allah call Ayyub?", ["An excellent servant who always turned back to Him", "A king", "A rich man", "A warrior"], 0],
-        ["What does this teach about promises?", ["Take your word seriously", "Promises don't matter", "Only big promises count", "Never promise anything"], 0],
-      ],
     },
     {
       n: 9,
@@ -187,11 +147,6 @@ export const AYYUB = {
         { art: "ay-old", text: "Ayyub lived on, healed, with his family around him, worshipping his Lord and thanking Him, until Allah took him back. Allah knows best how long.", hadith: KATHIR },
       ],
       game: "order",
-      quiz: [
-        ["What is Ayyub's story, according to Allah?", ["A mercy and a reminder for worshippers", "Just a legend", "A sad tale", "A warning only"], 0],
-        ["What is the best gift a person can be given, in the hadith?", ["Patience", "Gold", "Fame", "Strength"], 0],
-        ["What comes with hardship, in Surah ash-Sharh?", ["Ease", "More hardship", "Nothing", "Anger"], 0],
-      ],
     },
   ],
   ending: [

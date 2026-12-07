@@ -25,11 +25,6 @@ export const LUT = {
         { art: "lt-city", text: "Allah sent him to a group of cities near the Dead Sea. The historians call the main one Sodom. Its people were wealthy, and their land was green.", hadith: R("Ibn Kathir, Qasas al-Anbiya, on the story of Lut") },
         { art: "lt-favoured", text: "Allah counts Lut among those He favoured above the worlds, together with Isma'il, al-Yasa' and Yunus.", ayat: ["6:86"] },
       ],
-      quiz: [
-        ["How was Lut related to Ibrahim?", ["He was his nephew", "His son", "His father", "Not related"], 0],
-        ["What did Allah give Lut?", ["Wisdom and knowledge", "A kingdom", "A ship", "Nothing"], 0],
-        ["Who believed in Ibrahim when he called his people?", ["Lut", "The king", "Azar", "No one"], 0],
-      ],
     },
     {
       n: 2,
@@ -42,11 +37,6 @@ export const LUT = {
         { art: "lt-mates", text: "You leave the wives your Lord created for you. No, you are a people who go beyond every limit.", ayat: ["26:166"] },
         { art: "lt-road", text: "You rob travellers on the road, and you do evil openly in your gatherings.", ayat: ["29:29"] },
         { art: "lt-open", text: "And worst of all, they did it openly, and they were proud of it.", ayat: ["27:54"] },
-      ],
-      quiz: [
-        ["What did Lut ask from his people as payment?", ["Nothing", "Gold", "Land", "A house"], 0],
-        ["What was special about their sin?", ["No one in the worlds had done it before them", "It was small", "It was a secret", "Nothing"], 0],
-        ["What did they do to travellers?", ["Robbed them on the road", "Welcomed them", "Gave them food", "Ignored them"], 0],
       ],
     },
     {
@@ -63,11 +53,6 @@ export const LUT = {
       ],
       game: "choice",
       lesson: { text: "Lut stood alone against a whole city, and they wanted to throw him out for being pure. Doing right can make you unpopular. Allah is with you anyway, and in the end, the right side wins.", ar: "رَبِّ انصُرْنِي عَلَى الْقَوْمِ الْمُفْسِدِينَ", ref: "Surah al-'Ankabut 29:30" },
-      quiz: [
-        ["Why did the people want to drive Lut's family out?", ["Because they kept themselves pure", "Because they were thieves", "Because they were poor", "No reason"], 0],
-        ["What did Lut say about their deed?", ["I truly hate what you do", "It's fine", "I will join you", "Nothing"], 0],
-        ["Who did Lut ask for help?", ["Allah", "The king", "His neighbours", "No one"], 0],
-      ],
     },
     {
       n: 4,
@@ -80,11 +65,6 @@ export const LUT = {
         { art: "lt-ibrahimpleads", text: "Ibrahim, tender-hearted, said: but Lut is in that city! They said: we know best who is in it.", ayat: ["29:32"] },
         { art: "lt-decided", text: "O Ibrahim, leave this. The command of your Lord has come.", ayat: ["11:76"] },
         { art: "lt-travel", text: "And the angels, in the form of men, set out towards the city of Lut.", ayat: [] },
-      ],
-      quiz: [
-        ["Whom did the angels visit first?", ["Ibrahim", "The king", "Lut's wife", "No one"], 0],
-        ["Who would be saved?", ["Lut's family, except his wife", "Everyone", "No one", "Only the angels"], 0],
-        ["What did Ibrahim say about the city?", ["Lut is in it!", "Destroy it quickly", "I don't care", "Nothing"], 0],
       ],
     },
     {
@@ -102,11 +82,6 @@ export const LUT = {
       ],
       game: "words",
       lesson: { text: "Lut felt all alone, wishing for someone strong on his side. But Allah, the strongest support of all, was already with him. When you feel alone in doing right, remember you never are.", ar: "رَبِّ نَجِّنِي وَأَهْلِي مِمَّا يَعْمَلُونَ", ref: "Surah ash-Shu'ara 26:169 · Sahih al-Bukhari 3375" },
-      quiz: [
-        ["How did Lut feel when the guests arrived?", ["Worried for them: a hard day", "Happy", "Angry with them", "Bored"], 0],
-        ["What did Lut ask his people?", ["Don't shame me with my guests", "Come in", "Bring food", "Leave the city"], 0],
-        ["Who was Lut's 'powerful support', as the Prophet ﷺ said?", ["Allah", "His tribe", "An army", "No one"], 0],
-      ],
     },
     {
       n: 6,
@@ -118,11 +93,6 @@ export const LUT = {
         { art: "lt-night", text: "So leave with your family in the last part of the night, and walk behind them. Let none of you look back. Go on to where you are commanded.", ayat: ["15:65"] },
         { art: "lt-wife", text: "Except your wife. What strikes them will strike her too. She had been on her people's side all along.", ayat: ["11:81"] },
         { art: "lt-morning", text: "Their appointed time is the morning. Is the morning not near?", ayat: ["11:81"] },
-      ],
-      quiz: [
-        ["What did the angels promise Lut?", ["They will never reach you", "You will be king", "Stay here", "Nothing"], 0],
-        ["When did Lut leave the city?", ["In the last part of the night", "At noon", "Never", "A year later"], 0],
-        ["What were they told not to do as they left?", ["Look back", "Run", "Talk", "Pray"], 0],
       ],
     },
     {
@@ -136,11 +106,6 @@ export const LUT = {
         { art: "lt-upsidedown", text: "When Our command came, Allah says, We turned the city upside down, and rained on them stones of baked clay, layer upon layer.", ayat: ["11:82"] },
         { art: "lt-marked", text: "Each stone was marked by your Lord. And such punishment is never far from the wrongdoers.", ayat: ["11:83"] },
         { art: "lt-onehouse", text: "In all those cities, only one house of Muslims was found.", ayat: ["51:36"] },
-      ],
-      quiz: [
-        ["When did the blast seize the city?", ["At sunrise", "At midnight", "At noon", "Never"], 0],
-        ["What happened to the city?", ["It was turned upside down", "It grew bigger", "It moved", "Nothing"], 0],
-        ["How many houses of Muslims were found there?", ["One", "Ten", "None", "Hundreds"], 0],
       ],
     },
     {
@@ -156,11 +121,6 @@ export const LUT = {
       ],
       game: "order",
       lesson: { text: "Lut's wife lived in a prophet's house, and it didn't save her. Being near good people isn't enough. Each of us must choose to believe and do good ourselves.", ref: "Surah at-Tahrim 66:10" },
-      quiz: [
-        ["What did Allah leave of the city?", ["A clear sign", "Nothing at all", "A palace", "A garden"], 0],
-        ["Why wasn't Lut's wife saved?", ["She betrayed him in faith", "She was too old", "She was lost", "She was saved"], 0],
-        ["Where did Allah admit Lut?", ["Into His mercy", "Into the city", "Into a cave", "Nowhere"], 0],
-      ],
     },
   ],
   ending: [

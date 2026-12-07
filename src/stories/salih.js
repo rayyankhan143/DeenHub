@@ -26,11 +26,6 @@ export const SALIH = {
         { art: "sl-forever", text: "Will you be left safe forever in what you have here? Thamud thought nothing could ever take it all away.", ayat: ["26:146"] },
         { art: "sl-idols", text: "But like 'Ad before them, they forgot the One who gave them all this, and worshipped idols instead of Allah.", ayat: ["11:62"] },
       ],
-      quiz: [
-        ["Where did Thamud carve their homes?", ["Out of the mountains", "In the sea", "In the clouds", "Under the sand"], 0],
-        ["Whose successors were Thamud?", ["'Ad", "The people of Musa", "The Romans", "No one"], 0],
-        ["What was the land of Thamud called?", ["Al-Hijr", "Al-Ahqaf", "Egypt", "Babylon"], 0],
-      ],
     },
     {
       n: 2,
@@ -43,11 +38,6 @@ export const SALIH = {
         { art: "sl-corrupt", text: "Do not obey the orders of those who go too far, who spread corruption in the land and never put things right.", ayat: ["26:151", "26:152"] },
         { art: "sl-twoparties", text: "At once, they split into two groups, arguing with each other: the few who believed, and the many who refused.", ayat: ["27:45"] },
         { art: "sl-whyhurry", text: "O my people, Salih asked, why do you rush towards evil instead of good? Why not ask Allah for forgiveness, so that you may receive mercy?", ayat: ["27:46"] },
-      ],
-      quiz: [
-        ["What did Salih say about Allah in 11:61?", ["My Lord is near, and He answers", "Allah is far away", "Allah does not hear", "Nothing"], 0],
-        ["What happened when Salih called them?", ["They split into two groups", "All believed at once", "They left the land", "Nothing"], 0],
-        ["What payment did Salih ask for?", ["Gold", "None", "A palace", "A camel"], 1],
       ],
     },
     {
@@ -63,11 +53,6 @@ export const SALIH = {
       ],
       game: "sort",
       lesson: { text: "Thamud blamed their troubles on Salih as a 'bad omen'. Islam has no bad-luck charms or unlucky signs. Good and bad come only by Allah's decree, so we trust Him, not superstitions.", ar: "طَائِرُكُمْ عِندَ اللَّهِ", ref: "Surah an-Naml 27:47 · \"There is no bad omen\": Sahih al-Bukhari 5776" },
-      quiz: [
-        ["What did Thamud say they once had in Salih?", ["Great hopes", "Fear", "Nothing", "Hatred"], 0],
-        ["What did they call Salih and the believers?", ["A bad omen", "Kings", "Angels", "Friends"], 0],
-        ["Where does good and bad come from, as Salih answered?", ["From Allah", "From omens", "From the stars", "From luck"], 0],
-      ],
     },
     {
       n: 4,
@@ -80,11 +65,6 @@ export const SALIH = {
         { art: "sl-visible", text: "Allah calls her a clear sign that anyone could see with their own eyes.", ayat: ["17:59"] },
         { art: "sl-trial", text: "Allah told Salih: We are sending the she-camel as a test for them. So watch them, and be patient.", ayat: ["54:27"] },
         { art: "sl-somebelieve", text: "Some believed. But the proud chiefs only grew more stubborn. Will you believe that Salih is really sent by his Lord? they mocked the weak believers.", ayat: ["7:75"] },
-      ],
-      quiz: [
-        ["What sign did Allah give Thamud?", ["A she-camel", "A ship", "A river", "A star"], 0],
-        ["What were they told not to do?", ["Touch her with harm", "Look at her", "Give her water", "Talk about her"], 0],
-        ["Why did Allah send the she-camel?", ["As a test for them", "To carry goods", "To race", "As food"], 0],
       ],
     },
     {
@@ -100,11 +80,6 @@ export const SALIH = {
       ],
       game: "turns",
       lesson: { text: "The test was simple: share the water, a day each, and leave the she-camel alone. Keeping a small promise to Allah is a big deal. Tests often look small.", ref: "Surah ash-Shu'ara 26:155-156" },
-      quiz: [
-        ["How was the water shared?", ["A day for her, a day for them", "All for them", "All for her", "No one drank"], 0],
-        ["What would happen if they harmed her?", ["The punishment of a terrible day", "Nothing", "More rain", "A reward"], 0],
-        ["How did the proud ones feel about the she-camel?", ["They hated sharing with her", "They loved her", "They didn't notice", "They built her a house"], 0],
-      ],
     },
     {
       n: 6,
@@ -120,11 +95,6 @@ export const SALIH = {
       ],
       game: "choice",
       lesson: { text: "One man struck the she-camel, but the whole people cheered him on, so they all shared the guilt. Going along with wrong is also wrong. A believer stays out of it, and speaks up when they can.", ref: "Surah ash-Shams 91:14 · Surah al-A'raf 7:77" },
-      quiz: [
-        ["How many corrupt leaders were in the city?", ["Nine", "Two", "Forty", "One hundred"], 0],
-        ["Why does Allah blame the whole people, not just one man?", ["They all agreed to it", "They were all there by chance", "They all held the sword", "They didn't"], 0],
-        ["How did the Prophet ﷺ describe the man?", ["Mighty and fierce among his people", "Weak and poor", "A prophet", "A child"], 0],
-      ],
     },
     {
       n: 7,
@@ -137,11 +107,6 @@ export const SALIH = {
         { art: "sl-plans", text: "They planned a plan, and Allah planned a plan, while they did not even notice.", ayat: ["27:50"] },
         { art: "sl-regret", text: "And in the morning they became full of regret. But it was too late.", ayat: ["26:157"] },
         { art: "sl-shriek", text: "A single mighty blast seized those who did wrong, and the earth shook beneath them. By morning they lay lifeless in their own homes.", ayat: ["11:67", "7:78"] },
-      ],
-      quiz: [
-        ["How long were Thamud given after the she-camel was killed?", ["Three days", "One year", "Forty days", "No time"], 0],
-        ["What did the nine men plot?", ["To attack Salih and his family by night", "To build a temple", "To leave the city", "To repent"], 0],
-        ["Whose plan won?", ["Allah's plan", "The nine men's", "Nobody's", "The chiefs'"], 0],
       ],
     },
     {
@@ -158,11 +123,6 @@ export const SALIH = {
       ],
       game: "order",
       lesson: { text: "Thamud's houses still stand, cut into the rock. The Prophet ﷺ didn't treat them as a fun tourist stop. He passed them with a soft, humble heart. When we see the ruins of the past, we should learn from them.", ref: "Sahih al-Bukhari 433" },
-      quiz: [
-        ["Who was saved?", ["Salih and the believers", "The nine men", "No one", "Everyone"], 0],
-        ["What did the Prophet ﷺ say about entering al-Hijr?", ["Only enter weeping", "Go and have fun", "Live there", "Drink from the wells"], 0],
-        ["What did Salih say his people did not love?", ["Sincere advisers", "Money", "Gardens", "Camels"], 0],
-      ],
     },
   ],
   ending: [

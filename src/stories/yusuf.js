@@ -27,11 +27,6 @@ export const YUSUF = {
         { art: "ys-chosen", text: "Your Lord will choose you, and teach you the meaning of dreams, and complete His favour on you, as He completed it on your fathers, Ibrahim and Ishaq.", ayat: ["12:6"] },
         { art: "ys-signs", text: "Allah says: in Yusuf and his brothers there are signs for those who ask. Every part of this story has a lesson in it.", ayat: ["12:7"] },
       ],
-      quiz: [
-        ["What does Allah call the story of Yusuf?", ["The best of stories", "The saddest story", "The oldest story", "A short story"], 0],
-        ["What did Yusuf see in his dream?", ["Eleven stars, the sun and the moon bowing", "Seven cows", "A ship", "A burning fire"], 0],
-        ["Who was Yusuf's great-grandfather?", ["Ibrahim", "Nuh", "Musa", "Adam"], 0],
-      ],
     },
     {
       n: 2,
@@ -47,11 +42,6 @@ export const YUSUF = {
       ],
       game: "steady",
       lesson: { text: "Alone at the bottom of a well, Yusuf was not alone. Allah was with him, and sent him hope in the dark. Whatever hole you feel stuck in, Allah sees you there.", ar: "وَأَوْحَيْنَا إِلَيْهِ", ref: "Surah Yusuf 12:15" },
-      quiz: [
-        ["Why did the brothers plot against Yusuf?", ["Jealousy of their father's love", "He stole from them", "He was rude", "A king told them to"], 0],
-        ["Where did they throw Yusuf?", ["Into the bottom of a well", "Into the sea", "Into a fire", "Into a cave"], 0],
-        ["What did Allah tell Yusuf in the well?", ["One day you will tell them what they did", "You will die here", "Run away", "Nothing"], 0],
-      ],
     },
     {
       n: 3,
@@ -68,11 +58,6 @@ export const YUSUF = {
       ],
       game: "choice",
       lesson: { text: "The caravan sold Yusuf for a few coins. People didn't know his worth, but Allah did. Your value isn't what people think of you. It's who you are with Allah.", ar: "وَاللَّهُ غَالِبٌ عَلَىٰ أَمْرِهِ", ref: "Surah Yusuf 12:21" },
-      quiz: [
-        ["Who found Yusuf in the well?", ["A water-drawer from a caravan", "His father", "His brothers", "A king"], 0],
-        ["How much was Yusuf sold for?", ["A few silver coins", "A bag of gold", "A camel", "Nothing"], 0],
-        ["What did Allah give Yusuf when he grew up?", ["Wisdom and knowledge", "Gold", "An army", "A ship"], 0],
-      ],
     },
     {
       n: 4,
@@ -91,11 +76,6 @@ export const YUSUF = {
       ],
       game: "choice",
       lesson: { text: "When every door was locked, Yusuf ran towards the one way out: Allah. Saying 'I seek refuge in Allah' and walking away is real strength, online and offline.", ar: "مَعَاذَ اللَّهِ", ref: "Surah Yusuf 12:23" },
-      quiz: [
-        ["What did Yusuf say when he was tempted?", ["I seek refuge in Allah", "Yes", "Maybe later", "Nothing"], 0],
-        ["How did the witness show Yusuf was innocent?", ["His shirt was torn from the back", "Yusuf cried", "A bird spoke", "The door was open"], 0],
-        ["Who does Allah shade on the Day of Judgement, in the hadith?", ["A young man who says 'I fear Allah' and refuses", "Only kings", "Only the rich", "Nobody"], 0],
-      ],
     },
     {
       n: 5,
@@ -112,11 +92,6 @@ export const YUSUF = {
       ],
       game: "words",
       lesson: { text: "Yusuf chose prison over sin. He didn't trust his own strength: he asked Allah to protect him. Being strong means knowing you need Allah's help.", ar: "رَبِّ السِّجْنُ أَحَبُّ إِلَيَّ", ref: "Surah Yusuf 12:33" },
-      quiz: [
-        ["What happened when the women saw Yusuf?", ["They cut their hands in amazement", "They laughed", "They ran away", "They fainted"], 0],
-        ["What did Yusuf say was dearer to him?", ["Prison", "Gold", "The palace", "Egypt"], 0],
-        ["Was Yusuf guilty when he was put in prison?", ["No, he was innocent", "Yes", "Nobody knows", "Partly"], 0],
-      ],
     },
     {
       n: 6,
@@ -133,11 +108,6 @@ export const YUSUF = {
       ],
       game: "sort",
       lesson: { text: "Even in prison, Yusuf was a caller to Allah. He was kind, honest and helpful, and people trusted him. Wherever you are, you can be a good example.", ar: "يَا صَاحِبَيِ السِّجْنِ", ref: "Surah Yusuf 12:39" },
-      quiz: [
-        ["What did Yusuf talk about before explaining the dreams?", ["Worshipping Allah alone", "Escaping", "Money", "The weather"], 0],
-        ["What did Yusuf ask the freed man to do?", ["Mention him to the king", "Bring food", "Find his brothers", "Nothing"], 0],
-        ["Why did Yusuf stay in prison for years?", ["Shaytan made the man forget", "Yusuf wanted to stay", "The king hated him", "He was guilty"], 0],
-      ],
     },
     {
       n: 7,
@@ -154,11 +124,6 @@ export const YUSUF = {
       ],
       game: "granary",
       lesson: { text: "Yusuf's plan was simple: in the good years, save for the hard ones. That works for grain, money, time and iman. Store up good while it's easy.", ar: "فَذَرُوهُ فِي سُنبُلِهِ", ref: "Surah Yusuf 12:47" },
-      quiz: [
-        ["What did the king see in his dream?", ["Seven fat cows eaten by seven thin cows", "Eleven stars", "A burning city", "A flood"], 0],
-        ["How should the harvest be stored, according to Yusuf?", ["Left in its ears", "Thrown in the river", "Sold at once", "Eaten quickly"], 0],
-        ["What came after the seven hard years?", ["A year of rain and relief", "Another famine", "A war", "Nothing"], 0],
-      ],
     },
     {
       n: 8,
@@ -175,11 +140,6 @@ export const YUSUF = {
       ],
       game: "choice",
       lesson: { text: "Yusuf asked for a job he was good at, because people needed it. Know your skills, and use them to serve others. That's not pride, it's responsibility.", ar: "إِنِّي حَفِيظٌ عَلِيمٌ", ref: "Surah Yusuf 12:55" },
-      quiz: [
-        ["Why didn't Yusuf leave prison at once?", ["He wanted his innocence proven first", "He liked prison", "He was asleep", "He was afraid"], 0],
-        ["What job did Yusuf ask for?", ["In charge of the storehouses", "Army general", "King", "Gardener"], 0],
-        ["Whose reward does Allah never waste?", ["Those who do good", "The rich", "Kings", "Nobody's"], 0],
-      ],
     },
     {
       n: 9,
@@ -197,11 +157,6 @@ export const YUSUF = {
       ],
       game: "choice",
       lesson: { text: "Yusuf had power over the brothers who hurt him, and he didn't take revenge. He was planning to bring his family back together, not to pay them back.", ar: "وَفَوْقَ كُلِّ ذِي عِلْمٍ عَلِيمٌ", ref: "Surah Yusuf 12:76" },
-      quiz: [
-        ["Did the brothers recognise Yusuf?", ["No, but he knew them", "Yes, at once", "Only the eldest", "Only by his voice"], 0],
-        ["What was put into the youngest brother's bag?", ["The king's measuring cup", "Gold", "A letter", "A shirt"], 0],
-        ["Who is above everyone who has knowledge?", ["One who knows more", "The king", "Nobody", "The eldest"], 0],
-      ],
     },
     {
       n: 10,
@@ -219,11 +174,6 @@ export const YUSUF = {
       ],
       game: "words",
       lesson: { text: "After everything, power, a palace, his family back, Yusuf's last du'a wasn't for more of this world. It was to die as a Muslim. That was what mattered most to him.", ar: "تَوَفَّنِي مُسْلِمًا وَأَلْحِقْنِي بِالصَّالِحِينَ", ref: "Surah Yusuf 12:101" },
-      quiz: [
-        ["What did Yusuf say to his brothers when he revealed himself?", ["No blame on you today", "You will be punished", "Go to prison", "Leave Egypt"], 0],
-        ["What did the shirt do for Ya'qub?", ["Brought his sight back", "Kept him warm", "Nothing", "Made him young"], 0],
-        ["What did Yusuf ask for in his last du'a?", ["To die as a Muslim and join the righteous", "More gold", "A bigger palace", "Revenge"], 0],
-      ],
     },
   ],
   ending: [

@@ -26,11 +26,6 @@ export const ISMAIL = {
         { art: "is-empty", text: "There was nobody in Makkah in those days, and no water at all. Only rocks, sand and silence.", hadith: B3364("nobody in mecca") },
         { art: "is-dates", text: "Ibrahim sat them under a tree, and left them a leather bag of dates and a small water-skin. Then he turned to go home.", hadith: B3364("dates") },
       ],
-      quiz: [
-        ["What did Ibrahim ask Allah for?", ["A righteous child", "Wealth", "A kingdom", "Rain"], 0],
-        ["Who was Isma'il's mother?", ["Hajar", "Sarah", "Maryam", "Asiyah"], 0],
-        ["What was in the valley of Makkah then?", ["No people and no water", "A big city", "A river", "Gardens"], 0],
-      ],
     },
     {
       n: 2,
@@ -42,11 +37,6 @@ export const ISMAIL = {
         { art: "is-neglect", text: "She said: then He will not neglect us. And she went back to her baby.", hadith: B3364("neglect") },
         { art: "is-thaniya", text: "Ibrahim walked on until, at a mountain pass, they could no longer see him. Then he turned to face where the Ka'bah would stand, and raised his hands.", hadith: B3364("raising both hands") },
         { art: "is-ibdua", text: "Our Lord, I have settled some of my family in a valley with no crops, near Your Sacred House, so that they may establish prayer. So make people's hearts long for them, and provide them with fruits, so that they may be grateful.", ayat: ["14:37"] },
-      ],
-      quiz: [
-        ["What did Hajar ask Ibrahim?", ["Has Allah ordered you to do this?", "Can I come?", "Where is the city?", "Nothing"], 0],
-        ["What did Hajar say when he answered yes?", ["Then He will not neglect us", "I am leaving too", "I am afraid", "Come back"], 0],
-        ["What did Ibrahim ask for the people of the valley?", ["That hearts long for them and they get fruits", "Gold", "That they become kings", "Nothing"], 0],
       ],
     },
     {
@@ -62,11 +52,6 @@ export const ISMAIL = {
       ],
       game: "sai",
       lesson: { text: "Hajar trusted Allah completely, and she still ran seven times, doing everything she could. Trusting Allah never means doing nothing. We do our part, and leave the result to Him. Millions of pilgrims walk her path every year.", ar: "إِنَّ الصَّفَا وَالْمَرْوَةَ مِن شَعَائِرِ اللَّهِ", ref: "Surah al-Baqarah 2:158 · Sahih al-Bukhari 3364" },
-      quiz: [
-        ["How many times did Hajar run between Safa and Marwah?", ["Seven", "Three", "Once", "Forty"], 0],
-        ["Why did she run?", ["To find help and water for her baby", "For exercise", "To race", "She was lost"], 0],
-        ["Who walks between Safa and Marwah today?", ["Pilgrims in Hajj and 'Umrah", "No one", "Only kings", "Only children"], 0],
-      ],
     },
     {
       n: 4,
@@ -78,11 +63,6 @@ export const ISMAIL = {
         { art: "is-basin", text: "Hajar quickly made a little basin around it with her hands, and filled her water-skin, and the water kept bubbling up.", hadith: B3364("basin") },
         { art: "is-stream", text: "The Prophet ﷺ said: may Allah have mercy on the mother of Isma'il. If she had left Zamzam alone, it would have become a stream flowing over the earth.", hadith: B3364("mercy on ishmael") },
         { art: "is-promise", text: "She drank and nursed her baby. The angel said: don't fear being neglected. This is the House of Allah, which this boy and his father will build. Allah never neglects His people.", hadith: B3364("house of allah") },
-      ],
-      quiz: [
-        ["How did Zamzam water appear?", ["An angel dug the ground and water burst out", "It rained", "Ibrahim dug a well", "A river flowed"], 0],
-        ["What did the angel tell Hajar?", ["Don't fear being neglected: this boy and his father will build the House", "Leave the valley", "Go home", "Nothing"], 0],
-        ["Who will build the House of Allah?", ["Isma'il and his father", "The angels", "A king", "No one"], 0],
       ],
     },
     {
@@ -96,11 +76,6 @@ export const ISMAIL = {
         { art: "is-settle", text: "Hajar was glad of the company. Families came and settled, and the empty valley began to fill with life.", hadith: B3364("company") },
         { art: "is-grows", text: "Isma'il grew up among them. He learned Arabic from them, and they loved and admired him.", hadith: B3364("arabic") },
         { art: "is-answered", text: "Ibrahim's du'a was being answered: hearts were turning towards the valley.", ayat: ["14:37"] },
-      ],
-      quiz: [
-        ["How did Jurhum find the water?", ["They saw a bird circling over it", "Hajar called them", "A map", "An angel told them"], 0],
-        ["What condition did Hajar give Jurhum?", ["They could stay, but not own the water", "They must leave", "They must pay gold", "None"], 0],
-        ["What language did Isma'il learn from them?", ["Arabic", "Persian", "Greek", "Hebrew"], 0],
       ],
     },
     {
@@ -117,11 +92,6 @@ export const ISMAIL = {
       ],
       game: "choice",
       lesson: { text: "Isma'il said: do what you are commanded, you will find me patient. Then Allah saved him. When Allah asks something of us, even when it's hard, we say 'we hear and we obey', and trust that He knows best.", ar: "يَا أَبَتِ افْعَلْ مَا تُؤْمَرُ سَتَجِدُنِي إِن شَاءَ اللَّهُ مِنَ الصَّابِرِينَ", ref: "Surah as-Saffat 37:102" },
-      quiz: [
-        ["What did Isma'il say when he heard the dream?", ["Do what you are commanded, you will find me patient", "No!", "Let me think for a year", "Nothing"], 0],
-        ["What did Allah send in Isma'il's place?", ["A great sacrifice, a ram", "A camel", "Nothing", "An angel"], 0],
-        ["Which Eid remembers this?", ["Eid al-Adha", "Eid al-Fitr", "Neither", "Both"], 0],
-      ],
     },
     {
       n: 7,
@@ -137,11 +107,6 @@ export const ISMAIL = {
       ],
       game: "sort",
       lesson: { text: "Two homes with the same life: one wife only complained, the other praised Allah. Ibrahim's du'a and blessing came to the grateful one. Gratitude turns the same meat and water into a blessing.", ar: "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ", ref: "Sahih al-Bukhari 3364 · Surah Ibrahim 14:7" },
-      quiz: [
-        ["What did the first wife do when Ibrahim asked about their life?", ["Complained", "Praised Allah", "Said nothing", "Laughed"], 0],
-        ["What did 'keep the threshold' mean?", ["Keep your wife", "Fix the door", "Move house", "Build a wall"], 0],
-        ["What did Ibrahim ask Allah to bless?", ["Their meat and water", "Their gold", "Their camels", "Their house"], 0],
-      ],
     },
     {
       n: 8,
@@ -158,11 +123,6 @@ export const ISMAIL = {
       ],
       game: "words",
       lesson: { text: "Ibrahim and Isma'il built the greatest House on earth, and still begged Allah: accept it from us. We never show off our good deeds. We ask Allah to accept them.", ar: "رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ", ref: "Surah al-Baqarah 2:127" },
-      quiz: [
-        ["What did Ibrahim and Isma'il build?", ["The Ka'bah, the House of Allah", "A palace", "A ship", "A tower"], 0],
-        ["What did they say while building?", ["Our Lord, accept this from us", "Look at us", "We are the best builders", "Nothing"], 0],
-        ["Whose coming answered their du'a in 2:129?", ["Muhammad ﷺ", "A king", "An angel", "No one"], 0],
-      ],
     },
     {
       n: 9,
@@ -178,11 +138,6 @@ export const ISMAIL = {
       ],
       game: "order",
       lesson: { text: "Isma'il was 'true to his promise'. Small promises count: 'I'll call you back', 'I'll help tomorrow'. Keeping your word is a quality Allah praised in a prophet.", ar: "إِنَّهُ كَانَ صَادِقَ الْوَعْدِ", ref: "Surah Maryam 19:54" },
-      quiz: [
-        ["What did Allah tell Ibrahim to call people to?", ["Hajj", "War", "Trade", "Nothing"], 0],
-        ["What quality does Allah praise in Isma'il?", ["True to his promise", "Rich", "Tall", "Fast"], 0],
-        ["What was Isma'il skilled at, as the Prophet ﷺ said?", ["Archery", "Sailing", "Farming", "Writing"], 0],
-      ],
     },
   ],
   ending: [

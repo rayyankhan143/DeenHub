@@ -31,11 +31,6 @@ export const ADAM = {
         { art: "angels", text: "Then Allah told the angels: I am placing a khalifah, a successor, on the earth. The angels asked how this could be, when such a one might spread corruption, while they glorify Him. Allah answered: I know what you do not know.", ayat: ["2:30"] },
         { art: "wait", text: "A new creation was coming, unlike the angels and unlike the jinn: one with a body from the earth, a soul from Allah, and the freedom to choose.", ayat: [] },
       ],
-      quiz: [
-        ["What were the angels created from?", ["Clay", "Light", "Fire", "Water"], 1],
-        ["What did Allah tell the angels He would place on the earth?", ["A khalifah (successor)", "A new angel", "A mountain of gold", "A great sea"], 0],
-        ["What were the jinn created from?", ["Light", "Clay", "Fire", "Dust"], 2],
-      ],
     },
     {
       n: 2,
@@ -51,11 +46,6 @@ export const ADAM = {
       ],
       game: "gather",
       lesson: {"text": "Allah made Adam from a handful of earth gathered from all over the land, so his children came in every colour, just like the earth. No colour is better than another. The best of people is the one most mindful of Allah.", "ar": "إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ", "ref": "Surah al-Hujurat 49:13 · the handful of earth: Sunan Abi Dawud 4693, sahih"},
-      quiz: [
-        ["Adam was created from earth taken from…", ["One single place", "All over the land", "The bottom of the sea", "The moon"], 1],
-        ["What did the dry clay become like?", ["Glass", "Gold", "Pottery that rings when struck", "Ice"], 2],
-        ["Who walked around Adam's form, looking at it?", ["Iblis", "An angel", "A lion", "No one"], 0],
-      ],
     },
     {
       n: 3,
@@ -68,11 +58,6 @@ export const ADAM = {
         { art: "tall", text: "Adam was created tall, sixty cubits in height. His children have been growing shorter ever since.", hadith: H("bukhari", 3326, "Sahih al-Bukhari 3326", "60") },
         { art: "salam", text: "Allah told him to go and greet a gathering of angels and listen to their reply. He said: As-salamu alaykum. They replied: wa alaykum as-salam wa rahmatullah. It became the greeting of his children until the end of time.", hadith: H("bukhari", 3326, "Sahih al-Bukhari 3326", "salam") },
         { art: "friday", text: "And it was on a Friday that Adam was created. Friday, the Prophet ﷺ said, is the best day on which the sun rises.", hadith: H("muslim", 854, "Sahih Muslim 854", "friday", 1976) },
-      ],
-      quiz: [
-        ["What did Adam say after he sneezed?", ["Subhan Allah", "Al-hamdu lillah", "Allahu akbar", "Nothing"], 1],
-        ["How tall was Adam created?", ["Six feet", "Sixty cubits", "As tall as a tree", "As tall as a mountain"], 1],
-        ["What greeting did Adam say to the angels?", ["Good morning", "Peace be upon you (As-salamu alaykum)", "Welcome", "Allahu akbar"], 1],
       ],
     },
     {
@@ -87,11 +72,6 @@ export const ADAM = {
       ],
       game: "memory",
       lesson: {"text": "Allah taught Adam the names of all things. Knowledge is a gift from Allah: it honoured Adam, so seek it, and thank the One who teaches.", "ar": "وَعَلَّمَ آدَمَ الْأَسْمَاءَ كُلَّهَا", "ref": "Surah al-Baqarah 2:31"},
-      quiz: [
-        ["What did Allah teach Adam?", ["How to build houses", "The names of all things", "How to fly", "Poetry"], 1],
-        ["What did the angels say when they were asked the names?", ["They knew all of them", "They only know what Allah has taught them", "They refused to answer", "They asked Iblis"], 1],
-        ["Who told the angels the names?", ["Adam", "Iblis", "No one", "The stars"], 0],
-      ],
     },
     {
       n: 5,
@@ -108,11 +88,6 @@ export const ADAM = {
       ],
       game: "whispers",
       lesson: {"text": "Shaytan promised to come at us from every side. When a bad whisper comes, don't argue with it: seek refuge in Allah and move on.", "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ", "ref": "Surah al-A'raf 7:17 and 7:200"},
-      quiz: [
-        ["Who refused to prostrate to Adam?", ["The angels", "Iblis", "Adam's wife", "No one"], 1],
-        ["Iblis was one of the…", ["Angels", "Jinn", "Humans", "Animals"], 1],
-        ["Over whom will Shaytan have no authority?", ["No one", "Allah's true servants", "Only the angels", "The animals"], 1],
-      ],
     },
     {
       n: 6,
@@ -124,11 +99,6 @@ export const ADAM = {
         { art: "bliss", text: "In the Garden they would never be hungry, never be without clothing, never be thirsty, and never feel the heat of the sun.", ayat: ["20:118", "20:119"] },
         { art: "warning", text: "But they were warned: Iblis is an enemy to you and to your wife. Do not let him drive you out of the Garden, or you will suffer.", ayat: ["20:117"] },
         { art: "tree", text: "Everything was open to them except one thing: do not go near this one tree, or you will be among the wrongdoers.", ayat: ["7:19"] },
-      ],
-      quiz: [
-        ["Why was Hawwa created for Adam?", ["To guard the Garden", "So he would find peace and comfort with her", "To name the animals", "To fight Iblis"], 1],
-        ["What were Adam and his wife told not to do?", ["Leave the Garden", "Go near one tree", "Speak to the angels", "Sleep"], 1],
-        ["What were they warned about?", ["That Iblis is their enemy", "That the rivers were dry", "That night would come", "Nothing"], 0],
       ],
     },
     {
@@ -146,11 +116,6 @@ export const ADAM = {
       ],
       game: "order",
       lesson: {"text": "Adam and Hawwa slipped, then turned back to Allah straight away. Everyone makes mistakes. The best are those who say sorry to Allah quickly, with these very words.", "ar": "رَبَّنَا ظَلَمْنَا أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ", "ref": "Surah al-A'raf 7:23"},
-      quiz: [
-        ["What did Shaytan call the forbidden tree?", ["The tree of knowledge", "The tree of eternity", "The tree of light", "The tree of the sun"], 1],
-        ["What did Adam and his wife do after their mistake?", ["Blamed Shaytan and argued", "Repented: “Our Lord, we have wronged ourselves…”", "Hid forever", "Did nothing"], 1],
-        ["Did Allah accept Adam's repentance?", ["Yes, He is the Accepting of repentance", "No", "Only after 100 years", "We don't know"], 0],
-      ],
     },
     {
       n: 8,
@@ -164,11 +129,6 @@ export const ADAM = {
         { art: "covenant", text: "Allah brought out from the children of Adam all of their descendants, and made them bear witness: Am I not your Lord? They all said: Yes, we bear witness.", ayat: ["7:172"] },
         { art: "earth", text: "From Adam and Hawwa, Allah spread out many men and women across the earth: every human who has ever lived.", ayat: ["4:1"] },
       ],
-      quiz: [
-        ["What did Allah promise as they went down to earth?", ["Guidance, and no fear or grief for those who follow it", "They would never return", "Nothing", "That Shaytan would be gone"], 0],
-        ["What did all the descendants of Adam say when asked “Am I not your Lord?”", ["No", "Yes, we bear witness", "We don't know", "Nothing"], 1],
-        ["Who came from Adam and Hawwa?", ["Only the prophets", "All of mankind", "The angels", "The jinn"], 1],
-      ],
     },
     {
       n: 9,
@@ -181,11 +141,6 @@ export const ADAM = {
         { art: "crow", text: "Then Allah sent a crow, scratching at the ground, to show him how to cover his brother's body. Woe to me, he cried, could I not even be like this crow?", ayat: ["5:31"] },
         { art: "lives", text: "Because of this, Allah declared: whoever kills one innocent soul, it is as if he killed all of mankind. And whoever saves one life, it is as if he saved all of mankind.", ayat: ["5:32"] },
         { art: "first", text: "The Prophet ﷺ said that whenever a person is killed unjustly, a share of the burden falls on the first son of Adam, because he was the first to start killing.", hadith: H("bukhari", 3335, "Sahih al-Bukhari 3335", "first") },
-      ],
-      quiz: [
-        ["From whom does Allah accept, as the good brother said?", ["Those who fear Him", "The strongest", "The oldest", "Everyone"], 0],
-        ["What did Allah send to show the brother what to do?", ["An angel", "A crow", "A lion", "A storm"], 1],
-        ["Saving one life is as if you saved…", ["One person only", "All of mankind", "Your family", "Nothing"], 1],
       ],
     },
   ],

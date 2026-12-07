@@ -29,11 +29,6 @@ export const IDRIS = {
         { art: "book", text: "Somewhere in that long age lived a prophet whom Allah honours by name in the Quran: Idris.", ayat: ["19:56"] },
         { art: "when", text: "Exactly when he lived, the Quran does not say. Many scholars, among them Ibn Ishaq and Ibn Kathir, held that he came before Nuh. Imam al-Bukhari wrote: it is said that he was the grandfather of Nuh's father. Allah knows best.", hadith: R("Sahih al-Bukhari, Book of the Prophets, chapter on Idris (heading)") },
       ],
-      quiz: [
-        ["How was mankind at first?", ["Divided into many religions", "One community, worshipping Allah alone", "Without any prophets ever", "Living only in one city"], 1],
-        ["What did the Prophet ﷺ say was between Adam and Nuh?", ["Ten centuries", "One year", "Ten days", "Nothing"], 0],
-        ["Does the Quran tell us exactly when Idris lived?", ["Yes, the exact year", "No, and scholars said Allah knows best", "Yes, after 'Isa", "Yes, in the time of Musa"], 1],
-      ],
     },
     {
       n: 2,
@@ -45,11 +40,6 @@ export const IDRIS = {
         { art: "company", text: "In Surah Maryam he is named in a line of honoured prophets: Zakariyya, Yahya, 'Isa, Ibrahim, Musa, Harun and Isma'il, and then Idris.", ayat: [] },
         { art: "silence", text: "The Quran does not tell us the name of his people, the land he lived in, or the events of his life. What Allah chose to tell us is what we need.", ayat: [] },
         { art: "honest", text: "So in this story we will not fill the gaps with guesses. We will stay with what Allah said about him and what the Prophet ﷺ told us, and learn from every word.", ayat: [] },
-      ],
-      quiz: [
-        ["How many times is Idris named in the Quran?", ["Once", "Twice", "Ten times", "He is not named"], 1],
-        ["In which two surahs is Idris named?", ["Al-Baqarah and Yusuf", "Maryam and al-Anbiya", "Al-Fatihah and Ya-Sin", "Hud and Nuh"], 1],
-        ["What do we do when the Quran is silent about details?", ["Make up a good story", "Stay with what is authentic and say Allah knows best", "Copy any old book", "Guess"], 1],
       ],
     },
     {
@@ -65,11 +55,6 @@ export const IDRIS = {
       ],
       game: "sort",
       lesson: {"text": "Allah called Idris a siddiq, a man of truth. The Prophet ﷺ said truthfulness leads to goodness, and goodness leads to Paradise.", "ref": "Surah Maryam 19:56 · Sahih al-Bukhari 6094"},
-      quiz: [
-        ["What does siddiq mean?", ["A king", "Someone completely truthful", "A traveller", "A builder"], 1],
-        ["Where does truthfulness lead, as the Prophet ﷺ taught?", ["To righteousness, then Paradise", "To wealth", "To fame", "Nowhere"], 0],
-        ["Who are the truthful in company with, in Surah an-Nisa?", ["The prophets, the martyrs and the righteous", "Kings", "No one", "The angels only"], 0],
-      ],
     },
     {
       n: 4,
@@ -85,11 +70,6 @@ export const IDRIS = {
       ],
       game: "steady",
       lesson: {"text": "Idris was among the patient. Patience is holding on to what is right when it is hard, and Allah is with those who do it.", "ar": "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", "ref": "Surah al-Anbiya 21:85 · Surah al-Baqarah 2:153"},
-      quiz: [
-        ["Who is named with Idris among the patient?", ["Isma'il and Dhul-Kifl", "Fir'awn and Haman", "Qarun", "No one"], 0],
-        ["Allah is with…", ["The patient", "The proud", "The wealthy", "The loud"], 0],
-        ["What do the patient say when hardship strikes?", ["It's not fair", "We belong to Allah, and to Him we will return", "Nothing", "Why me?"], 1],
-      ],
     },
     {
       n: 5,
@@ -101,11 +81,6 @@ export const IDRIS = {
         { art: "favoured", text: "Right after naming Idris, Allah says: these are the ones He favoured among the prophets, from the children of Adam, and from those He carried with Nuh, and from those He guided and chose.", ayat: ["19:58"] },
         { art: "weeping", text: "When the verses of the Most Merciful were recited to them, they fell down in prostration, weeping.", ayat: [] },
         { art: "sajdah", text: "This verse is one of the places of prostration in the Quran. When believers recite it, they too prostrate, following the prophets.", ayat: [] },
-      ],
-      quiz: [
-        ["What did Allah say about Idris in Surah al-Anbiya?", ["We admitted him into Our mercy; he was of the righteous", "He was a king", "He built a city", "Nothing"], 0],
-        ["What did the prophets do when the verses of the Most Merciful were recited?", ["Left", "Fell in prostration, weeping", "Laughed", "Slept"], 1],
-        ["Which du'a did Ibrahim make?", ["Make me rich", "Join me with the righteous", "Make me famous", "Make me a king"], 1],
       ],
     },
     {
@@ -122,11 +97,6 @@ export const IDRIS = {
       ],
       game: "order",
       lesson: {"text": "Allah raised Idris to a high station. Real honour doesn't come from fame or money. It comes from Allah, through truth and worship.", "ref": "Surah Maryam 19:57"},
-      quiz: [
-        ["In which heaven did the Prophet ﷺ meet Idris?", ["The first", "The fourth", "The seventh", "He did not meet him"], 1],
-        ["How did Idris greet the Prophet ﷺ?", ["Welcome, righteous prophet and righteous brother", "Who are you?", "Go back", "He was silent"], 0],
-        ["Who was in the first heaven?", ["Adam", "Musa", "Ibrahim", "Idris"], 0],
-      ],
     },
     {
       n: 7,
@@ -141,11 +111,6 @@ export const IDRIS = {
       ],
       game: "sort",
       lesson: {"text": "We only say about Allah's prophets what is authentic. When we don't know, we are not ashamed to say: Allah knows best.", "ar": "وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِ عِلْمٌ", "ref": "Surah al-Isra 17:36"},
-      quiz: [
-        ["What are Isra'iliyyat?", ["Verses of the Quran", "Reports from old books of the People of the Book", "Sahih hadith", "Arabic poems"], 1],
-        ["Is it authentic that Idris was the first to write with a pen?", ["Yes, the Quran says so", "No, it is not established", "Yes, in Sahih al-Bukhari", "Yes, in Surah Maryam"], 1],
-        ["What did the Prophet ﷺ teach about such reports?", ["Believe all of them", "Neither believe nor deny them", "Burn them", "Teach them as facts"], 1],
-      ],
     },
     {
       n: 8,
@@ -156,11 +121,6 @@ export const IDRIS = {
         { art: "remembered", text: "People are often remembered for their wealth or their power. Idris is remembered, until the end of time, for his truth and his patience.", ayat: [] },
         { art: "mention", text: "Ibrahim asked his Lord for this kind of honour: grant me a good mention among the generations to come.", ayat: ["26:84"] },
         { art: "written", text: "You may never be famous. But the Prophet ﷺ said that a person who keeps telling the truth is written with Allah as truthful. That is a mention that never fades.", hadith: H("bukhari", 6094, "Sahih al-Bukhari 6094", "truth") },
-      ],
-      quiz: [
-        ["What is Idris remembered for?", ["His wealth", "His truth and patience", "His army", "His palace"], 1],
-        ["What did Ibrahim ask for in Surah ash-Shu'ara?", ["Gold", "A good mention among later generations", "A long life", "A big house"], 1],
-        ["Who is written with Allah as truthful?", ["Someone who keeps telling the truth", "Someone famous", "Someone rich", "No one"], 0],
       ],
     },
   ],

@@ -28,11 +28,6 @@ export const IBRAHIM = {
         { art: "ib-dotheyhear", text: "Ibrahim asked: do they hear you when you call them? Do they help you, or harm you? They answered: no, but we found our fathers doing the same.", ayat: ["26:72", "26:73", "26:74"] },
         { art: "ib-soundheart", text: "Ibrahim came to his Lord with a sound heart, a heart clean of shirk, clean of hatred, open to the truth.", ayat: ["37:83", "37:84"] },
       ],
-      quiz: [
-        ["What did Ibrahim's father Azar do?", ["Carved and served idols", "Built ships", "Was a prophet", "Was a farmer"], 0],
-        ["Why did the people say they worshipped idols?", ["We found our fathers doing it", "The idols spoke to them", "An angel told them", "They didn't"], 0],
-        ["What kind of heart did Ibrahim bring to his Lord?", ["A sound heart", "A proud heart", "A hard heart", "A sad heart"], 0],
-      ],
     },
     {
       n: 2,
@@ -48,11 +43,6 @@ export const IBRAHIM = {
       ],
       game: "reason",
       lesson: { text: "Ibrahim used his mind to show his people the truth: anything that rises and sets, comes and goes, can't be God. Allah is always there. Islam asks us to think, not just copy what others do.", ar: "لَا أُحِبُّ الْآفِلِينَ", ref: "Surah al-An'am 6:76-79" },
-      quiz: [
-        ["What did Ibrahim say when the star set?", ["I do not love things that disappear", "Come back", "It was beautiful", "Nothing"], 0],
-        ["Why can't the sun be God?", ["It sets and disappears", "It is too hot", "It is too far", "It is yellow"], 0],
-        ["To whom did Ibrahim turn his face?", ["The One who created the heavens and the earth", "The moon", "His father", "The king"], 0],
-      ],
     },
     {
       n: 3,
@@ -68,11 +58,6 @@ export const IBRAHIM = {
       ],
       game: "choice",
       lesson: { text: "Ibrahim's father threatened him, and Ibrahim still answered with 'O my father' and 'peace be upon you'. We stay kind and respectful to our parents, even when we disagree with them, and we make du'a for them.", ar: "سَلَامٌ عَلَيْكَ سَأَسْتَغْفِرُ لَكَ رَبِّي", ref: "Surah Maryam 19:42-47" },
-      quiz: [
-        ["How did Ibrahim begin each sentence to his father?", ["O my father", "Listen to me", "You are wrong", "Hey"], 0],
-        ["What did his father threaten?", ["To stone him", "To give him gold", "To follow him", "Nothing"], 0],
-        ["How did Ibrahim reply to the threat?", ["Peace be upon you, I will ask forgiveness for you", "He threatened him back", "He hit him", "He stayed silent"], 0],
-      ],
     },
     {
       n: 4,
@@ -86,11 +71,6 @@ export const IBRAHIM = {
         { art: "ib-pieces", text: "He broke them into pieces, all except the biggest one, so that they might come back to it.", ayat: ["21:58"] },
         { art: "ib-whodid", text: "The people returned and cried: who has done this to our gods? He must be a wrongdoer! Some said: we heard a young man speak about them. He is called Ibrahim.", ayat: ["21:59", "21:60"] },
       ],
-      quiz: [
-        ["When did Ibrahim go to the idols?", ["When the people went out to their festival", "At night in front of everyone", "Never", "During a storm"], 0],
-        ["Which idol did Ibrahim leave unbroken?", ["The biggest one", "The smallest", "None", "His father's"], 0],
-        ["What did he ask the idols?", ["Won't you eat? Why don't you speak?", "Where is the king?", "Are you tired?", "Nothing"], 0],
-      ],
     },
     {
       n: 5,
@@ -103,11 +83,6 @@ export const IBRAHIM = {
         { art: "ib-headsdown", text: "Then they hung their heads and said: you know very well these cannot speak.", ayat: ["21:65"] },
         { art: "ib-uff", text: "Ibrahim said: then do you worship, instead of Allah, what can't help you at all or harm you? Shame on you, and on what you worship instead of Allah. Will you not use your minds?", ayat: ["21:66", "21:67"] },
         { art: "ib-carve", text: "Do you worship what you carve with your own hands, when Allah created you and what you make?", ayat: ["37:95", "37:96"] },
-      ],
-      quiz: [
-        ["What did Ibrahim tell the people to do?", ["Ask the biggest idol, if it can speak", "Fix the idols", "Run away", "Make new idols"], 0],
-        ["What did the people admit?", ["The idols cannot speak", "The idols were strong", "Ibrahim was lying", "Nothing"], 0],
-        ["Who created the people and what they make?", ["Allah", "The idols", "The king", "Their fathers"], 0],
       ],
     },
     {
@@ -124,11 +99,6 @@ export const IBRAHIM = {
       ],
       game: "words",
       lesson: { text: "When Ibrahim was thrown into the fire, he said 'Hasbunallahu wa ni'mal wakil'. The Prophet ﷺ and his companions said the same when an army gathered against them. Whatever scares you, Allah is enough.", ar: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", ref: "Sahih al-Bukhari 4563 · Surah Al 'Imran 3:173" },
-      quiz: [
-        ["What did Ibrahim say when he was thrown into the fire?", ["Allah is enough for us, and He is the best One to trust", "Help me, people", "Nothing", "I give up"], 0],
-        ["What did Allah command the fire?", ["Be coolness and safety for Ibrahim", "Burn hotter", "Go out forever", "Move away"], 0],
-        ["Who became the losers?", ["Those who wanted to harm Ibrahim", "Ibrahim", "No one", "The fire"], 0],
-      ],
     },
     {
       n: 7,
@@ -140,11 +110,6 @@ export const IBRAHIM = {
         { art: "ib-trick", text: "Ibn Kathir explains that the king meant he could spare one prisoner and kill another, as if that were giving life and death.", hadith: R("Ibn Kathir, Tafsir of 2:258") },
         { art: "ib-west", text: "So Ibrahim said: Allah brings the sun up from the east. So you bring it up from the west!", ayat: ["2:258"] },
         { art: "ib-dumbstruck", text: "The disbeliever was left speechless. And Allah does not guide the wrongdoing people.", ayat: ["2:258"] },
-      ],
-      quiz: [
-        ["What did the king claim?", ["I give life and cause death", "I am a prophet", "I am weak", "Nothing"], 0],
-        ["What did Ibrahim ask the king to do?", ["Bring the sun up from the west", "Build a tower", "Make it rain", "Become king"], 0],
-        ["How did the king react?", ["He was left speechless", "He brought the sun from the west", "He believed", "He laughed"], 0],
       ],
     },
     {
@@ -158,11 +123,6 @@ export const IBRAHIM = {
         { art: "ib-showme", text: "Ibrahim once asked: my Lord, show me how You give life to the dead. Allah said: do you not believe? He said: yes, but so that my heart may be at rest.", ayat: ["2:260"] },
         { art: "ib-birds", text: "Allah told him: take four birds and train them to come to you. Then put a part of them on each hill, and call them. They will come flying to you. And know that Allah is Almighty, Wise.", ayat: ["2:260"] },
         { art: "ib-certain", text: "The Prophet ﷺ said this wasn't doubt. Ibrahim believed. He wanted to see with his own eyes, and grow even more certain.", hadith: H("bukhari", 3372, "Sahih al-Bukhari 3372", "abraham") },
-      ],
-      quiz: [
-        ["Who believed in Ibrahim and travelled with him?", ["His nephew Lut", "The king", "His father", "Nobody"], 0],
-        ["Why did Ibrahim ask to see how Allah gives life?", ["So his heart would be at rest", "Because he didn't believe", "To test Allah", "For fun"], 0],
-        ["How many birds did Allah tell him to take?", ["Four", "Two", "Seven", "Ten"], 0],
       ],
     },
     {
@@ -179,11 +139,6 @@ export const IBRAHIM = {
       ],
       game: "order",
       lesson: { text: "Ibrahim didn't even know who his guests were, and he hurried to give them his best. Generosity to guests is the way of Ibrahim. And even when he heard about a wicked people, his heart was soft, and he pleaded for mercy.", ref: "Surah adh-Dhariyat 51:24-27 · Surah Hud 11:75" },
-      quiz: [
-        ["What did Ibrahim bring for his guests?", ["A fat roasted calf", "Water only", "Nothing", "Bread"], 0],
-        ["Who were the guests really?", ["Angels", "Kings", "Traders", "His family"], 0],
-        ["What good news did Sarah receive?", ["A son, Ishaq, and after him Ya'qub", "Gold", "A house", "Rain"], 0],
-      ],
     },
   ],
   ending: [

@@ -26,11 +26,6 @@ export const ISHAQ = {
         { art: "iq-road", text: "They left home, family and everything they knew, travelling from land to land for the sake of Allah.", ayat: ["21:71"] },
         { art: "iq-waiting", text: "Years passed. Ibrahim grew old, and Sarah grew old, and Allah had not given them a child. Still, they never stopped trusting Him.", hadith: KATHIR },
       ],
-      quiz: [
-        ["Who was Ishaq's mother?", ["Sarah", "Hajar", "Maryam", "Asiyah"], 0],
-        ["How many believers did Ibrahim say there were in that land?", ["Only him and Sarah", "Hundreds", "None", "Everyone"], 0],
-        ["Why did Ibrahim and Sarah leave their home?", ["For the sake of Allah", "For money", "To find a king", "For a holiday"], 0],
-      ],
     },
     {
       n: 2,
@@ -47,11 +42,6 @@ export const ISHAQ = {
       ],
       game: "choice",
       lesson: { text: "When Sarah was trapped and afraid, she didn't panic. She made wudu and prayed, and Allah protected her. When you are scared, turn to prayer first.", ar: "وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ", ref: "Surah al-Baqarah 2:45 · Sahih al-Bukhari 3358" },
-      quiz: [
-        ["What did Sarah do when she was taken to the king?", ["Made wudu and prayed", "Ran away", "Shouted", "Gave up"], 0],
-        ["What happened when the king tried to grab her?", ["Allah seized him", "He succeeded", "He fell asleep", "Nothing"], 0],
-        ["Who did the king give to Sarah?", ["Hajar", "A soldier", "Gold", "A horse"], 0],
-      ],
     },
     {
       n: 3,
@@ -63,11 +53,6 @@ export const ISHAQ = {
         { art: "iq-noteat", text: "But their hands did not reach for the food. Ibrahim felt uneasy, and a little afraid of them.", ayat: ["11:70"] },
         { art: "iq-angels", text: "They said: do not be afraid. We are angels, sent to the people of Lut.", ayat: ["11:70"] },
         { art: "iq-standing", text: "And his wife Sarah was standing nearby, listening.", ayat: ["11:71"] },
-      ],
-      quiz: [
-        ["What did Ibrahim bring his guests?", ["A fat roasted calf", "Only water", "Nothing", "Bread"], 0],
-        ["Why did Ibrahim feel uneasy?", ["The guests did not eat", "They were rude", "They were late", "He was tired"], 0],
-        ["Who were the guests really?", ["Angels", "Traders", "Kings", "Relatives"], 0],
       ],
     },
     {
@@ -85,11 +70,6 @@ export const ISHAQ = {
       ],
       game: "words",
       lesson: { text: "Sarah and Ibrahim waited their whole lives, and Allah answered when they were very old. Nothing is too late or too hard for Allah. Never lose hope in His mercy.", ar: "وَمَن يَقْنَطُ مِن رَّحْمَةِ رَبِّهِ إِلَّا الضَّالُّونَ", ref: "Surah al-Hijr 15:56" },
-      quiz: [
-        ["What good news did Sarah receive?", ["A son, Ishaq, and after him Ya'qub", "Gold", "A palace", "Rain"], 0],
-        ["Why was Sarah amazed?", ["She and Ibrahim were very old", "She didn't like the guests", "It was night", "She was tired"], 0],
-        ["Who loses hope in Allah's mercy, according to Ibrahim?", ["Only those who are astray", "Everyone", "Old people", "Nobody can hope"], 0],
-      ],
     },
     {
       n: 5,
@@ -105,11 +85,6 @@ export const ISHAQ = {
       ],
       game: "words",
       lesson: { text: "Ibrahim's first thought for his children was prayer. The best thing you can ask for your family is that they stay close to Allah.", ar: "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي", ref: "Surah Ibrahim 14:40" },
-      quiz: [
-        ["What kind of boy did the angels promise?", ["A boy full of knowledge", "A strong warrior", "A king", "A merchant"], 0],
-        ["What did Ibrahim ask for his children?", ["To keep up the prayer", "To be rich", "To be famous", "To be tall"], 0],
-        ["Who were Ibrahim's two sons?", ["Isma'il and Ishaq", "Yusuf and Musa", "Hud and Salih", "Nuh and Idris"], 0],
-      ],
     },
     {
       n: 6,
@@ -125,11 +100,6 @@ export const ISHAQ = {
       ],
       game: "sort",
       lesson: { text: "Allah praised Ishaq for doing good, praying, giving and remembering the Hereafter. These are things you can do today, just like a prophet did.", ar: "وَكَانُوا لَنَا عَابِدِينَ", ref: "Surah al-Anbiya 21:73" },
-      quiz: [
-        ["What does Allah call Ishaq?", ["A prophet, one of the righteous", "A king", "A poet", "A trader"], 0],
-        ["What were Ibrahim, Ishaq and Ya'qub described as?", ["Men of strength and vision", "Rich men", "Soldiers", "Farmers"], 0],
-        ["What did they always remember?", ["The Home of the Hereafter", "Their money", "Their houses", "Nothing"], 0],
-      ],
     },
     {
       n: 7,
@@ -142,11 +112,6 @@ export const ISHAQ = {
         { art: "iq-yaqub", text: "And just as the angels had promised Sarah, a grandson was born to the family: Ya'qub, the son of Ishaq.", ayat: ["11:71"] },
         { art: "iq-eachprophet", text: "Allah says: We gave Ibrahim Ishaq and Ya'qub, and We made each of them a prophet.", ayat: ["19:49"] },
         { art: "iq-honour", text: "We gave them of Our mercy, and We made them spoken of with truth and honour.", ayat: ["19:50"] },
-      ],
-      quiz: [
-        ["What was Ibrahim's last advice to his sons?", ["Don't die except as Muslims", "Build a palace", "Become rich", "Leave the land"], 0],
-        ["Who was Ishaq's son?", ["Ya'qub", "Isma'il", "Lut", "Hud"], 0],
-        ["How does Allah say Ibrahim's family is remembered?", ["With truth and honour", "Badly", "Not at all", "As kings"], 0],
       ],
     },
     {
@@ -163,11 +128,6 @@ export const ISHAQ = {
       ],
       game: "order",
       lesson: { text: "Ibrahim, Ishaq and Ya'qub passed their faith from parent to child, generation after generation. One day you will pass it on too. What you learn now is the start of that chain.", ref: "Sahih al-Bukhari 3382 · Surah al-'Ankabut 29:27" },
-      quiz: [
-        ["What did Allah place among Ibrahim's descendants?", ["Prophethood and the Book", "Gold", "Palaces", "Armies"], 0],
-        ["Who did the Prophet ﷺ call 'the noble one, son of the noble one'?", ["Yusuf", "Lut", "Hud", "Idris"], 0],
-        ["Which prophets came from Ishaq's line?", ["Musa, Dawud and 'Isa", "Hud and Salih", "Adam and Nuh", "None"], 0],
-      ],
     },
   ],
   ending: [

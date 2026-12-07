@@ -27,11 +27,6 @@ export const YAQUB = {
         { art: "yq-grandfather", text: "Ya'qub grew up in the home of his father Ishaq, near his grandfather Ibrahim, learning the faith from both of them.", ayat: ["2:132"] },
         { art: "yq-guided", text: "And Allah guided him, as He guided his father and grandfather before him.", ayat: ["6:84"] },
       ],
-      quiz: [
-        ["Who was Ya'qub's father?", ["Ishaq", "Isma'il", "Lut", "Nuh"], 0],
-        ["What was Ya'qub's other name?", ["Isra'il", "Idris", "Hud", "Yunus"], 0],
-        ["Who was told about Ya'qub before he was born?", ["Sarah, his grandmother", "A king", "Nobody", "His brother"], 0],
-      ],
     },
     {
       n: 2,
@@ -44,11 +39,6 @@ export const YAQUB = {
         { art: "yq-twelve", text: "What the Quran does tell us is that Ya'qub had twelve sons. Their families would become the twelve tribes.", ayat: ["7:160"] },
         { art: "yq-yusuf", text: "Two of the youngest were Yusuf and his brother. Ya'qub loved all his children, but Yusuf was special: gentle, honest, and full of light.", ayat: ["12:8"] },
         { art: "yq-home", text: "In time, Ya'qub brought his family back to the land of his fathers, Ibrahim and Ishaq. Allah knows best.", hadith: KATHIR },
-      ],
-      quiz: [
-        ["What did the Prophet ﷺ teach about stories from the People of the Book?", ["Don't believe or deny them", "Believe all of them", "Deny all of them", "Never hear them"], 0],
-        ["How many sons did Ya'qub have?", ["Twelve", "Two", "Seven", "Forty"], 0],
-        ["Which son was especially dear to Ya'qub?", ["Yusuf", "The eldest", "None of them", "Lut"], 0],
       ],
     },
     {
@@ -65,11 +55,6 @@ export const YAQUB = {
       ],
       game: "choice",
       lesson: { text: "Jealousy made Yusuf's brothers plan something terrible. Ya'qub's wisdom was to protect his son, and not to stir up envy. When you are blessed with something, you don't need to show it off.", ref: "Surah Yusuf 12:5" },
-      quiz: [
-        ["What did Yusuf see in his dream?", ["Eleven stars, the sun and the moon bowing", "A ship", "A fire", "A garden"], 0],
-        ["What did Ya'qub tell Yusuf?", ["Don't tell your brothers", "Tell everyone", "Forget it", "Go to the king"], 0],
-        ["Why did the brothers plot against Yusuf?", ["They were jealous", "He was rude", "He stole from them", "No reason"], 0],
-      ],
     },
     {
       n: 4,
@@ -87,11 +72,6 @@ export const YAQUB = {
       ],
       game: "words",
       lesson: { text: "'Beautiful patience' means patience without complaining to people, and without giving up on Allah. Ya'qub's heart was broken, and he still turned only to his Lord.", ar: "فَصَبْرٌ جَمِيلٌ وَاللَّهُ الْمُسْتَعَانُ", ref: "Surah Yusuf 12:18" },
-      quiz: [
-        ["What did Ya'qub fear when the brothers asked to take Yusuf?", ["A wolf", "A storm", "A king", "Nothing"], 0],
-        ["How did Ya'qub know the brothers were lying?", ["The bloody shirt wasn't torn", "Yusuf came back", "An angel told him", "He didn't know"], 0],
-        ["What did Ya'qub say?", ["Patience is beautiful", "I will punish you", "I don't care", "Find another son"], 0],
-      ],
     },
     {
       n: 5,
@@ -108,11 +88,6 @@ export const YAQUB = {
       ],
       game: "choice",
       lesson: { text: "Ya'qub took care, getting a promise and giving advice, and then he trusted Allah. Do your part, then leave the result to Allah. That is tawakkul.", ar: "عَلَيْهِ تَوَكَّلْتُ", ref: "Surah Yusuf 12:67" },
-      quiz: [
-        ["Why did the brothers go to Egypt?", ["To buy grain in the famine", "To find Yusuf", "To see the pyramids", "For a holiday"], 0],
-        ["Who did Ya'qub say is the best protector?", ["Allah", "The brothers", "The king", "Himself"], 0],
-        ["What did Ya'qub advise when entering the city?", ["Enter by different gates", "Run in together", "Go at night", "Don't go in"], 0],
-      ],
     },
     {
       n: 6,
@@ -128,11 +103,6 @@ export const YAQUB = {
       ],
       game: "words",
       lesson: { text: "Ya'qub cried, and that's okay. Prophets cried. But he took his sadness to Allah, not to complaining about Allah. When you are sad, tell Allah everything.", ar: "إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ", ref: "Surah Yusuf 12:86" },
-      quiz: [
-        ["What happened to Ya'qub's eyes?", ["They went white from weeping", "Nothing", "They shone", "He closed them"], 0],
-        ["Who did Ya'qub complain to?", ["Only to Allah", "To the king", "To everyone", "To nobody"], 0],
-        ["Is it wrong to cry when you are sad?", ["No, prophets cried too", "Yes, always", "Only for adults", "Only at night"], 0],
-      ],
     },
     {
       n: 7,
@@ -150,11 +120,6 @@ export const YAQUB = {
       ],
       game: "sort",
       lesson: { text: "After decades of waiting, Ya'qub still said: never lose hope in Allah's mercy. And then, in one moment, everything he had lost came back. Keep hoping, keep making du'a.", ar: "وَلَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ", ref: "Surah Yusuf 12:87" },
-      quiz: [
-        ["What did Ya'qub tell his sons to do?", ["Search for Yusuf and never lose hope", "Give up", "Stay home", "Forget Yusuf"], 0],
-        ["What did Ya'qub smell from far away?", ["The scent of Yusuf", "Rain", "Food", "Flowers"], 0],
-        ["What happened when the shirt was laid on his face?", ["His sight came back", "Nothing", "He fell asleep", "He cried"], 0],
-      ],
     },
     {
       n: 8,
@@ -167,11 +132,6 @@ export const YAQUB = {
         { art: "yq-meaning", text: "Yusuf said: O my father, this is the meaning of my dream from long ago. My Lord has made it come true.", ayat: ["12:100"] },
         { art: "yq-kind", text: "He was kind to me when He took me out of prison, and brought you here from the desert, after Shaytan had caused trouble between me and my brothers. My Lord is gentle in what He wills.", ayat: ["12:100"] },
         { art: "yq-together", text: "Eleven brothers, a mother and a father. Eleven stars, the sun and the moon. A family broken for years, together again.", ayat: ["12:4"] },
-      ],
-      quiz: [
-        ["Where did Ya'qub's family go to live?", ["Egypt", "Makkah", "Babylon", "Yemen"], 0],
-        ["What did Yusuf say when they bowed?", ["This is the meaning of my dream", "Stand up", "Go away", "Nothing"], 0],
-        ["Who did Yusuf blame for the trouble with his brothers?", ["Shaytan", "His father", "Allah", "Nobody"], 0],
       ],
     },
     {
@@ -188,11 +148,6 @@ export const YAQUB = {
       ],
       game: "order",
       lesson: { text: "Of all the things Ya'qub could have asked his children at the end, he asked only one: what will you worship after me? Our faith is the most precious thing we pass on.", ar: "مَا تَعْبُدُونَ مِن بَعْدِي", ref: "Surah al-Baqarah 2:133" },
-      quiz: [
-        ["What did Ya'qub ask his sons before he died?", ["What will you worship after me?", "Where is my money?", "Who will be king?", "Nothing"], 0],
-        ["What did his sons answer?", ["Your God, the God of Ibrahim, Isma'il and Ishaq", "We don't know", "The idols", "Nothing"], 0],
-        ["What was his last advice?", ["Don't die except as Muslims", "Become rich", "Return to Harran", "Forget Yusuf"], 0],
-      ],
     },
   ],
   ending: [

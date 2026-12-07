@@ -25,11 +25,6 @@ export const NUH = {
         { art: "darkness", text: "This was the first time that worship was given to something other than Allah on the earth. One small step, then another, and the people had drifted far away.", ayat: [] },
         { art: "idolnames", text: "Allah later named these same idols in the Quran, as Nuh's people clung to them.", ayat: ["71:23"] },
       ],
-      quiz: [
-        ["Who were Wadd, Suwa', Yaghuth, Ya'uq and Nasr at first?", ["Kings", "Righteous men", "Angels", "Animals"], 1],
-        ["Why were the statues first made?", ["To worship them", "To remember the righteous men", "To sell them", "To scare people"], 1],
-        ["When did people start worshipping the statues?", ["Straight away", "After knowledge was forgotten", "Never", "In the time of Musa"], 1],
-      ],
     },
     {
       n: 2,
@@ -42,11 +37,6 @@ export const NUH = {
         { art: "firstmsg", text: "Nuh was the first of the messengers Allah sent to the people of the earth. On the Day of Judgment, people will come to him and call him by this.", hadith: H("bukhari", 3340, "Sahih al-Bukhari 3340", "first") },
         { art: "trust", text: "I am a trustworthy messenger to you, he said. I ask you for no payment. My reward is only from the Lord of the worlds.", ayat: ["26:107", "26:108", "26:109"] },
         { art: "forgive", text: "If you obey, he promised, Allah will forgive your sins and give you time until an appointed term.", ayat: ["71:4"] },
-      ],
-      quiz: [
-        ["What did Nuh call his people to?", ["Worship the statues", "Worship Allah alone", "Build a city", "Leave their land"], 1],
-        ["What payment did Nuh ask for?", ["Gold", "Land", "None: his reward is from Allah", "A palace"], 2],
-        ["Nuh was the first of the…", ["Kings", "Messengers sent to the people of the earth", "Builders", "Angels"], 1],
       ],
     },
     {
@@ -64,11 +54,6 @@ export const NUH = {
       ],
       game: "signs",
       lesson: {"text": "Nuh pointed his people to the rain, the rivers, the sun and the moon. Everything around you is a sign pointing to Allah. And asking Allah's forgiveness brings blessings down.", "ar": "اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا", "ref": "Surah Nuh 71:10-16"},
-      quiz: [
-        ["What did his people do when Nuh called them?", ["Listened carefully", "Put their fingers in their ears", "Became Muslim", "Built a mosque"], 1],
-        ["What did Nuh say would come if they asked for forgiveness?", ["Rain, wealth, children, gardens and rivers", "Nothing", "A storm", "Darkness"], 0],
-        ["In Surah Nuh, what did Allah make the sun?", ["A lamp", "A stone", "A mirror", "A star"], 0],
-      ],
     },
     {
       n: 4,
@@ -81,11 +66,6 @@ export const NUH = {
         { art: "notreasures", text: "I do not say that I have the treasures of Allah, nor that I know the unseen, nor that I am an angel.", ayat: ["11:31"] },
         { art: "error", text: "They said: we see you in clear error. He answered: O my people, there is no error in me. I am a messenger from the Lord of the worlds.", ayat: ["7:60", "7:61"] },
         { art: "madman", text: "They denied him, called him a madman, and he was driven back with threats.", ayat: ["54:9"] },
-      ],
-      quiz: [
-        ["What did the chiefs say about those who followed Nuh?", ["They were the lowest of them", "They were kings", "They were angels", "Nothing"], 0],
-        ["Did Nuh drive away the poor believers?", ["Yes", "No, never", "Only some", "He asked them to leave"], 1],
-        ["What did Nuh say he did NOT have?", ["The treasures of Allah, or knowledge of the unseen", "A family", "Faith", "A voice"], 0],
       ],
     },
     {
@@ -102,11 +82,6 @@ export const NUH = {
       ],
       game: "steady",
       lesson: {"text": "Nuh called his people for 950 years and never gave up. Our job is to keep doing what is right. The results are in Allah's hands.", "ref": "Surah al-'Ankabut 29:14"},
-      quiz: [
-        ["How long did Nuh call his people?", ["50 years", "950 years", "10 years", "100 years"], 1],
-        ["What did his people say to each other?", ["Let us follow Nuh", "Never leave your gods", "Let us build a ship", "Let us pray"], 1],
-        ["What did Allah reveal to Nuh?", ["Many more will believe", "None will believe except those who already have", "Leave the city", "Stop calling"], 1],
-      ],
     },
     {
       n: 6,
@@ -119,11 +94,6 @@ export const NUH = {
         { art: "forgiveme", text: "My Lord, forgive me and my parents, and whoever enters my house as a believer, and the believing men and believing women.", ayat: ["71:28"] },
         { art: "answered", text: "Nuh had called upon Us, Allah says, and how excellent We are as the One who answers.", ayat: ["37:75"] },
         { art: "saved", text: "Allah answered him, and saved him and his family from the great distress.", ayat: ["21:76"] },
-      ],
-      quiz: [
-        ["What did Nuh say in his du'a in Surah al-Qamar?", ["I am overpowered, so help me", "Give me wealth", "Make me a king", "I give up"], 0],
-        ["Who did Nuh ask Allah to forgive in Surah Nuh?", ["Only himself", "Himself, his parents and the believers", "His enemies", "No one"], 1],
-        ["How did Allah describe Himself after Nuh's du'a?", ["The most excellent One who answers", "Far away", "Silent", "Angry"], 0],
       ],
     },
     {
@@ -140,11 +110,6 @@ export const NUH = {
       ],
       game: "pairs",
       lesson: {"text": "Nuh built the ark while the chiefs laughed at him. Do what Allah asks even when people mock you. They mocked the ark, and the ark is what saved.", "ref": "Surah Hud 11:38"},
-      quiz: [
-        ["Who told Nuh how to build the ship?", ["His people", "Allah, by inspiration", "The chiefs", "No one"], 1],
-        ["What did the chiefs do when they passed by the ship?", ["Helped him", "Mocked him", "Prayed", "Bought it"], 1],
-        ["How many of each kind of animal went aboard?", ["One", "Two: a male and a female", "Ten", "None"], 1],
-      ],
     },
     {
       n: 8,
@@ -160,11 +125,6 @@ export const NUH = {
       ],
       game: "order",
       lesson: {"text": "Nuh's son ran to a mountain instead of answering his father's call. Nothing can protect us from Allah's decree except His mercy, so hold on to it.", "ar": "لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا مَن رَّحِمَ", "ref": "Surah Hud 11:43"},
-      quiz: [
-        ["What did Nuh say as they boarded?", ["Hurry up", "In the name of Allah is its sailing and its anchoring", "Goodbye", "Nothing"], 1],
-        ["Where did Nuh's son say he would take refuge?", ["On a mountain", "In the ark", "In a cave", "In a tower"], 0],
-        ["What were the waves like?", ["Small ripples", "Like mountains", "Like a river", "There were no waves"], 1],
-      ],
     },
     {
       n: 9,
@@ -178,11 +138,6 @@ export const NUH = {
         { art: "refuge", text: "Nuh turned back at once: My Lord, I seek refuge in You from asking You about what I have no knowledge of. Unless You forgive me and have mercy on me, I will be among the losers.", ayat: ["11:47"] },
         { art: "descend", text: "It was said: O Nuh, go down in peace from Us, with blessings on you and on the nations that will come from those with you.", ayat: ["11:48"] },
         { art: "sign", text: "Allah left it as a sign. Then is there anyone who will take heed?", ayat: ["54:15"] },
-      ],
-      quiz: [
-        ["Where did the ark come to rest?", ["On al-Judi", "In Makkah", "On the moon", "In the sea"], 0],
-        ["Why was Nuh's son not of his family, as Allah said?", ["He lived far away", "His deeds were not righteous", "He was too young", "He was a king"], 1],
-        ["How did Nuh go down from the ark?", ["In peace and with blessings", "In fear", "Alone", "He stayed in it"], 0],
       ],
     },
   ],
