@@ -18,7 +18,7 @@ export default function Duas() {
   return (
     <section className="ws">
       <PageHero kicker="Duas" title="Duas & Adhkar" arabic="الأذكار والأدعية">
-        From Hisn al-Muslim, each with its source. Tap the counter for each one; counts save automatically and reset each new day.
+        From Hisn al-Muslim, each with its source. Tap the counter for each one; counts save automatically and start fresh each new day.
       </PageHero>
       <nav className="ws-tabs anim-up" style={{ "--d": "60ms" }} aria-label="Adhkar sets">
         {SETS.map((s) => (
@@ -71,10 +71,12 @@ function SetView() {
       updateProgress((p) => ({
         ...p,
         dhikr_daily_counters: { ...p.dhikr_daily_counters, [`${set.id}_completed`]: true },
+        // Finishing the morning adhkar also ticks it on the Sunnah page.
+        completed_sunnah_ids: set.id === "morning" ? [...new Set([...(p.completed_sunnah_ids || []), "morning-adhkar"])] : p.completed_sunnah_ids,
       }));
+      if (set.id === "morning") xp.claim("sunnah:morning-adhkar");
     }
   };
-  const resetSet = () => set.items.forEach((it) => setCount(it.id, 0));
 
   return (
     <div key={set.id} className="ws-set">
@@ -98,15 +100,14 @@ function SetView() {
       {all && <p className="ws-done pop">MashaAllah, you've completed the {set.label.toLowerCase()} adhkar today! 🌟</p>}
 
       {set.items.map((it, i) => (
-        <DhikrCard key={it.id} item={it} n={counts[it.id] || 0} onTap={() => tap(it)} onReset={() => setCount(it.id, 0)} delay={i} />
+        <DhikrCard key={it.id} item={it} n={counts[it.id] || 0} onTap={() => tap(it)} delay={i} />
       ))}
-      <button type="button" className="btn btn-ghost" onClick={resetSet}>Reset this set</button>
       <p className="muted small ws-credit">Selected from Hisn al-Muslim (Fortress of the Muslim). Sources are given on each card.</p>
     </div>
   );
 }
 
-function DhikrCard({ item, n, onTap, onReset, delay }) {
+function DhikrCard({ item, n, onTap, delay }) {
   const complete = n >= item.count;
   return (
     <article className={"card dhikr anim-up" + (complete ? " complete" : "")} style={{ "--d": `${80 + delay * 50}ms` }}>
@@ -121,7 +122,6 @@ function DhikrCard({ item, n, onTap, onReset, delay }) {
       <div className="dhikr-foot">
         <span className="muted small">{item.source}</span>
         <div className="dhikr-actions">
-          {n > 0 && <button type="button" className="link-btn small" onClick={onReset}>Reset</button>}
           <button
             type="button"
             className={"counter" + (complete ? " full" : "")}
@@ -191,7 +191,6 @@ function Tasbih() {
               <option value={0}>No target</option>
             </select>
           </label>
-          <button type="button" className="link-btn small" onClick={() => setCount(key, 0)}>Reset</button>
         </div>
         <p className="muted small">All-time tasbih count: {total.toLocaleString("en")}</p>
       </div>
