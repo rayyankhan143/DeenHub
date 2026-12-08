@@ -1,3 +1,4 @@
+import { HeartButton } from "../state/bookmarks.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { cleanTranslation, getChapters, getJuzs, getTranslations, loadVerses, FALLBACK_TRANSLATIONS } from "./api.js";
@@ -256,6 +257,13 @@ function ReaderInner({ kind, id }) {
                     <button type="button" className="q-key" onClick={() => copyLink(v.verse_key)} title="Copy a link to this ayah">
                       <LinkIcon /> {copied === v.verse_key ? "Link copied" : v.verse_key}
                     </button>
+                    <span className="q-bar-right">
+                    <HeartButton
+                      kind="ayah"
+                      refId={v.verse_key}
+                      label={`${ch?.name_simple || "Surah " + c} ${v.verse_key}`}
+                      link={`/quran/${c}#${anchor(v.verse_key)}`}
+                    />
                     <button
                       type="button"
                       className="q-ayah-play"
@@ -264,6 +272,7 @@ function ReaderInner({ kind, id }) {
                     >
                       {playing && rec.playing ? <PauseIcon width={15} height={15} /> : <PlayIcon width={15} height={15} />}
                     </button>
+                    </span>
                   </div>
                   <p className="arabic q-ar" lang="ar">
                     {v.text_uthmani} <span className="q-end" aria-label={`ayah ${n}`}>{n.toLocaleString("ar-EG")}</span>
