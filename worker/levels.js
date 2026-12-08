@@ -43,8 +43,7 @@ async function canSee(env, viewer, ownerId) {
   } catch { /* column not there yet: everyone is public */ }
   if (vis === "public") return true;
   try {
-    const fam = await env.DB.prepare("SELECT 1 FROM family_links WHERE (user_id = ? AND member_id = ?) OR (user_id = ? AND member_id = ?)")
-      .bind(ownerId, viewer.id, viewer.id, ownerId).first();
+    const fam = await env.DB.prepare("SELECT 1 FROM family_links WHERE user_id = ? AND member_id = ?").bind(ownerId, viewer.id).first();
     if (fam) return true;
   } catch { /* no family table yet */ }
   if (vis !== "friends") return false;

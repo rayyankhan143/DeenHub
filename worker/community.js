@@ -36,7 +36,45 @@ export const COMMUNITY_TABLES = [
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE INDEX IF NOT EXISTS messages_conv ON messages (conversation_id, id)`,
+  // user_id lets member_id always see their profile, whatever their privacy setting.
+  `CREATE TABLE IF NOT EXISTS family_links (
+    user_id INTEGER NOT NULL,
+    member_id INTEGER NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, member_id)
+  )`,
 ];
+
+// Profile columns on users (added with ALTER TABLE in worker/index.js).
+export const COMMUNITY_COLUMNS = [
+  "ALTER TABLE users ADD COLUMN about TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE users ADD COLUMN city TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE users ADD COLUMN city_key TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE users ADD COLUMN profile_visibility TEXT NOT NULL DEFAULT 'public'",
+  "CREATE INDEX IF NOT EXISTS users_city_xp ON users (city_key, xp)",
+];
+
+const VISIBILITY = ["public", "friends", "private"];
+
+// Same city however it's typed: "  New  York " = "new york", "Zürich" = "zurich".
+export const cityKey = (c) => String(c || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
+
+// "About me" must not share personal details: contacts, socials, addresses, school.
+const PERSONAL_WORDS = ["snapchat", "snap", "sc", "insta", "instagram", "ig", "whatsapp", "telegram", "tiktok", "facebook", "fb", "discord", "twitter", "kik", "wechat", "skype", "youtube", "onlyfans", "address", "street", "st", "road", "rd", "avenue", "ave", "apartment", "apt", "postcode", "zipcode", "zip", "pincode"];
+const PERSONAL_PHRASES = ["my number", "phone number", "call me", "text me", "dm me", "message me", "add me on", "follow me", "i live at", "i live on", "my school", "i go to school", "my address", "my age is", "years old", "born on", "meet up", "meet me"];
+export function personalInfo(text) {
+  const t = String(text).toLowerCase();
+  if (/[a-z0-9._%+-]+\s*(@|\(at\)|\[at\])\s*[a-z0-9-]+\s*(\.|dot)\s*[a-z]{2,}/.test(t)) return "an email address";
+  if (/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|me|co|ly|gg|uk|pk|in)\b)/.test(t)) return "a link";
+  if ((t.replace(/[^0-9]/g, "").length >= 6) || /\d[\d\s().-]{5,}\d/.test(t)) return "a phone number or long number";
+  if (/(^|\s)@[a-z0-9_.]{2,}/.test(t)) return "a social media handle";
+  const words = t.split(/[^a-z]+/).filter(Boolean);
+  const w = words.find((x) => PERSONAL_WORDS.includes(x));
+  if (w) return `"${w}"`;
+  const p = PERSONAL_PHRASES.find((x) => t.replace(/\s+/g, " ").includes(x));
+  if (p) return `"${p}"`;
+  return null;
+}
 
 // Severe words only. Matched as whole words, after removing common disguises.
 const BLOCKED = ["fuck", "fucking", "fucker", "motherfucker", "cunt", "nigger", "nigga", "faggot", "fag", "retard", "whore", "slut", "bitch", "bastard", "dick", "cock", "pussy", "kike", "spic", "chink", "paki", "rape", "rapist"];
@@ -65,12 +103,68 @@ export function communityRoutes({ json, readJson, currentUser }) {
     return env.DB.prepare("SELECT c.* FROM conversations c JOIN conversation_members m ON m.conversation_id = c.id WHERE c.id = ? AND m.user_id = ?").bind(conv, user).first();
   }
 
+  // Who the viewer may see: friends, and people who added the viewer as family.
+  async function circle(env, me) {
+    const [{ results: f }, { results: fam }] = await env.DB.batch([
+      env.DB.prepare("SELECT CASE WHEN user_id = ? THEN friend_id ELSE user_id END AS id FROM friendships WHERE status = 'accepted' AND (user_id = ? OR friend_id = ?)").bind(me.id, me.id, me.id),
+      env.DB.prepare("SELECT user_id AS id FROM family_links WHERE member_id = ?").bind(me.id),
+    ]);
+    return { me, friends: new Set(f.map((r) => r.id)), family: new Set(fam.map((r) => r.id)) };
+  }
+  // Can the viewer see this person's XP, stats and about me?
+  function canSee(c, u) {
+    if (u.id === c.me.id || c.me.role === "admin" || c.family.has(u.id)) return true;
+    const v = u.profile_visibility || "public";
+    return v === "public" || (v === "friends" && c.friends.has(u.id));
+  }
+  // Leaderboard row: people who keep their profile hidden still count, but anonymously.
+  const row = (c, u, rank) => (canSee(c, u)
+    ? { rank, id: u.id, name: u.name, xp: u.xp, deen_id: deenId(u.id) }
+    : { rank, id: null, name: "Hidden member", xp: u.xp, hidden: true });
+
   // ---------- leaderboard, search, profiles ----------
+  // World, or the viewer's own city. There is deliberately no way to ask for another city.
   async function leaderboard(request, env) {
-    const [, err] = await auth(request, env);
+    const [me, err] = await auth(request, env);
     if (err) return err;
-    const { results } = await env.DB.prepare("SELECT id, name, xp FROM users WHERE COALESCE(is_locked, 0) = 0 ORDER BY xp DESC, id ASC LIMIT 50").all();
-    return json({ top: results.map((u, i) => ({ rank: i + 1, id: u.id, name: u.name, xp: u.xp, deen_id: deenId(u.id) })) });
+    const scope = q(request, "scope") === "city" ? "city" : "world";
+    const mine = await env.DB.prepare("SELECT id, xp, city, city_key FROM users WHERE id = ?").bind(me.id).first();
+    if (scope === "city" && !mine.city_key) return json({ scope, needs_city: true, top: [] });
+    const where = "COALESCE(is_locked, 0) = 0" + (scope === "city" ? " AND city_key = ?" : "");
+    const args = scope === "city" ? [mine.city_key] : [];
+    const [{ results }, myRank, total] = await env.DB.batch([
+      env.DB.prepare(`SELECT id, name, xp, profile_visibility FROM users WHERE ${where} ORDER BY xp DESC, id ASC LIMIT 50`).bind(...args),
+      env.DB.prepare(`SELECT COUNT(*) + 1 AS n FROM users WHERE ${where} AND (xp > ? OR (xp = ? AND id < ?))`).bind(...args, mine.xp, mine.xp, me.id),
+      env.DB.prepare(`SELECT COUNT(*) AS n FROM users WHERE ${where}`).bind(...args),
+    ]);
+    const c = await circle(env, me);
+    return json({
+      scope,
+      city: scope === "city" ? mine.city : undefined,
+      total: total.results[0].n,
+      me: { rank: myRank.results[0].n, xp: mine.xp },
+      top: results.map((u, i) => row(c, u, i + 1)),
+    });
+  }
+
+  // A chat group's own leaderboard (members only).
+  async function groupBoard(request, env) {
+    const [me, err] = await auth(request, env);
+    if (err) return err;
+    const g = await member(env, Number(q(request, "id")), me.id);
+    if (!g || g.kind !== "group") return json({ error: "Group not found." }, 404);
+    const { results } = await env.DB.prepare("SELECT u.id, u.name, u.xp, u.profile_visibility FROM conversation_members cm JOIN users u ON u.id = cm.user_id WHERE cm.conversation_id = ? ORDER BY u.xp DESC, u.id ASC").bind(g.id).all();
+    const c = await circle(env, me);
+    // Members already know each other's names; only XP is hidden for private profiles.
+    const shown = results.filter((u) => canSee(c, u));
+    const hidden = results.filter((u) => !canSee(c, u));
+    return json({
+      group: { id: g.id, name: g.name },
+      top: [
+        ...shown.map((u, i) => ({ rank: i + 1, id: u.id, name: u.name, xp: u.xp, deen_id: deenId(u.id) })),
+        ...hidden.map((u) => ({ rank: null, id: u.id, name: u.name, xp: null, hidden: true, deen_id: deenId(u.id) })),
+      ],
+    });
   }
 
   async function search(request, env) {
@@ -80,33 +174,84 @@ export function communityRoutes({ json, readJson, currentUser }) {
     if (term.length < 2) return json({ users: [] });
     const m = /^dh-?(\d+)$/i.exec(term);
     const { results } = m
-      ? await env.DB.prepare("SELECT id, name, xp FROM users WHERE id = ? AND id != ?").bind(Number(m[1]), me.id).all()
-      : await env.DB.prepare("SELECT id, name, xp FROM users WHERE name LIKE ? AND id != ? AND COALESCE(is_locked,0) = 0 ORDER BY xp DESC LIMIT 20").bind(`%${term}%`, me.id).all();
-    return json({ users: results.map((u) => ({ ...u, deen_id: deenId(u.id) })) });
+      ? await env.DB.prepare("SELECT id, name, xp, profile_visibility FROM users WHERE id = ? AND id != ?").bind(Number(m[1]), me.id).all()
+      : await env.DB.prepare("SELECT id, name, xp, profile_visibility FROM users WHERE name LIKE ? AND id != ? AND COALESCE(is_locked,0) = 0 ORDER BY name LIMIT 20").bind(`%${term}%`, me.id).all();
+    const c = await circle(env, me);
+    return json({ users: results.map((u) => ({ id: u.id, name: u.name, xp: canSee(c, u) ? u.xp : null, deen_id: deenId(u.id) })) });
   }
 
   async function profile(request, env) {
     const [me, err] = await auth(request, env);
     if (err) return err;
-    const id = Number(q(request, "id"));
-    const u = await env.DB.prepare("SELECT id, name, xp, created_at FROM users WHERE id = ?").bind(id).first();
+    const id = Number(q(request, "id")) || me.id;
+    const u = await env.DB.prepare("SELECT id, name, xp, created_at, about, city, profile_visibility FROM users WHERE id = ?").bind(id).first();
     if (!u) return json({ error: "That profile doesn't exist." }, 404);
+    const c = await circle(env, me);
+    const rel = await env.DB.prepare("SELECT user_id, status FROM friendships WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)").bind(me.id, id, id, me.id).first();
+    const base = {
+      id: u.id, name: u.name, joined: u.created_at, deen_id: deenId(u.id),
+      relation: id === me.id ? "me" : !rel ? "none" : rel.status === "accepted" ? "friends" : rel.user_id === me.id ? "sent" : "received",
+      is_family: c.family.has(u.id), // the viewer is in this person's family
+      // LEVEL HOOK: level frame, title and chosen cosmetics come from the rewards
+      // feature (GET /api/rewards/of?id=N); the page draws them around the avatar.
+    };
+    if (!canSee(c, u)) return json({ profile: { ...base, locked: true, visibility: u.profile_visibility } });
     const [rank, certs, wins, played, friends] = await env.DB.batch([
-      env.DB.prepare("SELECT COUNT(*) + 1 AS n FROM users WHERE xp > ?").bind(u.xp),
+      env.DB.prepare("SELECT COUNT(*) + 1 AS n FROM users WHERE xp > ? AND COALESCE(is_locked, 0) = 0").bind(u.xp),
       env.DB.prepare("SELECT title, detail, rank, issued_at FROM certificates WHERE user_id = ? ORDER BY id DESC LIMIT 20").bind(id),
       env.DB.prepare("SELECT COUNT(*) AS n FROM competition_results WHERE user_id = ? AND rank <= 3").bind(id),
       env.DB.prepare("SELECT COUNT(*) AS n FROM competition_attempts WHERE user_id = ?").bind(id),
       env.DB.prepare("SELECT COUNT(*) AS n FROM friendships WHERE status = 'accepted' AND (user_id = ? OR friend_id = ?)").bind(id, id),
     ]);
-    const rel = await env.DB.prepare("SELECT user_id, status FROM friendships WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)").bind(me.id, id, id, me.id).first();
-    return json({
-      profile: {
-        id: u.id, name: u.name, xp: u.xp, joined: u.created_at, deen_id: deenId(u.id),
-        rank: rank.results[0].n, wins: wins.results[0].n, competitions: played.results[0].n, friends: friends.results[0].n,
-        certificates: certs.results,
-        relation: id === me.id ? "me" : !rel ? "none" : rel.status === "accepted" ? "friends" : rel.user_id === me.id ? "sent" : "received",
-      },
-    });
+    const p = {
+      ...base, xp: u.xp, about: u.about || "", visibility: u.profile_visibility || "public",
+      rank: rank.results[0].n, wins: wins.results[0].n, competitions: played.results[0].n, friends: friends.results[0].n,
+      certificates: certs.results,
+    };
+    if (id === me.id) {
+      // Only the owner sees their city and family list.
+      const { results: fam } = await env.DB.prepare("SELECT u.id, u.name FROM family_links f JOIN users u ON u.id = f.member_id WHERE f.user_id = ? ORDER BY u.name").bind(me.id).all();
+      p.city = u.city || "";
+      p.family = fam.map((f) => ({ ...f, deen_id: deenId(f.id) }));
+    }
+    return json({ profile: p });
+  }
+
+  async function updateProfile(request, env) {
+    const [me, err] = await auth(request, env);
+    if (err) return err;
+    const b = (await readJson(request)) || {};
+    const about = String(b.about ?? "").replace(/\s+/g, " ").trim();
+    const city = String(b.city ?? "").replace(/\s+/g, " ").trim();
+    const visibility = VISIBILITY.includes(b.visibility) ? b.visibility : "public";
+    if (about.length > 200) return json({ error: "Keep your About me to 200 letters." }, 400);
+    if (hasProfanity(about)) return json({ error: "Please remove the bad language from your About me." }, 400);
+    const found = personalInfo(about);
+    if (found) return json({ error: `For your safety, About me can't include ${found}. Share personal details only with people you know.`, code: "personal" }, 400);
+    if (city.length > 60 || hasProfanity(city) || /\d{3,}/.test(city)) return json({ error: "Please type just your city's name." }, 400);
+    await env.DB.prepare("UPDATE users SET about = ?, city = ?, city_key = ?, profile_visibility = ? WHERE id = ?").bind(about, city, cityKey(city), visibility, me.id).run();
+    return json({ ok: true });
+  }
+
+  // ---------- family: people who can always see your profile ----------
+  async function addFamily(request, env) {
+    const [me, err] = await auth(request, env);
+    if (err) return err;
+    const id = Number((await readJson(request))?.user_id);
+    if (!id || id === me.id) return json({ error: "Pick someone else." }, 400);
+    if (!(await areFriends(env, me.id, id))) return json({ error: "Add them as a friend first, then you can add them to your family." }, 403);
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM family_links WHERE user_id = ?").bind(me.id).first();
+    if (n.n >= 20) return json({ error: "Your family list is full (20 people)." }, 400);
+    await env.DB.prepare("INSERT OR IGNORE INTO family_links (user_id, member_id) VALUES (?, ?)").bind(me.id, id).run();
+    return json({ ok: true });
+  }
+
+  async function removeFamily(request, env) {
+    const [me, err] = await auth(request, env);
+    if (err) return err;
+    const id = Number((await readJson(request))?.user_id);
+    await env.DB.prepare("DELETE FROM family_links WHERE user_id = ? AND member_id = ?").bind(me.id, id).run();
+    return json({ ok: true });
   }
 
   // ---------- friends ----------
@@ -114,11 +259,12 @@ export function communityRoutes({ json, readJson, currentUser }) {
     const [me, err] = await auth(request, env);
     if (err) return err;
     const { results } = await env.DB.prepare(
-      `SELECT f.user_id, f.friend_id, f.status, u.id, u.name, u.xp FROM friendships f
+      `SELECT f.user_id, f.friend_id, f.status, u.id, u.name, u.xp, u.profile_visibility FROM friendships f
          JOIN users u ON u.id = CASE WHEN f.user_id = ? THEN f.friend_id ELSE f.user_id END
         WHERE f.user_id = ? OR f.friend_id = ? ORDER BY u.name`
     ).bind(me.id, me.id, me.id).all();
-    const shape = (r) => ({ id: r.id, name: r.name, xp: r.xp, deen_id: deenId(r.id) });
+    const c = await circle(env, me);
+    const shape = (r) => ({ id: r.id, name: r.name, xp: r.status === "accepted" && canSee(c, r) ? r.xp : null, deen_id: deenId(r.id) });
     return json({
       me: { deen_id: deenId(me.id) },
       friends: results.filter((r) => r.status === "accepted").map(shape),
@@ -157,7 +303,10 @@ export function communityRoutes({ json, readJson, currentUser }) {
     const [me, err] = await auth(request, env);
     if (err) return err;
     const id = Number((await readJson(request))?.user_id);
-    await env.DB.prepare("DELETE FROM friendships WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)").bind(me.id, id, id, me.id).run();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM friendships WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)").bind(me.id, id, id, me.id),
+      env.DB.prepare("DELETE FROM family_links WHERE (user_id = ? AND member_id = ?) OR (user_id = ? AND member_id = ?)").bind(me.id, id, id, me.id),
+    ]);
     return json({ ok: true });
   }
 
@@ -239,7 +388,7 @@ export function communityRoutes({ json, readJson, currentUser }) {
       after
         ? env.DB.prepare("SELECT m.*, u.name FROM messages m JOIN users u ON u.id = m.user_id WHERE m.conversation_id = ? AND m.id > ? ORDER BY m.id LIMIT 200").bind(conv, after)
         : env.DB.prepare("SELECT * FROM (SELECT m.*, u.name FROM messages m JOIN users u ON u.id = m.user_id WHERE m.conversation_id = ? ORDER BY m.id DESC LIMIT 200) ORDER BY id").bind(conv),
-      env.DB.prepare("SELECT u.id, u.name, u.xp, cm.last_read_id FROM conversation_members cm JOIN users u ON u.id = cm.user_id WHERE cm.conversation_id = ? ORDER BY u.name").bind(conv),
+      env.DB.prepare("SELECT u.id, u.name, u.xp, u.profile_visibility, cm.last_read_id FROM conversation_members cm JOIN users u ON u.id = cm.user_id WHERE cm.conversation_id = ? ORDER BY u.name").bind(conv),
     ]);
     const maxId = msgs.length ? msgs[msgs.length - 1].id : 0;
     if (maxId) await env.DB.prepare("UPDATE conversation_members SET last_read_id = MAX(last_read_id, ?) WHERE conversation_id = ? AND user_id = ?").bind(maxId, conv, me.id).run();
@@ -248,9 +397,10 @@ export function communityRoutes({ json, readJson, currentUser }) {
       ? await env.DB.prepare("SELECT id, body, edited, deleted FROM messages WHERE conversation_id = ? AND id <= ? AND (edited = 1 OR deleted = 1) ORDER BY id DESC LIMIT 200").bind(conv, after).all()
       : { results: [] };
     const other = members.filter((m) => m.id !== me.id);
+    const circ = await circle(env, me);
     return json({
       conversation: { id: c.id, kind: c.kind, title: c.kind === "dm" ? other[0]?.name || "Chat" : c.name, created_by: c.created_by },
-      members: members.map((m) => ({ id: m.id, name: m.name, xp: m.xp, deen_id: deenId(m.id) })),
+      members: members.map((m) => ({ id: m.id, name: m.name, xp: canSee(circ, m) ? m.xp : null, deen_id: deenId(m.id) })),
       // The newest message everyone else has read (for "Seen").
       seen_up_to: other.length ? Math.min(...other.map((m) => m.last_read_id)) : 0,
       messages: msgs.map((m) => ({ id: m.id, user_id: m.user_id, name: m.name, body: m.deleted ? "" : m.body, image: m.deleted ? null : m.image, edited: !!m.edited, deleted: !!m.deleted, created_at: m.created_at })),
@@ -338,6 +488,10 @@ export function communityRoutes({ json, readJson, currentUser }) {
     "GET /api/community/leaderboard": leaderboard,
     "GET /api/community/search": search,
     "GET /api/community/profile": profile,
+    "GET /api/community/group-board": groupBoard,
+    "POST /api/community/profile/update": updateProfile,
+    "POST /api/community/family/add": addFamily,
+    "POST /api/community/family/remove": removeFamily,
     "GET /api/community/friends": friends,
     "POST /api/community/friends/request": request_,
     "POST /api/community/friends/respond": respond,

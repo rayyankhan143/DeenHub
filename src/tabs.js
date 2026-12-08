@@ -1,4 +1,4 @@
-import { LanternIcon, BellIcon, CoinIcon, CrescentIcon, KhatmIcon, StarIcon, CalendarIcon, CompassIcon, MosqueIcon, CapIcon, PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
+import { LanternIcon, BellIcon, CoinIcon, CrescentIcon, KhatmIcon, StarIcon, CalendarIcon, CompassIcon, MosqueIcon, CapIcon, PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, GridIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
 
 // The five pillars of the app. "piece" is the build step each one arrives in.
 export const PILLARS = [
@@ -81,12 +81,15 @@ export const COMMUNITY = { path: "/community", label: "Community", icon: PeopleI
 
 // Everyday tools (parts 5 to 10 of the redesign).
 export const TOOLS = [
-  { path: "/calendar", label: "Hijri calendar", short: "Calendar", arabic: "التقويم", icon: CalendarIcon },
-  { path: "/qibla", label: "Qibla", arabic: "القبلة", icon: CompassIcon },
-  { path: "/mosques", label: "Mosques near me", short: "Mosques", arabic: "المساجد", icon: MosqueIcon },
-  { path: "/reminders", label: "Prayer alerts", short: "Alerts", arabic: "الأذان", icon: BellIcon },
-  { path: "/ramadan", label: "Ramadan", arabic: "رمضان", icon: CrescentIcon },
-  { path: "/khatm", label: "Khatm planner", short: "Khatm", arabic: "ختم القرآن", icon: KhatmIcon },
-  { path: "/zakat", label: "Zakat calculator", short: "Zakat", arabic: "الزكاة", icon: CoinIcon },
-  { path: "/names", label: "99 Names", arabic: "الأسماء الحسنى", icon: StarIcon },
+  { path: "/calendar", blurb: "Hijri dates, White Days and special days", label: "Hijri calendar", short: "Calendar", arabic: "التقويم", icon: CalendarIcon },
+  { path: "/qibla", blurb: "Find the direction of the Kaaba", label: "Qibla", arabic: "القبلة", icon: CompassIcon },
+  { path: "/mosques", blurb: "Mosques close to where you are", label: "Mosques near me", short: "Mosques", arabic: "المساجد", icon: MosqueIcon },
+  { path: "/reminders", blurb: "Get a notification at each prayer time", label: "Prayer alerts", short: "Alerts", arabic: "الأذان", icon: BellIcon },
+  { path: "/ramadan", blurb: "Suhoor and iftar countdown, 30-day tracker", label: "Ramadan", arabic: "رمضان", icon: CrescentIcon },
+  { path: "/khatm", blurb: "Plan how to finish the whole Quran", label: "Khatm planner", short: "Khatm", arabic: "ختم القرآن", icon: KhatmIcon },
+  { path: "/zakat", blurb: "Work out the zakat you owe", label: "Zakat calculator", short: "Zakat", arabic: "الزكاة", icon: CoinIcon },
+  { path: "/names", blurb: "Learn the 99 Names of Allah", label: "99 Names", arabic: "الأسماء الحسنى", icon: StarIcon },
 ];
+
+// One "Tools" entry in the menus opens the tools area (/tools).
+export const TOOLS_HUB = { path: "/tools", label: "Tools", icon: GridIcon };

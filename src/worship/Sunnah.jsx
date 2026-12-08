@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AREAS, ALL_SUNNAH_IDS } from "./sunnah.js";
 import { useUserState } from "../state/userState.jsx";
@@ -18,7 +18,11 @@ export default function Sunnah() {
   const [undoing, setUndoing] = useState(null);
   // Tick = +5 XP. Unticking is allowed, but takes the 5 back plus 5 more.
   const tick = (id) => {
-    if (done.has(id)) { setUndoing(id); return; }
+    if (done.has(id)) {
+      // The morning adhkar tick comes from finishing them in the Duas tab.
+      if (!(id === "morning-adhkar" && morningDone)) setUndoing(id);
+      return;
+    }
     try { navigator.vibrate?.(12); } catch { /* not supported */ }
     updateProgress((p) => ({ ...p, completed_sunnah_ids: [...new Set([...p.completed_sunnah_ids, id])] }));
     xp.claim(`sunnah:${id}`);
@@ -28,6 +32,13 @@ export default function Sunnah() {
     const ok = await xp.undo(`sunnah:${id}`);
     if (ok) updateProgress((p) => ({ ...p, completed_sunnah_ids: p.completed_sunnah_ids.filter((x) => x !== id) }));
   };
+
+  // Finished the morning adhkar in the Duas tab? Then it ticks itself here.
+  const morningDone = !!state.progress_tracking.dhikr_daily_counters?.morning_completed;
+  useEffect(() => {
+    if (morningDone && !done.has("morning-adhkar")) tick("morning-adhkar");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [morningDone]);
 
   return (
     <section className="ws">

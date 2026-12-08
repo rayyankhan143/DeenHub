@@ -1,7 +1,8 @@
 import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
-import { ACADEMY, ARENA, COMMUNITY, HOME, PILLARS, STORIES, TOOLS } from "../tabs.js";
+import { ACADEMY, ARENA, COMMUNITY, HOME, PILLARS, STORIES, TOOLS, TOOLS_HUB } from "../tabs.js";
+import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
 import { XpProvider } from "../state/xp.jsx";
@@ -129,6 +130,37 @@ export default function Layout() {
     setMoreOpen(false);
   }, [pathname]);
 
+  // The tools open in their own simple area, with a way back to the main site.
+  if (pathname === TOOLS_HUB.path || TOOLS.some((t) => pathname === t.path || pathname.startsWith(t.path + "/"))) {
+    return (
+      <XpProvider>
+      <BookmarksProvider>
+      <div className="tshell">
+        <header className="tbar">
+          <Link to="/home" className="tbar-back">← Back to {BRAND}</Link>
+          <span className="tbar-title">Tools</span>
+          <ThemeToggle />
+        </header>
+        <nav className="tnav" aria-label="Tools">
+          <NavLink to="/tools" end>All tools</NavLink>
+          {TOOLS.map((t) => <NavLink key={t.path} to={t.path}>{t.short || t.label}</NavLink>)}
+        </nav>
+        <WinnerPopup />
+        <ReplyPopup />
+        <PrayerAlert />
+        <main id="main">
+          <ErrorBoundary key={pathname}>
+            <div className="page" key={pathname}>
+              <Outlet />
+            </div>
+          </ErrorBoundary>
+        </main>
+      </div>
+      </BookmarksProvider>
+      </XpProvider>
+    );
+  }
+
   return (
     <XpProvider>
     <BookmarksProvider>
@@ -143,8 +175,7 @@ export default function Layout() {
           {WORSHIP.map((item) => <NavItem key={item.path} item={item} />)}
           <p className="nav-group">Learn and grow</p>
           {GROW.map((item) => <NavItem key={item.path} item={item} />)}
-          <p className="nav-group">Tools</p>
-          {TOOLS.map((item) => <NavItem key={item.path} item={item} />)}
+          <NavItem item={TOOLS_HUB} />
           <p className="nav-group">You</p>
           {YOU.map((item) => <NavItem key={item.path} item={item} />)}
           {user?.role === "admin" && <NavItem item={{ path: "/admin", label: "Admin", icon: ShieldIcon }} />}
@@ -196,7 +227,7 @@ export default function Layout() {
           <div className="more-sheet" role="dialog" aria-label="More" onClick={(e) => e.stopPropagation()}>
             <span className="more-grab" aria-hidden="true" />
             <div className="more-grid">
-              {[STORIES, PILLARS[1], PILLARS[3], COMMUNITY, ARENA, ...TOOLS.map((t) => ({ ...t, label: t.short || t.label })), PILLARS[4], ...YOU, ...(user?.role === "admin" ? [{ path: "/admin", label: "Admin", icon: ShieldIcon }] : [])].map((item) => {
+              {[STORIES, PILLARS[1], PILLARS[3], COMMUNITY, ARENA, TOOLS_HUB, PILLARS[4], ...YOU, ...(user?.role === "admin" ? [{ path: "/admin", label: "Admin", icon: ShieldIcon }] : [])].map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link key={item.path} to={item.path} className="more-item">

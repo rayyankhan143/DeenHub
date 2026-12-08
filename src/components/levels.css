@@ -14,6 +14,8 @@ a.lvl:hover .lvl-badge { filter: brightness(1.08); }
 .lf-diamond { background: conic-gradient(#b9f2ff, #ffffff, #8fd3fe, #e0c3fc, #b9f2ff); box-shadow: 0 0 14px rgba(160, 220, 255, 0.8), 0 0 30px rgba(224, 195, 252, 0.45); animation: lfglow 2.8s ease-in-out infinite; }
 .lf-diamond::after { content: "💎"; position: absolute; right: -4px; bottom: -4px; font-size: 0.8rem; }
 .lf-plain, .lf-bronze, .lf-silver, .lf-gold, .lf-glow, .lf-diamond { padding: 3px; }
+.lf .pf-avatar { border-width: 2px; }
+.pf-main .lf { padding: 5px; }
 @keyframes lfspin { to { transform: rotate(360deg); } }
 @keyframes lfglow { 50% { box-shadow: 0 0 18px rgba(79, 209, 161, 0.75), 0 0 34px rgba(232, 192, 113, 0.45); } }
 

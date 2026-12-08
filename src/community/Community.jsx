@@ -7,9 +7,10 @@ import "../compete/arena.css";
 import { BRAND } from "../brand.js";
 import PageHero from "../components/PageHero.jsx";
 import { LEVEL_EMOJIS, unlocksOf } from "../state/levels.js";
+import { LevelFrame } from "../components/LevelFrame.jsx";
 import { ChatText, EXCLUSIVE_EMOJIS, PerkName, PERK_LOOK, hasPerk, usePerks } from "../compete/perks.jsx";
 
-// Community hub: five tabs, Leaderboard, Friends, Groups, Chat, Competitions.
+// Community hub: Leaderboard (world / my city), Friends, Groups (each with its own board), Chat, Competitions, My profile.
 export default function Community() {
   return (
     <section className="cm">
@@ -22,11 +23,13 @@ export default function Community() {
         <NavLink to="/community/groups" className="ws-tab">🫂 Groups</NavLink>
         <NavLink to="/community/chat" className="ws-tab">💬 Chat</NavLink>
         <NavLink to="/arena" className="ws-tab">🏆 Competitions</NavLink>
+        <NavLink to="/profile/me" className="ws-tab">👤 My profile</NavLink>
       </nav>
       <Routes>
         <Route index element={<Leaderboard />} />
         <Route path="friends" element={<Friends />} />
         <Route path="groups" element={<Groups />} />
+        <Route path="groups/:id" element={<GroupBoard />} />
         <Route path="chat" element={<ChatList />} />
         <Route path="chat/:id" element={<ChatRoom />} />
       </Routes>
@@ -47,21 +50,69 @@ function useLoad(path, deps = []) {
 }
 
 // ---------- Leaderboard ----------
+// World, or your own city. There is no way to pick another city (keeps people safe).
 function Leaderboard() {
-  const [data, error] = useLoad("/api/community/leaderboard");
-  const { user } = useAuth();
-  const perks = usePerks();
-  if (error) return <div className="notice">{error}</div>;
-  if (!data) return <div className="card arena-skel" />;
-  const [first, second, third] = data.top;
+  const [scope, setScope] = useState("world");
+  const [data, error] = useLoad(`/api/community/leaderboard?scope=${scope}`, [scope]);
   return (
     <div className="cm-section">
+      <div className="lb-scope">
+        <button type="button" className={"chip" + (scope === "world" ? " on" : "")} onClick={() => setScope("world")}>🌍 World</button>
+        <button type="button" className={"chip" + (scope === "city" ? " on" : "")} onClick={() => setScope("city")}>🏙️ My city</button>
+        <Link to="/community/groups" className="chip">🫂 My groups</Link>
+      </div>
+      {error && <div className="notice">{error}</div>}
+      {!data && !error && <div className="card arena-skel" />}
+      {data?.needs_city && (
+        <div className="card">
+          <h2 className="cm-h">🏙️ Set your city first</h2>
+          <p className="muted">Add your city on your profile to see who's leading near you. Only you can see your city.</p>
+          <Link to="/profile/me" className="btn btn-primary">Add my city</Link>
+        </div>
+      )}
+      {data && !data.needs_city && (
+        <>
+          <div className="card lb-me anim-up">
+            <span><span className="muted small">{scope === "city" ? `Your rank in ${data.city}` : "Your world rank"}</span><br /><strong>#{data.me.rank}</strong> <span className="muted small">of {data.total.toLocaleString("en")}</span></span>
+            <span className="lb-xp">⭐ {data.me.xp.toLocaleString("en")}</span>
+          </div>
+          <Board top={data.top} />
+          <p className="muted small">People who keep their profile private or friends only show as "Hidden member". Change yours on <Link to="/profile/me" className="accent">your profile</Link>.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Podium + list. Used by the world, city and group boards.
+function Board({ top }) {
+  const { user } = useAuth();
+  const perks = usePerks();
+  const ranked = top.filter((u) => u.rank);
+  const [first, second, third] = ranked;
+  const Row = ({ u, i }) => {
+    const inner = (
+      <>
+        <span className="lb-rank">{u.rank || "–"}</span>
+        {u.id ? <LevelFrame xp={u.xp || 0}><Avatar name={u.name} size={34} /></LevelFrame> : <span className="avatar ghost" style={{ width: 34, height: 34 }} aria-hidden="true">?</span>}
+        <span className="lb-name">{u.id ? <PerkName map={perks} userId={u.id}>{u.name}</PerkName> : <span className="muted">{u.name}</span>}{u.id === user?.id && <span className="muted small"> (you)</span>}</span>
+        <span className="lb-xp">{u.xp == null ? "🔒" : `⭐ ${u.xp.toLocaleString("en")}`}</span>
+      </>
+    );
+    const cls = "lb-row anim-up" + (u.id && u.id === user?.id ? " me" : "") + (u.id ? "" : " hidden");
+    return u.id
+      ? <Link to={`/profile/${u.id}`} className={cls} style={{ "--d": `${Math.min(i, 10) * 30}ms` }}>{inner}</Link>
+      : <div className={cls} style={{ "--d": `${Math.min(i, 10) * 30}ms` }}>{inner}</div>;
+  };
+  if (!top.length) return <div className="card"><p className="muted">Nobody here yet. Be the first!</p></div>;
+  return (
+    <>
       {first && (
         <div className="podium anim-up">
           {[second, first, third].map((u, i) => u && (
-            <Link to={`/profile/${u.id}`} key={u.id} className={"podium-step p" + u.rank} style={{ "--d": `${i * 120}ms` }}>
+            <Link to={u.id ? `/profile/${u.id}` : "#"} onClick={(e) => !u.id && e.preventDefault()} key={u.rank} className={"podium-step p" + u.rank} style={{ "--d": `${i * 120}ms` }}>
               <span className="podium-medal">{["🥇", "🥈", "🥉"][u.rank - 1]}</span>
-              <strong><PerkName map={perks} userId={u.id}>{u.name}</PerkName></strong>
+              <strong>{u.id ? <PerkName map={perks} userId={u.id}>{u.name}</PerkName> : u.name}</strong>
               <span className="small">{u.xp.toLocaleString("en")} XP</span>
               <div className="podium-block">{u.rank}</div>
             </Link>
@@ -69,15 +120,27 @@ function Leaderboard() {
         </div>
       )}
       <div className="card lb">
-        {data.top.map((u, i) => (
-          <Link key={u.id} to={`/profile/${u.id}`} className={"lb-row anim-up" + (u.id === user?.id ? " me" : "")} style={{ "--d": `${Math.min(i, 10) * 30}ms` }}>
-            <span className="lb-rank">{u.rank}</span>
-            <Avatar name={u.name} size={34} />
-            <span className="lb-name"><PerkName map={perks} userId={u.id}>{u.name}</PerkName>{u.id === user?.id && <span className="muted small"> (you)</span>}</span>
-            <span className="lb-xp">⭐ {u.xp.toLocaleString("en")}</span>
-          </Link>
-        ))}
+        {top.map((u, i) => <Row key={u.id || `h${u.rank}`} u={u} i={i} />)}
       </div>
+    </>
+  );
+}
+
+// ---------- One group's leaderboard ----------
+function GroupBoard() {
+  const { id } = useParams();
+  const [data, error] = useLoad(`/api/community/group-board?id=${Number(id)}`, [id]);
+  if (error) return <div className="notice">{error}</div>;
+  if (!data) return <div className="card arena-skel" />;
+  return (
+    <div className="cm-section">
+      <div className="lb-scope">
+        <Link to="/community/groups" className="q-back">← Groups</Link>
+        <Link to={`/community/chat/${data.group.id}`} className="chip">💬 Open chat</Link>
+      </div>
+      <h2 className="cm-h">🏅 {data.group.name}</h2>
+      <Board top={data.top} />
+      {data.top.some((u) => u.hidden) && <p className="muted small">🔒 = keeps XP private.</p>}
     </div>
   );
 }
@@ -117,7 +180,7 @@ function Friends() {
             {found.map((u) => (
               <div key={u.id} className="cm-row">
                 <Avatar name={u.name} />
-                <Link to={`/profile/${u.id}`} className="cm-name">{u.name}<span className="muted small">{u.deen_id} · ⭐ {u.xp}</span></Link>
+                <Link to={`/profile/${u.id}`} className="cm-name">{u.name}<span className="muted small">{u.deen_id}{u.xp != null && ` · ⭐ ${u.xp}`}</span></Link>
                 {friendIds.has(u.id) ? <span className="muted small">Added</span> : (
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => act("/api/community/friends/request", { user_id: u.id }, `Friend request sent to ${u.name}.`)}>Add friend</button>
                 )}
@@ -148,7 +211,7 @@ function Friends() {
         {data.friends.map((u) => (
           <div key={u.id} className="cm-row">
             <Avatar name={u.name} />
-            <span className="cm-name">{u.name}<span className="muted small">{u.deen_id} · ⭐ {u.xp}</span></span>
+            <span className="cm-name">{u.name}<span className="muted small">{u.deen_id} · {u.xp == null ? "🔒 XP private" : `⭐ ${u.xp}`}</span></span>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => chat(u.id)}>💬 Chat</button>
             <Link to={`/profile/${u.id}`} className="btn btn-ghost btn-sm">View Profile</Link>
           </div>
@@ -199,6 +262,7 @@ function Groups() {
             <span className="avatar group">🫂</span>
             <span className="cm-name">{g.title}<span className="muted small">{g.members} members · {g.last_body || "No messages yet"}</span></span>
             {g.unread > 0 && <span className="count-pill">{g.unread}</span>}
+            <span className="chip" onClick={(e) => { e.preventDefault(); navigate(`/community/groups/${g.id}`); }}>🏅 Board</span>
           </Link>
         ))}
       </div>
@@ -358,6 +422,7 @@ function ChatRoom() {
           <button type="button" className="icon-btn" aria-label="Chat options" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>⋯</button>
           {menu && (
             <div className="card chat-menu" role="menu" onClick={() => setMenu(false)}>
+              {info?.conversation.kind === "group" && <button type="button" role="menuitem" onClick={() => navigate(`/community/groups/${id}`)}>🏅 Group leaderboard</button>}
               <button type="button" role="menuitem" onClick={() => setPanel("members")}>👥 {info?.conversation.kind === "group" ? "View group members" : "View profile"}</button>
               <button type="button" role="menuitem" onClick={leave}>🚪 {info?.conversation.kind === "group" ? "Leave group" : "Delete contact"}</button>
               <button type="button" role="menuitem" className="danger" onClick={() => setPanel("report")}>🚩 Report user</button>
@@ -369,7 +434,7 @@ function ChatRoom() {
       {panel === "members" && (
         <div className="chat-panel">
           {info.members.map((m) => (
-            <Link key={m.id} to={`/profile/${m.id}`} className="cm-row"><Avatar name={m.name} size={30} /><span className="cm-name">{m.name}{m.id === user.id && " (you)"}<span className="muted small">{m.deen_id} · ⭐ {m.xp}</span></span></Link>
+            <Link key={m.id} to={`/profile/${m.id}`} className="cm-row"><Avatar name={m.name} size={30} /><span className="cm-name">{m.name}{m.id === user.id && " (you)"}<span className="muted small">{m.deen_id}{m.xp != null && ` · ⭐ ${m.xp}`}</span></span></Link>
           ))}
           <button type="button" className="link-btn small" onClick={() => setPanel(null)}>Close</button>
         </div>

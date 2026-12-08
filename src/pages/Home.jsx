@@ -116,20 +116,11 @@ function TodayTiles() {
 
 function Tools() {
   return (
-    <section aria-labelledby="tools-title">
-      <h2 id="tools-title" className="hm-h2">Tools</h2>
-      <div className="hm-tools">
-        {TOOLS.map((t, i) => {
-          const Icon = t.icon;
-          return (
-            <Link key={t.path} to={t.path} className="hm-tool anim-up" style={{ "--d": `${i * 30}ms` }}>
-              <span className="hm-tool-icon"><Icon /></span>
-              <span>{t.short || t.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
+    <Link to="/tools" className="card hm-toolslink anim-up">
+      <span className="hm-tool-icon" aria-hidden="true">🧰</span>
+      <span className="hm-tile-text"><b>Tools</b><small>Calendar, Qibla, Mosques, Prayer alerts, Ramadan, Khatm, Zakat, 99 Names</small></span>
+      <span className="accent" aria-hidden="true">→</span>
+    </Link>
   );
 }
 
