@@ -5,6 +5,7 @@ import { ACADEMY, ARENA, COMMUNITY, HOME, PILLARS, STORIES, TOOLS } from "../tab
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
 import { XpProvider } from "../state/xp.jsx";
+import { LevelBar } from "./LevelFrame.jsx";
 import { BookmarksProvider } from "../state/bookmarks.jsx";
 import { PrayerAlert } from "../pages/TodayWidgets.jsx";
 import { useUserState } from "../state/userState.jsx";
@@ -17,28 +18,16 @@ import { usePushRefresh } from "../state/push.js";
 const WORSHIP = [HOME, ...PILLARS.slice(0, 4)];
 const GROW = [STORIES, ACADEMY, COMMUNITY, ARENA, PILLARS[4]];
 const YOU = [
+  { path: "/rewards", label: "Levels & rewards", icon: CertIcon },
   { path: "/bookmarks", label: "Bookmarks", icon: HeartIcon },
   { path: "/certificates", label: "Certificates", icon: CertIcon },
   { path: "/help", label: "Help", icon: BuddyIcon },
 ];
 const PHONE_NAV = [HOME, PILLARS[0], PILLARS[2], ACADEMY];
 
-// Level from XP: every level needs 100 XP more than the last (100, 200, 300…).
-export function levelOf(xp = 0) {
-  let level = 1, need = 100, left = xp;
-  while (left >= need) { left -= need; level += 1; need += 100; }
-  return { level, into: left, need };
-}
-
-function XpBar({ xp }) {
-  const { level, into, need } = levelOf(xp);
-  return (
-    <div className="lvl" title={`${into} of ${need} XP to level ${level + 1}`}>
-      <div className="lvl-top"><span className="lvl-badge">Lv {level}</span><span className="small muted">{(xp || 0).toLocaleString("en")} XP</span></div>
-      <div className="lvl-bar"><span style={{ width: `${Math.round((into / need) * 100)}%` }} /></div>
-    </div>
-  );
-}
+// Levels live in src/state/levels.js; the bar is LevelBar in LevelFrame.jsx.
+export { levelOf } from "../state/levels.js";
+const XpBar = ({ xp }) => <LevelBar xp={xp || 0} />;
 
 export function Logo({ to = "/" }) {
   return (

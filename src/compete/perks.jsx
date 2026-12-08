@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
+import { LEVEL_EMOJIS } from "../state/levels.js";
 
 // No-cost prizes for the top 15% of a competition. They last one season.
 // The kinds come from PRIZE_TYPES in worker/competitions.js; their look is here.
 export const PERK_LOOK = {
   gold_frame: { icon: "👑", label: "Gold frame" },
   chat_emoji: { icon: "✨", label: "Exclusive chat emojis" },
-  hall_of_fame: { icon: "🏛️", label: "Hall of Fame" },
+  hall_of_fame: { icon: "🏛️", label: "Wall of Fame" },
 };
 
 // Exclusive animated emojis. Sent as :dh-name: and only holders can send them.
@@ -20,7 +21,7 @@ export const EXCLUSIVE_EMOJIS = [
   { code: "dh-fire", char: "🔥", anim: "pulse" },
   { code: "dh-heart", char: "💚", anim: "pulse" },
 ];
-const BY_CODE = Object.fromEntries(EXCLUSIVE_EMOJIS.map((e) => [e.code, e]));
+const BY_CODE = Object.fromEntries([...EXCLUSIVE_EMOJIS, ...LEVEL_EMOJIS.lv, ...LEVEL_EMOJIS.lg].map((e) => [e.code, e]));
 
 let cache = null;
 export function refreshPerks() { cache = null; }
@@ -53,14 +54,14 @@ export function PerkName({ map, userId, children }) {
 
 // Chat text with :dh-...: codes turned into animated emojis.
 export function ChatText({ text }) {
-  const parts = String(text).split(/(:dh-[a-z]+:)/g);
+  const parts = String(text).split(/(:(?:dh|lv|lg)-[a-z]+:)/g);
   return parts.map((p, i) => {
     const e = BY_CODE[p.slice(1, -1)];
     return e ? <span key={i} className={"dh-emoji " + e.anim} role="img" aria-label={e.code}>{e.char}</span> : p;
   });
 }
 
-// Hall of Fame wall: everyone holding the Hall of Fame prize this season.
+// Wall of Fame: the top 1% of every competition, kept for life.
 export function HallOfFame() {
   const [list, setList] = useState(null);
   useEffect(() => {
@@ -70,8 +71,8 @@ export function HallOfFame() {
   if (!list || list.length === 0) return null;
   return (
     <div className="card hof anim-up">
-      <h2>🏛️ Hall of Fame</h2>
-      <p className="muted small">Top 15% of a competition this season. Earn it again to stay on the wall.</p>
+      <h2>🏛️ Wall of Fame</h2>
+      <p className="muted small">The top 1% of a competition. A place here is for life.</p>
       <div className="hof-wall">
         {list.map((p, i) => (
           <div key={i} className="hof-plaque" style={{ "--d": `${i * 60}ms` }}>

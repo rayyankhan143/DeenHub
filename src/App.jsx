@@ -12,6 +12,7 @@ import Duas from "./worship/Duas.jsx";
 import Sunnah from "./worship/Sunnah.jsx";
 import Arena from "./compete/Arena.jsx";
 import Certificates from "./compete/Certificates.jsx";
+import Rewards from "./pages/Rewards.jsx";
 import Help from "./desk/Help.jsx";
 import Bookmarks from "./pages/Bookmarks.jsx";
 import Community from "./community/Community.jsx";
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/sunnah/*" element={<Sunnah />} />
         <Route path="/arena/*" element={<Arena />} />
         <Route path="/certificates" element={<Certificates />} />
+        <Route path="/rewards" element={<Rewards />} />
         <Route path="/help" element={<Help />} />
         <Route path="/bookmarks" element={<Bookmarks />} />
         <Route path="/community/*" element={<Community />} />

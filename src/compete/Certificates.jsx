@@ -61,6 +61,7 @@ function kindOf(c) {
     const place = ["First Place", "Second Place", "Third Place"][c.rank - 1] || "Winner";
     return { head: "Certificate of Excellence", sub: place, seal: ["1st", "2nd", "3rd"][c.rank - 1] || "★", line: "for outstanding achievement in" };
   }
+  if (c.kind === "level") return { head: "Certificate of Dedication", sub: "Master · 25,000 XP", seal: "★", line: "for steadfast dedication on the path of knowledge, reaching" };
   if (c.kind === "academy") return { head: "Certificate of Completion", sub: "Academy", seal: "✓", line: "for successfully completing" };
   return { head: "Certificate of Participation", sub: "Arena", seal: "★", line: "for taking part with honesty in" };
 }
@@ -83,7 +84,7 @@ export function CertificateArt({ cert, name }) {
   const k = kindOf(cert);
   // Each copy needs its own ids, or a hidden copy's gradients break printing.
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const gold = cert.kind === "competition";
+  const gold = cert.kind === "competition" || cert.kind === "level";
   const ink = "#1d2a24", emerald = "#1f6f50", g1 = "#b8862b", g2 = "#e9c873";
   const title = cert.title || "";
   const who = name || "";

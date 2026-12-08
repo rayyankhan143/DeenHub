@@ -65,8 +65,11 @@ function SetView() {
     const n = Math.min((counts[it.id] || 0) + 1, it.count);
     buzz(n === it.count ? [20, 40, 20] : 12);
     setCount(it.id, n);
-    if (salah && prayer && n === it.count) xp.claim(`salah:${prayer}:${it.id}`);
     const finished = set.items.every((x) => (x.id === it.id ? n : counts[x.id] || 0) >= x.count);
+    // XP: after-salah adhkar pay 5 once per prayer (when the whole set is done);
+    // each morning, evening or sleep dua pays 1 XP once a day.
+    if (salah && prayer && finished) xp.claim(`salah:${prayer}`);
+    if (!salah && n === it.count && ["morning", "evening", "sleep"].includes(set.id)) xp.claim(`dua:${set.id}:${it.id}`);
     if (finished && (set.id === "morning" || set.id === "evening")) {
       updateProgress((p) => ({
         ...p,
@@ -83,6 +86,7 @@ function SetView() {
           <h2>{set.label} adhkar</h2>
           <p className="arabic ws-ar" lang="ar">{set.arabic}</p>
           <p className="muted small">{set.when}</p>
+          {["morning", "evening", "sleep"].includes(set.id) && <p className="muted small">+1 XP for each dua you finish today.</p>}
         </div>
         <div className="ring" style={{ "--p": done / set.items.length }} aria-label={`${done} of ${set.items.length} done`}>
           <span>{done}/{set.items.length}</span>
@@ -91,8 +95,8 @@ function SetView() {
       {salah && (
         <p className="ws-note">
           {prayer
-            ? <>Now: after <strong>{PRAYERS.find(([k]) => k === prayer)[1]}</strong>. Each completed dhikr gives +5 XP, and the list starts fresh at the next adhan.</>
-            : location ? "No prayer time is active right now. You can still read and count, but points start again at the next adhan." : <>Set your city on the <Link to="/home" className="accent">Home</Link> page to earn +5 XP per dhikr after each prayer.</>}
+            ? <>Now: after <strong>{PRAYERS.find(([k]) => k === prayer)[1]}</strong>. Finish the whole list for +5 XP (once per prayer). It starts fresh at the next adhan.</>
+            : location ? "No prayer time is active right now. You can still read and count, but points start again at the next adhan." : <>Set your city on the <Link to="/home" className="accent">Home</Link> page to earn +5 XP after each prayer.</>}
         </p>
       )}
       {all && <p className="ws-done pop">MashaAllah, you've completed the {set.label.toLowerCase()} adhkar today! 🌟</p>}

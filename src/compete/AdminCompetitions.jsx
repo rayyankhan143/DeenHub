@@ -67,7 +67,7 @@ export default function AdminCompetitions() {
     try {
       const r = await api(path, { id: c.id });
       setMsg({ ok: true, text: r.ranked != null
-        ? `Rewards released. ${r.ranked} players got a participation certificate, the top ${Math.min(3, r.ranked)} got a winner certificate and the top ${r.top_share} got the ${r.prize_name} for one season (90 days).${r.removed ? ` ${r.removed} removed for cheating got nothing.` : ""}`
+        ? `Rewards released. ${r.ranked} players got a participation certificate, the top ${Math.min(3, r.ranked)} got a winner certificate and the top ${r.top_share} got the gold frame and chat emojis for one season (90 days)${r.fame_share ? ` and the top ${r.fame_share} went on the Wall of Fame` : ""}.${r.removed ? ` ${r.removed} removed for cheating got nothing.` : ""}`
         : "Deleted." });
       load();
     } catch (err) {
@@ -110,10 +110,11 @@ export default function AdminCompetitions() {
           </div>
           <div className="comp-form-row">
             <div className="field">
-              <label>Prize for the top 15%</label>
-              <select value={form.prize_type} onChange={set("prize_type")}>
-                {Object.entries(types).map(([k, label]) => <option key={k} value={k}>{PERK_LOOK[k]?.icon} {label}</option>)}
-              </select>
+              <label>Rewards (the same for every competition)</label>
+              <p className="small muted" style={{ margin: 0 }}>
+                Everyone: participation certificate + 10 XP. Top 10: 750 / 500 / 400 / 300 / 250 / 200 / 150 / 100 / 50 / 25 XP. Top 3: winner certificate.
+                Top 15%: 👑 gold frame + ✨ chat emojis for one season. Top 1% (rounded down, so 100+ players): 🏛️ Wall of Fame for life.
+              </p>
             </div>
             <div className="field">
               <label>Remove a player after this many warnings (0 = never, I decide)</label>
@@ -170,7 +171,7 @@ export default function AdminCompetitions() {
                       🚩 Cheating{c.flagged ? ` (${c.flagged})` : ""}
                     </button>
                     {c.state === "ended" && (
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => act("/api/admin/competitions/publish", c, `Release rewards for "${c.title}"?\n\nEveryone who wasn't removed gets a participation certificate, the top 3 get a winner certificate, the top 10 get XP and the top 15% get the ${types[c.prize_type] || "prize"} for one season.\n\nCheck the cheating view first. This can't be undone.`)}>🎁 Release rewards</button>
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => act("/api/admin/competitions/publish", c, `Release rewards for "${c.title}"?\n\nEveryone who wasn't removed gets a participation certificate, the top 3 get a winner certificate, everyone gets XP (top 10 more), the top 15% get the gold frame and chat emojis for one season and the top 1% go on the Wall of Fame.\n\nCheck the cheating view first. This can't be undone.`)}>🎁 Release rewards</button>
                     )}
                     {c.released && <span className="muted small">Released to {c.released.players} · top {c.released.top_share} got {PERK_LOOK[c.released.prize]?.icon}</span>}
                     <button type="button" className="link-btn danger" onClick={() => act("/api/admin/competitions/delete", c, `Delete "${c.title}" and all its answers? This can't be undone.`)}>Delete</button>

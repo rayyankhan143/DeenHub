@@ -82,7 +82,7 @@
 .area-count { font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); transition: all 0.3s; }
 .area-count.full { background: var(--accent); color: var(--accent-fg); animation: pop 0.4s var(--ease); }
 .checks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
-.checks li { display: flex; align-items: center; gap: 8px; }
+.checks li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .check { flex: 1; display: flex; gap: 12px; align-items: flex-start; text-align: left; background: none; border: 0; padding: 8px; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.95rem; transition: background-color 0.2s; }
 .check:hover { background: var(--surface-2); }
 .box { flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 7px; border: 2px solid var(--line); display: grid; place-items: center; color: var(--accent-fg); transition: all 0.25s var(--ease); }

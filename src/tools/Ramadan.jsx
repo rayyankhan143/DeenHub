@@ -8,7 +8,59 @@ import { LocationSetup } from "../pages/TodayWidgets.jsx";
 import { fmtTime, useClock, usePrayerTimes } from "../state/prayer.jsx";
 import { loadHadith } from "../daily/daily.js";
 import { ramadanInfo, sameDay } from "./hijri.js";
+import { useXp } from "../state/xp.jsx";
 import "./tools.css";
+
+// Ramadan challenge: four things a day, +10 XP each (checked on the server,
+// only during Ramadan). Fasting every day (29+) gives a one-time +250 bonus.
+const CHALLENGE = [
+  { id: "fast", icon: "🌙", label: "I fasted today", track: "fast" },
+  { id: "taraweeh", icon: "🕌", label: "I prayed taraweeh", track: "taraweeh" },
+  { id: "juz", icon: "📖", label: "I read today's juz", track: "quran" },
+  { id: "charity", icon: "🤲", label: "I gave charity today" },
+];
+
+function Challenge({ info, log, toggle }) {
+  const xp = useXp();
+  const [stat, setStat] = useState(null);
+  useEffect(() => {
+    if (!info.now) return;
+    fetch(`/api/xp/ramadan?day=${xp.day}`, { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then(setStat).catch(() => {});
+  }, [info.now, xp.day]);
+  const claim = async (c) => {
+    const action = `ramadan:${c.id}`;
+    if (xp.has(action)) return;
+    if (c.track && !log[info.today]?.[c.track]) toggle(info.today, c.track);
+    const got = await xp.claim(action);
+    if (got && c.id === "fast") setStat((s) => (s ? { ...s, fasts: s.fasts + 1, done: s.done || got > 10 } : s));
+  };
+  const fasts = stat?.fasts || 0;
+  return (
+    <section className="card rd-challenge" aria-labelledby="rd-ch">
+      <h2 id="rd-ch" className="rm-h">🏆 Ramadan challenge</h2>
+      <p className="muted small">
+        {info.now ? "Tick what you did today: +10 XP each, once a day. Be honest, Allah sees it all." : "Opens on the first day of Ramadan. Each day: fast, taraweeh, a juz and some charity, +10 XP each."}
+        {" "}Fast every day of Ramadan for a one-time <b>+250 XP</b> bonus.
+      </p>
+      <div className="rd-ch-row">
+        {CHALLENGE.map((c) => {
+          const on = xp.has(`ramadan:${c.id}`);
+          return (
+            <button key={c.id} type="button" className={"rd-ch-btn" + (on ? " on" : "")} disabled={!info.now || on} aria-pressed={on} onClick={() => claim(c)}>
+              <span aria-hidden="true">{c.icon}</span>{c.label}<small>{on ? "Done ✓" : "+10 XP"}</small>
+            </button>
+          );
+        })}
+      </div>
+      {info.now && (
+        <div className="rd-ch-bonus">
+          <div className="rd-bar"><span style={{ width: `${Math.min(100, Math.round((fasts / 29) * 100))}%` }} /></div>
+          <small className="muted">{stat?.done ? "Bonus earned: every fast done. Taqabbal Allah! 🌙" : `${fasts} of 29 fasts towards the +250 XP bonus`}</small>
+        </div>
+      )}
+    </section>
+  );
+}
 
 const ODD_NIGHTS = new Set([21, 23, 25, 27, 29]);
 
@@ -94,6 +146,8 @@ export default function Ramadan() {
           ))}
         </div>
       </div>
+
+      <Challenge info={info} log={log} toggle={toggle} />
 
       <section aria-labelledby="rd-track">
         <h2 id="rd-track" className="hm-h2">{info.now ? "Your Ramadan" : "Your Ramadan tracker (opens on day 1)"}</h2>

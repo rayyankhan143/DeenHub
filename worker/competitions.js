@@ -109,14 +109,17 @@ export const COMPETITION_COLUMNS = [
   "ALTER TABLE competition_attempts ADD COLUMN disqualified INTEGER NOT NULL DEFAULT 0",
 ];
 
-// The no-cost prize for the top 15%. To add or rename one, change this list
-// (and its look in src/compete/perks.jsx). Admins pick one per competition.
+// No-cost prizes (their look is in src/compete/perks.jsx):
+//   - top 15%: BOTH the gold frame and the exclusive chat emojis, for one season
+//   - top 1% (rounded down, so a competition needs 100+ players): the Wall of Fame, for life
 export const PRIZE_TYPES = {
   gold_frame: "Gold profile frame",
   chat_emoji: "Exclusive animated chat emojis",
-  hall_of_fame: "Hall of Fame spot",
+  hall_of_fame: "Wall of Fame",
 };
 const TOP_SHARE = 0.15;
+const FAME_SHARE = 0.01;
+const FOREVER = "9999-12-31T00:00:00.000Z";
 // The top-15% prize lasts one season, then you have to earn it again.
 export const SEASON_DAYS = 90;
 
@@ -140,8 +143,9 @@ const FLAG_KINDS = {
 const ANSWER_GRACE_MS = 2500; // network allowance per question
 const TOO_FAST_MS = 700;
 
-// XP for places 1 to 10.
-export const PRIZES = [500, 300, 200, 150, 100, 75, 50, 30, 20, 10];
+// XP for places 1 to 10, and for everyone else who took part.
+export const PRIZES = [750, 500, 400, 300, 250, 200, 150, 100, 50, 25];
+export const TAKING_PART_XP = 10;
 
 const now = () => new Date().toISOString();
 const ordinal = (n) => n + (["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
@@ -523,8 +527,9 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
   // correct first, then fastest), then gives
   //   - everyone: a participation certificate
   //   - top 3: a winner certificate
-  //   - top 10: XP
-  //   - top 15%: the competition's no-cost prize (PRIZE_TYPES)
+  //   - top 10: XP (PRIZES), everyone else: TAKING_PART_XP
+  //   - top 15%: gold frame + exclusive chat emojis for a season
+  //   - top 1% (rounded down): Wall of Fame for life
   // Certificates say which competition and out of how many players.
   async function adminPublish(request, env) {
     const [, err] = await needAdmin(request, env);
@@ -543,14 +548,14 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
 
     const players = rows.length;
     const topShare = players ? Math.max(1, Math.ceil(players * TOP_SHARE)) : 0;
-    const prize = PRIZE_TYPES[c.prize_type] ? c.prize_type : "gold_frame";
+    const fameShare = Math.floor(players * FAME_SHARE);
     const day = new Date().toISOString().slice(0, 10);
     const code = () => "DH-" + randomHex(5).toUpperCase();
     const seasonEnd = new Date(Date.now() + SEASON_DAYS * 86400000).toISOString();
     const stmts = [];
     rows.forEach((r, i) => {
       const rank = i + 1;
-      const xp = PRIZES[i] || 0;
+      const xp = PRIZES[i] || TAKING_PART_XP;
       stmts.push(
         env.DB.prepare(
           "INSERT OR REPLACE INTO competition_results (competition_id, user_id, rank, score, total, xp, seen) VALUES (?, ?, ?, ?, ?, ?, ?)"
@@ -567,14 +572,21 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
             .bind(r.user_id, c.title, `${ordinal(rank)} place of ${players} · ${r.score}/${r.total} correct · ${day}`, rank, code())
         );
       }
+      const perk = (kind, detail, until) => stmts.push(
+        env.DB.prepare("INSERT OR REPLACE INTO user_perks (user_id, kind, competition_id, detail, expires_at) VALUES (?, ?, ?, ?, ?)")
+          .bind(r.user_id, kind, id, detail, until)
+      );
       if (rank <= topShare) {
-        stmts.push(
-          env.DB.prepare("INSERT OR REPLACE INTO user_perks (user_id, kind, competition_id, detail, expires_at) VALUES (?, ?, ?, ?, ?)")
-            .bind(r.user_id, prize, id, `Top 15% · ${ordinal(rank)} of ${players} in ${c.title}`, seasonEnd)
-        );
+        perk("gold_frame", `Top 15% · ${ordinal(rank)} of ${players} in ${c.title}`, seasonEnd);
+        perk("chat_emoji", `Top 15% · ${ordinal(rank)} of ${players} in ${c.title}`, seasonEnd);
       }
+      if (rank <= fameShare) perk("hall_of_fame", `Top 1% · ${ordinal(rank)} of ${players} in ${c.title} · ${day}`, FOREVER);
     });
-    const info = { players, removed: removed.n, top_share: topShare, prize, prize_name: PRIZE_TYPES[prize], until: seasonEnd, at: now() };
+    const prize = "gold_frame";
+    const info = {
+      players, removed: removed.n, top_share: topShare, fame_share: fameShare, prize,
+      prize_name: "Gold frame + exclusive chat emojis", until: seasonEnd, at: now(),
+    };
     stmts.push(env.DB.prepare("UPDATE competitions SET status = 'published', published_at = ?, released_info = ? WHERE id = ?").bind(now(), JSON.stringify(info), id));
     // D1 batches are fine with a few hundred statements; split to be safe.
     for (let i = 0; i < stmts.length; i += 90) await env.DB.batch(stmts.slice(i, i + 90));

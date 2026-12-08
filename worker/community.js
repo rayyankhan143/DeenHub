@@ -1,3 +1,4 @@
+import { unlocksOf } from "../src/state/levels.js";
 // Community: leaderboard, friends, public profiles, 1-on-1 chats and groups.
 // Messages are checked against a short list of severe words; a blocked message
 // is not sent and costs 50 XP. Everyday words ("love", "hell", "damn") are fine.
@@ -269,6 +270,11 @@ export function communityRoutes({ json, readJson, currentUser }) {
     if (/:dh-[a-z]+:/.test(body)) {
       const perk = await env.DB.prepare("SELECT 1 FROM user_perks WHERE user_id = ? AND kind = 'chat_emoji' AND expires_at > ?").bind(me.id, new Date().toISOString()).first();
       if (!perk) body = body.replace(/:dh-[a-z]+:/g, "").trim();
+    }
+    // Level emojis: :lv-*: unlock at 1,200 XP, :lg-*: at 50,000 XP.
+    if (/:(lv|lg)-[a-z]+:/.test(body)) {
+      const sets = unlocksOf(me.xp || 0).emojiSets;
+      body = body.replace(/:(lv|lg)-[a-z]+:/g, (m, set) => (sets.includes(set) ? m : "")).trim();
     }
     if (!body && !image) return json({ error: "Write a message first." }, 400);
     if (body.length > 2000) return json({ error: "That message is too long (2000 letters max)." }, 400);

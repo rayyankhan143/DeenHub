@@ -73,7 +73,7 @@ function List() {
       {data && (
         <div className="card prizes anim-up">
           <h2>Prizes</h2>
-          <p className="muted small">Ranked by most correct answers, then by speed. Everyone who plays fairly gets a participation certificate, the top 15% win a season prize, and the top 3 get a winner certificate.</p>
+          <p className="muted small">Ranked by most correct answers, then by speed. Everyone who plays fairly gets a participation certificate and 10 XP. The top 10 win up to 750 XP, the top 3 a winner certificate, the top 15% a gold frame and exclusive chat emojis for a season, and the top 1% a lifetime place on the Wall of Fame.</p>
           <ol className="prize-list">
             {data.prizes.map((xp, i) => (
               <li key={i}><span>{["🥇", "🥈", "🥉"][i] || `#${i + 1}`}</span><strong>+{xp} XP</strong></li>

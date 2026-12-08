@@ -6,6 +6,7 @@ import { playAyah, startRecitation, togglePlay, updateKeys, useRecitation } from
 import { useUserState } from "../state/userState.jsx";
 import { ChevronLeft, ChevronRight, ErrorCard, LinkIcon, PauseIcon, PlayIcon } from "./bits.jsx";
 import NotFound from "../pages/NotFound.jsx";
+import { useQuranPageXp } from "./readXp.js";
 
 const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
 const anchor = (key) => {
@@ -39,6 +40,7 @@ function ReaderInner({ kind, id }) {
   const [attempt, setAttempt] = useState(0);
   const [copied, setCopied] = useState("");
 
+  useQuranPageXp(verses);
   const rec = useRecitation();
   const isThisSource = rec.active && rec.source?.kind === kind && rec.source?.id === id;
   const playingKey = isThisSource ? rec.keys[rec.index] : null;
@@ -252,7 +254,7 @@ function ReaderInner({ kind, id }) {
                   </Link>
                 ) : null}
                 {showBismillah ? <p className="arabic q-bismillah" lang="ar">{BISMILLAH}</p> : null}
-                <article id={anchor(v.verse_key)} className={"q-ayah" + (playing ? " playing" : "")}>
+                <article id={anchor(v.verse_key)} data-page={v.page_number || undefined} className={"q-ayah" + (playing ? " playing" : "")}>
                   <div className="q-ayah-bar">
                     <button type="button" className="q-key" onClick={() => copyLink(v.verse_key)} title="Copy a link to this ayah">
                       <LinkIcon /> {copied === v.verse_key ? "Link copied" : v.verse_key}

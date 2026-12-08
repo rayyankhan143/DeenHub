@@ -6,6 +6,7 @@ import "./community.css";
 import "../compete/arena.css";
 import { BRAND } from "../brand.js";
 import PageHero from "../components/PageHero.jsx";
+import { LEVEL_EMOJIS, unlocksOf } from "../state/levels.js";
 import { ChatText, EXCLUSIVE_EMOJIS, PerkName, PERK_LOOK, hasPerk, usePerks } from "../compete/perks.jsx";
 
 // Community hub: five tabs, Leaderboard, Friends, Groups, Chat, Competitions.
@@ -421,14 +422,14 @@ function ChatRoom() {
       )}
       {tray && (
         <div className="emoji-tray" aria-label="Exclusive emojis">
-          {EXCLUSIVE_EMOJIS.map((e) => (
+          {[...(hasPerk(perks, user?.id, "chat_emoji") ? EXCLUSIVE_EMOJIS : []), ...unlocksOf(user?.xp).emojiSets.flatMap((k) => LEVEL_EMOJIS[k])].map((e) => (
             <button key={e.code} type="button" onClick={() => setText((t) => `${t}:${e.code}:`)}><ChatText text={`:${e.code}:`} /></button>
           ))}
         </div>
       )}
       <form className="chat-input" onSubmit={send}>
-        {hasPerk(perks, user?.id, "chat_emoji") && (
-          <button type="button" className="icon-btn" title={`${PERK_LOOK.chat_emoji.label} (your competition prize)`} onClick={() => setTray((v) => !v)}>✨</button>
+        {(hasPerk(perks, user?.id, "chat_emoji") || unlocksOf(user?.xp).emojiSets.length > 0) && (
+          <button type="button" className="icon-btn" title="Your exclusive emojis (competition prize and level rewards)" onClick={() => setTray((v) => !v)}>✨</button>
         )}
         {!editing && (
           <label className="icon-btn attach" title="Send a picture">📷<input type="file" accept="image/*" onChange={pickImage} hidden /></label>

@@ -7,6 +7,35 @@ import { useAuth } from "../state/auth.jsx";
 import "../desk/desk.css";
 import PageHero from "../components/PageHero.jsx";
 
+// People who reached 50,000 XP: the owner calls them to congratulate them.
+function LevelCalls() {
+  const [list, setList] = useState(null);
+  const load = () => fetch("/api/admin/level-calls", { credentials: "same-origin" }).then((r) => r.json()).then((d) => setList(d.calls || [])).catch(() => setList([]));
+  useEffect(() => { load(); }, []);
+  const mark = async (id, undo) => {
+    await fetch("/api/admin/level-calls", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ user_id: id, undo }) });
+    load();
+  };
+  return (
+    <section className="card" style={{ marginTop: 20 }}>
+      <h2 style={{ marginTop: 0 }}>📞 50,000 XP calls</h2>
+      <p className="muted small">Everyone who reached 50,000 XP. Give them a short call to congratulate them, then tick it off.</p>
+      {!list ? <p className="muted small">Loading…</p> : list.length === 0 ? <p className="small">No one has reached 50,000 XP yet.</p> : (
+        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 8 }}>
+          {list.map((p) => (
+            <li key={p.user_id} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+              <strong>{p.name}</strong><span className="small muted">{p.email} · {p.xp.toLocaleString("en")} XP</span>
+              {p.called_at
+                ? <><span className="small">✓ Called {new Date(p.called_at).toLocaleDateString()}</span><button type="button" className="link-btn small" onClick={() => mark(p.user_id, true)}>Undo</button></>
+                : <button type="button" className="btn btn-primary btn-sm" onClick={() => mark(p.user_id, false)}>Mark as called</button>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 // Admin page: a base for future admin tools. For now it shows who has joined.
 function fmt(ts) {
   if (!ts) return "Never";
@@ -105,6 +134,8 @@ export default function Admin() {
           <AdminCompetitions />
 
           <AdminRetakes />
+
+          <LevelCalls />
 
           <AddUser onAdded={() => setReload((n) => n + 1)} />
 
