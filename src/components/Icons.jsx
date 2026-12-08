@@ -86,3 +86,6 @@ export const CoinIcon = (p) => (
 export const StarIcon = (p) => (
   <svg {...base} {...p}><path d="m12 3 2.1 3.2 3.7-1-.9 3.7L20 11l-3.1 2.1 1 3.7-3.8-.9L12 19l-2.1-3.1-3.7.9 1-3.7L4 11l3.2-2.1-1-3.7 3.7 1L12 3Z" /></svg>
 );
+export const LanternIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 2.5v2M9 4.5h6M8.5 7.5h7l1.5 3v7l-1.5 3h-7l-1.5-3v-7l1.5-3Z" /><path d="M12 11c1.3 1.3 1.6 2.7.9 3.8a1.2 1.2 0 0 1-1.8 0c-.7-1.1-.4-2.5.9-3.8Z" /></svg>
+);

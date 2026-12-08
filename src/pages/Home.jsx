@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import { ACADEMY, ARENA, COMMUNITY, PILLARS, TOOLS } from "../tabs.js";
+import { ACADEMY, ARENA, COMMUNITY, PILLARS, STORIES, TOOLS } from "../tabs.js";
+import { ContinueStory } from "../stories/Stories.jsx";
+import { SurpriseCard } from "../surprise/Surprise.jsx";
 import DailyCards from "../daily/DailyCards.jsx";
 import { ramadanInfo } from "../tools/hijri.js";
 import { useUserState } from "../state/userState.jsx";
@@ -148,8 +150,8 @@ function RamadanBanner() {
 }
 
 function Explore() {
-  const items = [...PILLARS.slice(0, 4), ACADEMY, COMMUNITY, ARENA, PILLARS[4]];
-  const arabic = { "/academy": "الأكاديمية", "/community": "المجتمع", "/arena": "المسابقات" };
+  const items = [...PILLARS.slice(0, 4), STORIES, ACADEMY, COMMUNITY, PILLARS[4]];
+  const arabic = { "/stories": "قصص الأنبياء", "/academy": "الأكاديمية", "/community": "المجتمع", "/arena": "المسابقات" };
   return (
     <section aria-labelledby="explore-title">
       <h2 id="explore-title" className="hm-h2">Explore {BRAND}</h2>
@@ -174,10 +176,12 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <SurpriseCard />
       <RamadanBanner />
       <FastingReminder />
       <PrayerCard />
       <TodayTiles />
+      <ContinueStory />
       <JumuahCard />
 
       <DailyCards />

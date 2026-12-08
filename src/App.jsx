@@ -25,6 +25,8 @@ import Ramadan from "./tools/Ramadan.jsx";
 import Khatm from "./tools/Khatm.jsx";
 import Zakat from "./tools/Zakat.jsx";
 import Names from "./tools/Names.jsx";
+import Stories from "./stories/Stories.jsx";
+import SurprisePage from "./surprise/Surprise.jsx";
 import { PILLARS } from "./tabs.js";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
@@ -53,6 +55,8 @@ export default function App() {
         <Route path="/community/*" element={<Community />} />
         <Route path="/profile/:id" element={<Profile />} />
         <Route path="/academy/*" element={<Academy />} />
+        <Route path="/stories/*" element={<Stories />} />
+        <Route path="/surprise/:n?" element={<SurprisePage />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/qibla" element={<Qibla />} />
         <Route path="/mosques" element={<Mosques />} />
