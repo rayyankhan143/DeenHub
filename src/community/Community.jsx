@@ -6,6 +6,7 @@ import "./community.css";
 import "../compete/arena.css";
 import { BRAND } from "../brand.js";
 import PageHero from "../components/PageHero.jsx";
+import { ChatText, EXCLUSIVE_EMOJIS, PerkName, PERK_LOOK, hasPerk, usePerks } from "../compete/perks.jsx";
 
 // Community hub: five tabs, Leaderboard, Friends, Groups, Chat, Competitions.
 export default function Community() {
@@ -48,6 +49,7 @@ function useLoad(path, deps = []) {
 function Leaderboard() {
   const [data, error] = useLoad("/api/community/leaderboard");
   const { user } = useAuth();
+  const perks = usePerks();
   if (error) return <div className="notice">{error}</div>;
   if (!data) return <div className="card arena-skel" />;
   const [first, second, third] = data.top;
@@ -58,7 +60,7 @@ function Leaderboard() {
           {[second, first, third].map((u, i) => u && (
             <Link to={`/profile/${u.id}`} key={u.id} className={"podium-step p" + u.rank} style={{ "--d": `${i * 120}ms` }}>
               <span className="podium-medal">{["🥇", "🥈", "🥉"][u.rank - 1]}</span>
-              <strong>{u.name}</strong>
+              <strong><PerkName map={perks} userId={u.id}>{u.name}</PerkName></strong>
               <span className="small">{u.xp.toLocaleString("en")} XP</span>
               <div className="podium-block">{u.rank}</div>
             </Link>
@@ -70,7 +72,7 @@ function Leaderboard() {
           <Link key={u.id} to={`/profile/${u.id}`} className={"lb-row anim-up" + (u.id === user?.id ? " me" : "")} style={{ "--d": `${Math.min(i, 10) * 30}ms` }}>
             <span className="lb-rank">{u.rank}</span>
             <Avatar name={u.name} size={34} />
-            <span className="lb-name">{u.name}{u.id === user?.id && <span className="muted small"> (you)</span>}</span>
+            <span className="lb-name"><PerkName map={perks} userId={u.id}>{u.name}</PerkName>{u.id === user?.id && <span className="muted small"> (you)</span>}</span>
             <span className="lb-xp">⭐ {u.xp.toLocaleString("en")}</span>
           </Link>
         ))}
@@ -260,6 +262,8 @@ function ChatRoom() {
   const [error, setError] = useState("");
   const lastId = useRef(0);
   const bottom = useRef(null);
+  const perks = usePerks();
+  const [tray, setTray] = useState(false);
 
   const poll = useCallback(async (full = false) => {
     try {
@@ -387,11 +391,11 @@ function ChatRoom() {
           return (
             <div key={m.id} className={"bubble-row" + (mine ? " mine" : "")}>
               <div className={"bubble" + (m.deleted ? " deleted" : "")}>
-                {showName && <span className="bubble-name">{m.name}</span>}
+                {showName && <span className="bubble-name"><PerkName map={perks} userId={m.user_id}>{m.name}</PerkName></span>}
                 {m.deleted ? <em>Message deleted</em> : (
                   <>
                     {m.image && <img src={m.image} alt="Shared" className="bubble-img" loading="lazy" />}
-                    {m.body && <span className="bubble-text">{m.body}</span>}
+                    {m.body && <span className="bubble-text"><ChatText text={m.body} /></span>}
                   </>
                 )}
                 <span className="bubble-meta">
@@ -415,7 +419,17 @@ function ChatRoom() {
       {image && (
         <div className="chat-preview"><img src={image} alt="To send" /><button type="button" className="link-btn" onClick={() => setImage(null)}>Remove</button></div>
       )}
+      {tray && (
+        <div className="emoji-tray" aria-label="Exclusive emojis">
+          {EXCLUSIVE_EMOJIS.map((e) => (
+            <button key={e.code} type="button" onClick={() => setText((t) => `${t}:${e.code}:`)}><ChatText text={`:${e.code}:`} /></button>
+          ))}
+        </div>
+      )}
       <form className="chat-input" onSubmit={send}>
+        {hasPerk(perks, user?.id, "chat_emoji") && (
+          <button type="button" className="icon-btn" title={`${PERK_LOOK.chat_emoji.label} (your competition prize)`} onClick={() => setTray((v) => !v)}>✨</button>
+        )}
         {!editing && (
           <label className="icon-btn attach" title="Send a picture">📷<input type="file" accept="image/*" onChange={pickImage} hidden /></label>
         )}

@@ -12,7 +12,7 @@
 // Passwords are never stored. We keep a salted PBKDF2-SHA256 hash instead.
 // The very first account created becomes the admin.
 
-import { COMPETITION_TABLES, competitionRoutes } from "./competitions.js";
+import { COMPETITION_TABLES, COMPETITION_COLUMNS, competitionRoutes } from "./competitions.js";
 import { BOOKMARK_TABLES, XP_TABLES, bookmarkRoutes, xpRoutes } from "./xp.js";
 import { DESK_TABLES, deskRoutes } from "./desk.js";
 import { COMMUNITY_TABLES, communityRoutes, deenId } from "./community.js";
@@ -56,6 +56,7 @@ async function ensureTables(env) {
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0",
+    ...COMPETITION_COLUMNS,
   ]) {
     try {
       await env.DB.prepare(sql).run();
