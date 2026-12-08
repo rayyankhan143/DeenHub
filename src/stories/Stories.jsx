@@ -15,17 +15,37 @@ import { ChoiceGame, LessonCard, ReasonGame, SaiGame, TurnsGame, WordsGame } fro
 import { ayahAudio, loadSource, narrateScene, newRun, stopAll, unlock, wait } from "./narrator.js";
 import { introFor } from "./script.js";
 import { CinemaFx, ambienceOn, cutFor, moodFor, setAmbience, shakeFor, shotFor, toggleAmbience, useLean, wakeAmbience } from "./Cinema.jsx";
+import { CardsPage, HubLinks, LeaderboardPage, MapPage, QuranPanel, RankCard, WebPage, useBadges } from "./Extras.jsx";
+import Boss from "./Boss.jsx";
+import Family from "./Family.jsx";
+import Teach, { TeachIndex } from "./Teach.jsx";
+import Clip from "./Clip.jsx";
 import "./stories.css";
+import "./extras.css";
 import "./cinema.css";
 
 export default function Stories() {
   return (
     <Routes>
       <Route index element={<Journey />} />
+      <Route path="map" element={<WithProgress page={MapPage} />} />
+      <Route path="web" element={<WithProgress page={WebPage} />} />
+      <Route path="cards" element={<WithProgress page={CardsPage} />} />
+      <Route path="leaderboard" element={<LeaderboardPage />} />
+      <Route path="family" element={<Family />} />
+      <Route path="teach" element={<TeachIndex />} />
+      <Route path="teach/:id" element={<Teach />} />
+      <Route path=":id/boss" element={<Boss />} />
+      <Route path=":id/clip" element={<Clip />} />
       <Route path=":id" element={<StoryIntro />} />
       <Route path=":id/play/:chapter" element={<Player />} />
     </Routes>
   );
+}
+
+function WithProgress({ page: Page }) {
+  const { progress } = useStoryProgress();
+  return <Page progress={progress || {}} />;
 }
 
 export function useStoryProgress() {
@@ -47,12 +67,15 @@ function currentIndex(progress) {
 /* ---------------- Journey map ---------------- */
 function Journey() {
   const { progress } = useStoryProgress();
+  const { badges } = useBadges();
   const cur = currentIndex(progress);
   return (
     <>
       <PageHero kicker="Qisas al-Anbiya" title="Stories of the Prophets" arabic="قصص الأنبياء">
         One journey, in order, from the first human to the final messenger. Each story unlocks the next. Told from the Quran and authentic hadith, with no faces shown.
       </PageHero>
+      {progress && <RankCard progress={progress} badges={badges} />}
+      <HubLinks />
       <ol className="sj-path">
         {PROPHETS.map((p, i) => {
           const story = STORIES[p.id];
@@ -63,7 +86,7 @@ function Journey() {
             <>
               <span className="sj-node" aria-hidden="true">{done ? "✓" : state === "locked" ? "🔒" : i + 1}</span>
               <span className="sj-text">
-                <span className="sj-name"><b>{p.name}</b> <span className="arabic" lang="ar">{p.ar}</span> {honorific(p) && <small className="arabic sj-as" lang="ar">{honorific(p)}</small>}</span>
+                <span className="sj-name"><b>{p.name}</b> <span className="arabic" lang="ar">{p.ar}</span> {honorific(p) && <small className="arabic sj-as" lang="ar">{honorific(p)}</small>}{badges.includes(p.id) && <span className="sx-badge-mini" title="Boss quiz badge">🏅</span>}</span>
                 <small className="muted">{p.tagline}</small>
                 {state === "open" && <span className="sj-tag">{progress && nextChapter(progress, story)?.n > 1 ? "Continue" : "Begin"} →</span>}
                 {state === "locked" && <span className="sj-tag muted">{p.live ? `Finish ${PROPHETS[i - 1]?.name} to unlock` : "Coming soon"}</span>}
@@ -87,6 +110,8 @@ function StoryIntro() {
   const p = findProphet(id);
   const story = STORIES[id];
   const { progress } = useStoryProgress();
+  const { badges } = useBadges();
+  const [qOpen, setQOpen] = useState(0);
   if (!p || !story) {
     return (
       <div className="card sj-soon">
@@ -107,6 +132,13 @@ function StoryIntro() {
           <h1>Prophet {p.name} <span className="arabic" lang="ar">{p.ar} {honorific(p)}</span></h1>
           <p>{story.subtitle}</p>
           <Link to={`/stories/${id}/play/${all ? "end" : next?.n || 1}`} className="btn btn-gold">{all ? "Watch the ending again" : next?.n > 1 ? `Continue: Chapter ${next.n}` : "Begin the story"}</Link>
+          <div className="sx-intro-tools">
+            {all || UNLOCK_ALL ? <Link to={`/stories/${id}/boss`} className="btn btn-sm btn-primary">{badges.includes(id) ? "🏅 Boss quiz (badge earned)" : "⚔️ Boss quiz"}</Link>
+              : <span className="btn btn-sm btn-ghost sx-dis" title="Finish every chapter first">🔒 Boss quiz</span>}
+            <Link to={`/stories/${id}/clip`} className="btn btn-sm btn-ghost">🎬 Make a clip</Link>
+            <Link to="/stories/family" className="btn btn-sm btn-ghost">👨‍👩‍👧 Family mode</Link>
+            <Link to={`/stories/teach/${id}`} className="btn btn-sm btn-ghost">🍎 Teacher pack</Link>
+          </div>
         </div>
       </div>
       <ol className="sj-chapters">
@@ -116,10 +148,14 @@ function StoryIntro() {
           return (
             <li key={c.n}>
               {open ? (
-                <Link to={`/stories/${id}/play/${c.n}`} className={"card sj-ch" + (done ? " done" : "")}>
-                  <span className="sj-ch-n">{done ? "✓" : c.n}</span>
-                  <span><b>{c.title}</b> <span className="arabic muted" lang="ar">{c.ar}</span><small className="muted">{c.scenes.length} scenes{c.game ? " · game" : ""} · quiz{done ? ` · ${progress[id][c.n].score}/${progress[id][c.n].total}` : ""}</small></span>
-                </Link>
+                <div className="sx-ch-wrap">
+                  <Link to={`/stories/${id}/play/${c.n}`} className={"card sj-ch" + (done ? " done" : "")}>
+                    <span className="sj-ch-n">{done ? "✓" : c.n}</span>
+                    <span><b>{c.title}</b> <span className="arabic muted" lang="ar">{c.ar}</span><small className="muted">{c.scenes.length} scenes{c.game ? " · game" : ""} · quiz{done ? ` · ${progress[id][c.n].score}/${progress[id][c.n].total}` : ""}</small></span>
+                  </Link>
+                  <button type="button" className={"sx-qbtn" + (qOpen === c.n ? " on" : "")} onClick={() => setQOpen(qOpen === c.n ? 0 : c.n)} aria-expanded={qOpen === c.n}>📖 Where in the Quran</button>
+                  {qOpen === c.n && <div className="card sx-qwrap anim-up"><QuranPanel chapter={c} /></div>}
+                </div>
               ) : (
                 <div className="card sj-ch locked"><span className="sj-ch-n">🔒</span><span><b>{c.title}</b><small className="muted">Finish chapter {c.n - 1} first</small></span></div>
               )}
@@ -356,6 +392,7 @@ function Player() {
           <button type="button" className={"pl-auto" + (auto && !paused ? " on" : "")} onClick={toggleAuto} aria-pressed={auto && !paused} title={auto ? (paused ? "Carry on reading aloud" : "Pause the reading") : "Read aloud and play by itself"}>{auto ? (paused ? "▶ Resume" : "❚❚ Pause") : "▶ Auto"}</button>
           {auto && <button type="button" className="pl-auto" onClick={() => setMode("manual")} title="Tap through by yourself">Manual</button>}
         </span>}
+        {phase === "scene" && !isEnd && <Link to={`/stories/${id}/clip?ch=${chapter.n}&s=${idx}`} className="pl-auto" title="Make a short video of this scene to share">🎬<span className="cx-snd-label"> Clip</span></Link>}
         {phase === "scene" && <div className="pl-dots" aria-label={`Scene ${idx + 1} of ${scenes.length}`}>{scenes.map((_, i) => <span key={i} className={i <= idx ? "on" : ""} />)}</div>}
       </header>
 

@@ -46,6 +46,11 @@ function List() {
         Timed quizzes on the Quran, Seerah and more. One attempt each, so make it count.
       </PageHero>
 
+      <Link to="/stories/leaderboard" className="card arena-stories anim-up">
+        <span aria-hidden="true">📜⚔️</span>
+        <span><b>Weekly story league</b><small className="muted">Beat the boss quiz of each prophet and race your friends. Resets every Monday.</small></span>
+        <span aria-hidden="true">→</span>
+      </Link>
       {error && <div className="notice" role="alert">{error}</div>}
       {!data && !error && <div className="card arena-skel" />}
 
