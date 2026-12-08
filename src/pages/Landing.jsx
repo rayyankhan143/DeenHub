@@ -5,6 +5,10 @@ import "./landing.css";
 import "../desk/desk.css";
 import ContactForm from "../desk/ContactForm.jsx";
 import { BRAND, BRAND_YEAR } from "../brand.js";
+import { StoriesShowcase, SurpriseShowcase, WorshipShowcase } from "./LandingShowcase.jsx";
+import { PROPHETS } from "../stories/prophets.js";
+
+const LIVE_STORIES = PROPHETS.filter((p) => p.live).length;
 
 // Fades things in as they scroll into view (adds the class "in").
 function useReveal() {
@@ -144,9 +148,9 @@ function HeroDevice() {
           </span>
         </button>
       </div>
-      <div className="lp-chip c1">📖 Ayat al-Kursi saved</div>
+      <div className="lp-chip c1">🎬 Story of Nuh · Chapter 6</div>
       <div className="lp-chip c2">🏆 2nd in Seerah Quiz</div>
-      <div className="lp-chip c3">🎓 Tajweed · Lesson 4</div>
+      <div className="lp-chip c3">✨ Today’s surprise video</div>
     </div>
   );
 }
@@ -176,10 +180,10 @@ function Tasbih() {
 const FEATURES = [
   { k: "quran", title: "The Quran, recited", text: "All 114 surahs from quran.com with translation and ayah-by-ayah audio that highlights as it plays." },
   { k: "prayer", title: "Prayers on time", text: "Real prayer times for your city. Log each one inside its window, with a gentle alert 15 minutes before it ends." },
-  { k: "tasbih", title: "Adhkar and tasbih", text: "Morning, evening and after-salah adhkar from Hisn al-Muslim, each with its source, and a counter that feels real." },
+  { k: "tasbih", title: "Duas and tasbih", text: "Morning, evening, after-salah and sleep adhkar from Hisn al-Muslim, each with its source, and a counter that feels real." },
   { k: "hadith", title: "Hadith with grades", text: "The six major collections, chapter by chapter, with a clear Sahih, Hasan or Da'if badge on every hadith." },
-  { k: "academy", title: "An academy in your pocket", text: "Tajweed, Fiqh, Seerah and the stories of the prophets, with quizzes, exams and certificates." },
-  { k: "arena", title: "Compete and grow together", text: "Live quiz competitions, a leaderboard, friends, groups and private chat, kept clean and respectful." },
+  { k: "academy", title: "An academy in your pocket", text: "Tajweed, Fiqh, Seerah and Quranic meanings, with quizzes, exams and certificates." },
+  { k: "arena", title: "Compete and grow together", text: "Quiz competitions with study material, a fair one-try rule, XP for the top 10 and certificates for the winners. Plus friends, groups and chat." },
 ];
 
 function FeatureArt({ k }) {
@@ -250,8 +254,9 @@ export default function Landing() {
           <Logo />
           <nav className="lp-links" aria-label="Sections">
             <a href="#features">Features</a>
+            <a href="#stories">Stories</a>
+            <a href="#surprise">Daily video</a>
             <a href="#academy">Academy</a>
-            <a href="#schools">For schools</a>
             <a href="#faq">FAQ</a>
           </nav>
           <div className="lp-actions">
@@ -279,7 +284,7 @@ export default function Landing() {
               <em>beautifully</em> in one place.
             </h1>
             <p className="lp-lead">
-              Quran with recitation, authentic Hadith, prayer times, adhkar, an Islamic academy and a community that keeps you going. All in one calm, beautiful app.
+              Quran with recitation, authentic Hadith, animated Stories of the Prophets, a new surprise video every day, competitions, duas, prayer times and an Islamic academy. All in one calm, beautiful app.
             </p>
             <div className="lp-cta">
               <Link to="/signup" className="btn btn-gold lp-btn-lg">Start free <span aria-hidden="true">→</span></Link>
@@ -288,6 +293,7 @@ export default function Landing() {
             <ul className="lp-trust">
               <li>✓ 114 surahs with audio</li>
               <li>✓ 6 hadith collections</li>
+              <li>✓ {LIVE_STORIES} prophets’ stories</li>
               <li>✓ Install on your phone</li>
             </ul>
           </div>
@@ -308,8 +314,8 @@ export default function Landing() {
         <section className="lp-stats reveal" aria-label={`${BRAND} in numbers`}>
           <CountUp to={114} label="Surahs with audio" />
           <CountUp to={6} label="Hadith collections" />
+          <CountUp to={LIVE_STORIES} label="Prophets’ stories" />
           <CountUp to={4} label="Academy courses" />
-          <CountUp to={37} label="Surahs to memorise" />
           <CountUp to={0} label="Ads, ever" />
         </section>
 
@@ -331,6 +337,12 @@ export default function Landing() {
             ))}
           </div>
         </section>
+
+        <StoriesShowcase />
+
+        <SurpriseShowcase />
+
+        <WorshipShowcase />
 
         <figure className="lp-verse reveal">
           <span className="lp-verse-star" aria-hidden="true">۞</span>
@@ -436,7 +448,7 @@ export default function Landing() {
         <div className="lp-foot-inner">
           <div><Logo /><p className="muted small">Everything for your Deen, in one place.</p></div>
           <nav aria-label="Footer">
-            <a href="#features">Features</a><a href="#academy">Academy</a><a href="#schools">For schools</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+            <a href="#features">Features</a><a href="#stories">Stories</a><a href="#surprise">Daily video</a><a href="#academy">Academy</a><a href="#schools">For schools</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
           </nav>
           <p className="muted small">© {BRAND_YEAR} {BRAND} · Quran data from quran.com</p>
         </div>
