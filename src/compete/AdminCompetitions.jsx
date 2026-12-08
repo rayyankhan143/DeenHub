@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { api, when } from "./api.js";
+import { PERK_LOOK } from "./perks.jsx";
 
 // Admin tools for competitions: create, edit, delete, publish results.
 const blankQ = () => ({ text: "", options: ["", "", "", ""], answer: 0 });
@@ -13,7 +14,7 @@ function toLocalInput(iso) {
 function blankForm() {
   const start = new Date(Date.now() + 5 * 60000);
   const end = new Date(start.getTime() + 24 * 3600000);
-  return { id: null, title: "", description: "", starts_at: toLocalInput(start), ends_at: toLocalInput(end), seconds_per_question: 10, questions: [blankQ()] };
+  return { id: null, title: "", description: "", starts_at: toLocalInput(start), ends_at: toLocalInput(end), seconds_per_question: 10, prize_type: "gold_frame", max_strikes: 5, questions: [blankQ()] };
 }
 
 export default function AdminCompetitions() {
@@ -21,8 +22,10 @@ export default function AdminCompetitions() {
   const [form, setForm] = useState(null);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [types, setTypes] = useState({});
+  const [cheats, setCheats] = useState(null); // competition id whose cheating view is open
 
-  const load = () => api("/api/admin/competitions").then((d) => setList(d.competitions)).catch((e) => setMsg({ ok: false, text: e.message }));
+  const load = () => api("/api/admin/competitions").then((d) => { setList(d.competitions); setTypes(d.prize_types || {}); }).catch((e) => setMsg({ ok: false, text: e.message }));
   useEffect(() => { load(); }, []);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -38,6 +41,7 @@ export default function AdminCompetitions() {
         starts_at: new Date(form.starts_at).toISOString(),
         ends_at: new Date(form.ends_at).toISOString(),
         seconds_per_question: Number(form.seconds_per_question),
+        max_strikes: Number(form.max_strikes),
         questions: form.questions.map((q) => {
           const opts = q.options.map((o) => o.trim());
           const kept = opts.filter(Boolean);
@@ -60,7 +64,9 @@ export default function AdminCompetitions() {
     setMsg(null);
     try {
       const r = await api(path, { id: c.id });
-      setMsg({ ok: true, text: r.ranked != null ? `Results published. ${r.ranked} players ranked, XP and certificates given.` : "Deleted." });
+      setMsg({ ok: true, text: r.ranked != null
+        ? `Rewards released. ${r.ranked} players got a participation certificate, the top ${Math.min(3, r.ranked)} got a winner certificate and the top ${r.top_share} got the ${r.prize_name} for one season (90 days).${r.removed ? ` ${r.removed} removed for cheating got nothing.` : ""}`
+        : "Deleted." });
       load();
     } catch (err) {
       setMsg({ ok: false, text: err.message });
@@ -72,13 +78,15 @@ export default function AdminCompetitions() {
       id: c.id, title: c.title, description: c.description,
       starts_at: toLocalInput(c.starts_at), ends_at: toLocalInput(c.ends_at),
       seconds_per_question: c.seconds_per_question,
+      prize_type: c.prize_type || "gold_frame", max_strikes: c.max_strikes ?? 0,
       questions: c.questions.map((q) => ({ text: q.text, options: [...q.options, "", "", "", ""].slice(0, Math.max(4, q.options.length)), answer: q.answer })),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   return (
-    <section className="card" aria-labelledby="comp-admin">
+    <section className="card" aria-labelledby="comp-admin" id="competitions">
+      <LiveAlerts onOpen={(id) => setCheats(id)} />
       <div className="section-head admin-comp-head">
         <div>
           <h2 id="comp-admin">🏆 Competitions</h2>
@@ -97,6 +105,19 @@ export default function AdminCompetitions() {
             <div className="field"><label>Ends</label><input type="datetime-local" value={form.ends_at} onChange={set("ends_at")} required /></div>
             <div className="field"><label>Seconds per question</label><input type="number" min={5} max={120} value={form.seconds_per_question} onChange={set("seconds_per_question")} /></div>
           </div>
+          <div className="comp-form-row">
+            <div className="field">
+              <label>Prize for the top 15%</label>
+              <select value={form.prize_type} onChange={set("prize_type")}>
+                {Object.entries(types).map(([k, label]) => <option key={k} value={k}>{PERK_LOOK[k]?.icon} {label}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label>Remove a player after this many warnings (0 = never, I decide)</label>
+              <input type="number" min={0} max={20} value={form.max_strikes} onChange={set("max_strikes")} />
+            </div>
+          </div>
+          <p className="muted small">Tip: keep timers short (10 to 15 seconds). It’s the best defence against someone asking an AI on another phone.</p>
 
           {form.questions.map((q, i) => (
             <fieldset key={i} className="q-edit">
@@ -130,19 +151,26 @@ export default function AdminCompetitions() {
             <thead><tr><th>Title</th><th>Status</th><th>When</th><th>Players</th><th></th></tr></thead>
             <tbody>
               {list.map((c) => (
-                <tr key={c.id}>
+                <Fragment key={c.id}>
+                <tr>
                   <td><strong>{c.title}</strong><br /><span className="muted small">{c.questions.length} questions</span></td>
                   <td><span className={"comp-state " + (c.state === "live" ? "live" : c.state === "upcoming" ? "upcoming" : "done")}>{c.state === "finished" ? "Published" : c.state}</span></td>
                   <td className="small">{when(c.starts_at)}<br />→ {when(c.ends_at)}</td>
-                  <td>{c.finished}/{c.players}</td>
+                  <td>{c.finished}/{c.players}{c.removed ? <><br /><span className="small" style={{ color: "#d13d3d" }}>{c.removed} removed</span></> : null}</td>
                   <td className="row-actions">
                     {c.state !== "finished" && <button type="button" className="link-btn" onClick={() => edit(c)}>Edit</button>}
-                    {c.state !== "finished" && (
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => act("/api/admin/competitions/publish", c, `Publish results for "${c.title}"? This ranks everyone, gives XP to the top 10 and certificates to the top 3. It can't be undone.`)}>Upload results</button>
+                    <button type="button" className={"btn btn-sm " + (c.flagged ? "btn-danger" : "btn-ghost")} onClick={() => setCheats(cheats === c.id ? null : c.id)}>
+                      🚩 Cheating{c.flagged ? ` (${c.flagged})` : ""}
+                    </button>
+                    {c.state === "ended" && (
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => act("/api/admin/competitions/publish", c, `Release rewards for "${c.title}"?\n\nEveryone who wasn't removed gets a participation certificate, the top 3 get a winner certificate, the top 10 get XP and the top 15% get the ${types[c.prize_type] || "prize"} for one season.\n\nCheck the cheating view first. This can't be undone.`)}>🎁 Release rewards</button>
                     )}
+                    {c.released && <span className="muted small">Released to {c.released.players} · top {c.released.top_share} got {PERK_LOOK[c.released.prize]?.icon}</span>}
                     <button type="button" className="link-btn danger" onClick={() => act("/api/admin/competitions/delete", c, `Delete "${c.title}" and all its answers? This can't be undone.`)}>Delete</button>
                   </td>
                 </tr>
+                {cheats === c.id && <tr><td colSpan={5}><CheatView comp={c} onChange={load} /></td></tr>}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -150,4 +178,125 @@ export default function AdminCompetitions() {
       )}
     </section>
   );
+}
+
+const FLAG_LABEL = {
+  fullscreen_exit: "Left full screen",
+  tab_hidden: "Switched tab or app",
+  window_blur: "Clicked outside the window",
+  screenshot_key: "Screenshot key",
+  copy: "Tried to copy",
+  paste: "Tried to paste",
+  devtools: "Opened developer tools",
+  shortcut: "Blocked shortcut",
+  right_click: "Right-click",
+  no_fullscreen: "Device can't do full screen (iPhone)",
+  second_screen: "Second screen connected",
+  resumed: "Left and came back (refresh)",
+  late_answer: "Answer arrived too late",
+  too_fast: "Answered impossibly fast",
+  removed: "Removed",
+  restored: "Put back by admin",
+};
+const BAD = new Set(["fullscreen_exit", "tab_hidden", "window_blur", "screenshot_key", "copy", "paste", "devtools", "too_fast", "late_answer"]);
+const clock = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+// The cheating view: each player, their warnings, and every flag with its time.
+function CheatView({ comp, onChange }) {
+  const [data, setData] = useState(null);
+  const [open, setOpen] = useState({});
+  const [err, setErr] = useState("");
+  const load = () => api(`/api/admin/competitions/cheats?id=${comp.id}`).then(setData).catch((e) => setErr(e.message));
+  useEffect(() => { load(); const t = setInterval(load, 15000); return () => clearInterval(t); }, [comp.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function remove(p, undo) {
+    if (!undo && !window.confirm(`Remove ${p.name} from "${comp.title}"? They won't get any certificate or prize.`)) return;
+    try { await api("/api/admin/competitions/remove", { id: comp.id, user_id: p.user_id, undo }); load(); onChange?.(); } catch (e) { setErr(e.message); }
+  }
+
+  return (
+    <div className="cheat-panel">
+      <h3>🚩 Cheating check · {comp.title}</h3>
+      <p className="muted small">Most warnings first. Refreshes every 15 seconds. {comp.max_strikes ? `Players are removed automatically at ${comp.max_strikes} warnings.` : "Automatic removal is off, you decide."}</p>
+      {err && <div className="notice">{err}</div>}
+      {!data && !err && <p className="muted">Loading…</p>}
+      {data && data.players.length === 0 && <p className="muted">Nobody has played yet.</p>}
+      {data?.players.map((p) => {
+        const counts = {};
+        for (const f of p.flags) counts[f.kind] = (counts[f.kind] || 0) + 1;
+        const status = p.disqualified ? "Removed" : p.finished_at ? "Finished" : `Playing (question ${p.q_index + 1})`;
+        return (
+          <div key={p.user_id} className="cheat-row">
+            <div className="cheat-row-top">
+              <strong>{p.name}</strong>
+              <span className="muted small">{p.email}</span>
+              <span className={"cheat-badge" + (p.disqualified ? " removed" : p.strikes ? " bad" : "")}>{p.strikes ? `⚠️ ${p.strikes} warnings` : "✓ Clean"}</span>
+              <span className="muted small">{status} · {p.score}/{p.total} · {Math.round((p.time_ms || 0) / 1000)}s</span>
+              <span className="spacer" />
+              {p.flags.length > 0 && <button type="button" className="link-btn small" onClick={() => setOpen((o) => ({ ...o, [p.user_id]: !o[p.user_id] }))}>{open[p.user_id] ? "Hide log" : `See log (${p.flags.length})`}</button>}
+              {comp.state !== "finished" && (p.disqualified
+                ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => remove(p, true)}>Put back</button>
+                : <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(p, false)}>Remove</button>)}
+            </div>
+            {Object.keys(counts).length > 0 && (
+              <div className="cheat-badges">
+                {Object.entries(counts).map(([k, n]) => <span key={k} className={"cheat-badge" + (BAD.has(k) ? " bad" : "")}>{FLAG_LABEL[k] || k} × {n}</span>)}
+              </div>
+            )}
+            {open[p.user_id] && (
+              <ol className="cheat-log">
+                {p.flags.map((f, i) => <li key={i}><strong>{clock(f.at)}</strong> {FLAG_LABEL[f.kind] || f.kind}{f.detail ? ` · ${f.detail}` : ""}</li>)}
+              </ol>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Live alerts while the admin page is open: a red popup and a beep when
+// someone leaves full screen, switches away or takes a screenshot.
+function LiveAlerts({ onOpen }) {
+  const [alerts, setAlerts] = useState([]);
+  const since = useRef(null);
+  useEffect(() => {
+    let stop = false;
+    const tick = async () => {
+      try {
+        const d = await api(`/api/admin/competitions/alerts${since.current === null ? "" : `?since=${since.current}`}`);
+        if (stop) return;
+        if (d.alerts.length) {
+          setAlerts((a) => [...a, ...d.alerts].slice(-5));
+          beep();
+        }
+        since.current = d.last ?? since.current ?? 0;
+      } catch { /* try again next time */ }
+    };
+    tick();
+    const t = setInterval(tick, 10000);
+    return () => { stop = true; clearInterval(t); };
+  }, []);
+  if (!alerts.length) return null;
+  return (
+    <div className="cheat-alerts" role="alert">
+      {alerts.map((a) => (
+        <div key={a.id} className="cheat-alert">
+          <span>⚠️ <strong>{a.name}</strong>: {FLAG_LABEL[a.kind] || a.kind} in “{a.title}” at {clock(a.at)}
+            <br /><button type="button" style={{ textDecoration: "underline", fontSize: "0.85rem", margin: 0, padding: 0 }} onClick={() => onOpen(a.competition_id)}>Open cheating view</button>
+          </span>
+          <button type="button" aria-label="Dismiss" onClick={() => setAlerts((x) => x.filter((y) => y.id !== a.id))}>✕</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08;
+    o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
+  } catch { /* no sound */ }
 }
