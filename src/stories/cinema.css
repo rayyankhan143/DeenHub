@@ -1,0 +1,138 @@
+/* ---------- Cinema layer (2026-12-07) ----------
+   Camera shots, cuts, depth lean, mood grade, lightning, letterbox opening.
+   Works with the parallax layers in stories.css (.st-far-layer / .st-main-layer). */
+
+/* live particles sit above the art */
+.cx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.cx-canvas.cx-rain, .cx-canvas.cx-wind { mix-blend-mode: screen; }
+
+/* ---- depth lean: each layer moves by its depth as the mouse / phone moves ---- */
+.cx-frame { --mx: 0; --my: 0; }
+.cx-frame .st-scene { transform: perspective(1400px) rotateY(calc(var(--mx) * 2.2deg)) rotateX(calc(var(--my) * -1.6deg)) scale(1.07); transform-origin: 50% 55%; }
+.cx-frame .st-far-layer { translate: calc(var(--mx) * -8px) calc(var(--my) * -5px); }
+.cx-frame .st-main-layer { translate: calc(var(--mx) * -22px) calc(var(--my) * -12px); }
+.cx-frame .pz-near { translate: calc(var(--mx) * -46px) calc(var(--my) * -20px); }
+
+/* ---- camera shots: every scene moves differently ---- */
+.pl-stage.shot-pull .st-main-layer { animation-name: pull-main-in, pull-main; }
+.pl-stage.shot-pull .st-far-layer { animation-name: pull-far-in, pull-far; }
+@keyframes pull-main-in { from { transform: scale(1.32) translate3d(0, -1%, 0); opacity: 0; } 35% { opacity: 1; } to { transform: scale(1.12) translate3d(0, 0, 0); } }
+@keyframes pull-main { from { transform: scale(1.12); } to { transform: scale(1.05) translate3d(0, .4%, 0); } }
+@keyframes pull-far-in { from { transform: scale(1.2); } to { transform: scale(1.1); } }
+@keyframes pull-far { from { transform: scale(1.1); } to { transform: scale(1.06); } }
+
+.pl-stage.shot-panl .st-main-layer { animation-name: panl-main-in, panl-main; }
+.pl-stage.shot-panl .st-far-layer { animation-name: panl-far-in, panl-far; }
+@keyframes panl-main-in { from { transform: scale(1.14) translate3d(5%, 0, 0); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1.12) translate3d(3%, 0, 0); } }
+@keyframes panl-main { from { transform: scale(1.12) translate3d(3%, 0, 0); } to { transform: scale(1.12) translate3d(-3%, -.4%, 0); } }
+@keyframes panl-far-in { from { transform: scale(1.1) translate3d(1.6%, 0, 0); } to { transform: scale(1.1) translate3d(1%, 0, 0); } }
+@keyframes panl-far { from { transform: scale(1.1) translate3d(1%, 0, 0); } to { transform: scale(1.1) translate3d(-1%, 0, 0); } }
+
+.pl-stage.shot-panr .st-main-layer { animation-name: panr-main-in, panr-main; }
+.pl-stage.shot-panr .st-far-layer { animation-name: panr-far-in, panr-far; }
+@keyframes panr-main-in { from { transform: scale(1.14) translate3d(-5%, 0, 0); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1.12) translate3d(-3%, 0, 0); } }
+@keyframes panr-main { from { transform: scale(1.12) translate3d(-3%, 0, 0); } to { transform: scale(1.12) translate3d(3%, -.4%, 0); } }
+@keyframes panr-far-in { from { transform: scale(1.1) translate3d(-1.6%, 0, 0); } to { transform: scale(1.1) translate3d(-1%, 0, 0); } }
+@keyframes panr-far { from { transform: scale(1.1) translate3d(-1%, 0, 0); } to { transform: scale(1.1) translate3d(1%, 0, 0); } }
+
+/* crane up: start low on the ground, rise to the sky */
+.pl-stage.shot-rise .st-main-layer { animation-name: rise-main-in, rise-main; }
+.pl-stage.shot-rise .st-far-layer { animation-name: rise-far-in, rise-far; }
+@keyframes rise-main-in { from { transform: scale(1.22) translate3d(0, -6%, 0); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1.16) translate3d(0, -3.5%, 0); } }
+@keyframes rise-main { from { transform: scale(1.16) translate3d(0, -3.5%, 0); } to { transform: scale(1.1) translate3d(.6%, 3%, 0); } }
+@keyframes rise-far-in { from { transform: scale(1.12) translate3d(0, -1.6%, 0); } to { transform: scale(1.1) translate3d(0, -1%, 0); } }
+@keyframes rise-far { from { transform: scale(1.1) translate3d(0, -1%, 0); } to { transform: scale(1.1) translate3d(0, 1%, 0); } }
+
+/* tilt down: from the sky to the people */
+.pl-stage.shot-sink .st-main-layer { animation-name: sink-main-in, sink-main; }
+.pl-stage.shot-sink .st-far-layer { animation-name: sink-far-in, sink-far; }
+@keyframes sink-main-in { from { transform: scale(1.2) translate3d(0, 6%, 0); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1.14) translate3d(0, 3%, 0); } }
+@keyframes sink-main { from { transform: scale(1.14) translate3d(0, 3%, 0); } to { transform: scale(1.18) translate3d(-.8%, -2.4%, 0); } }
+@keyframes sink-far-in { from { transform: scale(1.12) translate3d(0, 1.8%, 0); } to { transform: scale(1.1) translate3d(0, 1%, 0); } }
+@keyframes sink-far { from { transform: scale(1.1) translate3d(0, 1%, 0); } to { transform: scale(1.1) translate3d(0, -1%, 0); } }
+
+/* slow orbit: a gentle roll with a push */
+.pl-stage.shot-orbit .st-main-layer { animation-name: orbit-main-in, orbit-main; }
+.pl-stage.shot-orbit .st-far-layer { animation-name: orbit-far-in, orbit-far; }
+@keyframes orbit-main-in { from { transform: scale(1.24) rotate(-2.2deg) translate3d(2%, 0, 0); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1.14) rotate(-1deg) translate3d(1%, 0, 0); } }
+@keyframes orbit-main { from { transform: scale(1.14) rotate(-1deg) translate3d(1%, 0, 0); } to { transform: scale(1.18) rotate(1deg) translate3d(-1.4%, -.5%, 0); } }
+@keyframes orbit-far-in { from { transform: scale(1.14) rotate(-1deg); } to { transform: scale(1.12) rotate(-.5deg); } }
+@keyframes orbit-far { from { transform: scale(1.12) rotate(-.5deg); } to { transform: scale(1.12) rotate(.5deg); } }
+
+/* ---- cuts between scenes ---- */
+.pl-stage.cut-whip { animation: cut-whip-in .9s cubic-bezier(.2, .8, .2, 1) both; }
+.pl-stage.cut-whip.out { animation: cut-whip-out .9s cubic-bezier(.6, 0, .8, .4) both; }
+@keyframes cut-whip-in { from { opacity: 0; transform: translateX(22%) skewX(-6deg); filter: blur(18px); } 60% { filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cut-whip-out { to { opacity: 0; transform: translateX(-22%) skewX(6deg); filter: blur(18px); } }
+
+.pl-stage.cut-flash { animation: cut-flash-in 1.4s ease-out both; }
+.pl-stage.cut-flash.out { animation: cut-flash-out .7s ease-in both; }
+@keyframes cut-flash-in { from { opacity: 0; filter: brightness(3.2) saturate(.2) blur(6px); transform: scale(1.05); } 30% { opacity: 1; } to { opacity: 1; filter: none; transform: none; } }
+@keyframes cut-flash-out { to { opacity: 0; filter: brightness(3) saturate(.3); } }
+
+.pl-stage.cut-iris { animation: cut-iris-in 1.5s cubic-bezier(.5, 0, .2, 1) both; }
+.pl-stage.cut-iris.out { animation: cut-iris-out 1.5s ease both; }
+@keyframes cut-iris-in { from { clip-path: circle(0% at 50% 55%); } to { clip-path: circle(85% at 50% 55%); } }
+@keyframes cut-iris-out { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+
+.pl-stage.cut-dip { animation: cut-dip-in 1.6s ease both; }
+.pl-stage.cut-dip.out { animation: cut-dip-out .6s ease-in both; }
+@keyframes cut-dip-in { 0%, 30% { opacity: 0; filter: brightness(.2); } to { opacity: 1; filter: none; } }
+@keyframes cut-dip-out { to { opacity: 0; filter: brightness(.1); } }
+
+/* ---- big moments: the ground shakes ---- */
+.pl-stage.shake > .st-scene { animation: cx-shake 1.1s .5s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes cx-shake {
+  10%, 90% { translate: -3px 1px; } 20%, 80% { translate: 6px -2px; }
+  30%, 50%, 70% { translate: -10px 3px; } 40%, 60% { translate: 10px -3px; } 100% { translate: 0 0; }
+}
+
+/* ---- colour grade per mood (soft-light tint that fades between scenes) ---- */
+.cx-grade { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: soft-light; background-color: rgba(255, 210, 150, .35); transition: background-color 1.8s ease; }
+.cx-m-fire .cx-grade { background-color: rgba(255, 110, 30, .6); }
+.cx-m-rain .cx-grade { background-color: rgba(40, 90, 150, .6); }
+.cx-m-wind .cx-grade { background-color: rgba(220, 160, 90, .55); }
+.cx-m-gold .cx-grade { background-color: rgba(255, 200, 80, .55); }
+.cx-m-light .cx-grade { background-color: rgba(255, 240, 200, .5); }
+.cx-m-water .cx-grade { background-color: rgba(60, 170, 220, .45); }
+.cx-m-night .cx-grade { background-color: rgba(40, 60, 140, .55); }
+/* lightning */
+.cx-grade::after { content: ""; position: absolute; inset: 0; background: #dfe9ff; opacity: 0; mix-blend-mode: normal; }
+.cx-frame.cx-bolt .cx-grade::after { animation: cx-bolt 1s ease-out; }
+@keyframes cx-bolt { 0% { opacity: 0; } 4% { opacity: .75; } 9% { opacity: .1; } 14% { opacity: .55; } 40% { opacity: 0; } }
+.cx-frame.cx-bolt .pl-stage:not(.out) > .st-scene { animation: cx-shake .5s .1s both; }
+
+/* lens flare that drifts against the lean, on lit scenes */
+.cx-flare { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity 1.5s;
+  background:
+    radial-gradient(circle at calc(18% + var(--mx) * -6%) calc(12% + var(--my) * -4%), rgba(255, 244, 214, .55) 0, rgba(255, 220, 160, .18) 6%, transparent 18%),
+    radial-gradient(circle at calc(48% + var(--mx) * 8%) calc(46% + var(--my) * 6%), rgba(255, 200, 140, .14) 0, transparent 4%),
+    radial-gradient(circle at calc(62% + var(--mx) * 14%) calc(58% + var(--my) * 10%), rgba(160, 210, 255, .12) 0, transparent 6%); }
+.cx-m-dust .cx-flare, .cx-m-light .cx-flare, .cx-m-gold .cx-flare { opacity: 1; animation: cx-flare 7s ease-in-out infinite alternate; }
+@keyframes cx-flare { from { filter: brightness(.8); } to { filter: brightness(1.25); } }
+
+/* ---- the opening: letterbox bars close in for the chapter title ---- */
+.cx-bars { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.cx-bars i { position: absolute; left: 0; right: 0; height: 13%; background: #000; transition: transform 1.2s cubic-bezier(.7, 0, .2, 1); }
+.cx-bars i:first-child { top: 0; transform: translateY(-101%); }
+.cx-bars i:last-child { bottom: 0; transform: translateY(101%); }
+.cx-opening .cx-bars i { transform: none; }
+
+/* chapter title: the letters fall into place one by one, then glow */
+.pl-title-main { opacity: 1 !important; animation: cx-title-glow 4s 2s ease-in-out infinite alternate !important; letter-spacing: 0; perspective: 600px; }
+.pl-title-main > .cx-word { display: inline-block; white-space: nowrap; margin-right: .26em; }
+.pl-title-main > .cx-word > span { display: inline-block; opacity: 0; animation: cx-letter 1.1s cubic-bezier(.2, .8, .2, 1) forwards; transform-origin: 50% 100%; }
+@keyframes cx-letter { from { opacity: 0; transform: translateY(.45em) rotateX(85deg) scale(1.2); filter: blur(10px); color: #f3d58e; } 60% { color: #fff3d0; } to { opacity: 1; transform: none; filter: none; } }
+@keyframes cx-title-glow { from { text-shadow: 0 4px 40px rgba(0,0,0,.6), 0 0 0 rgba(243,213,142,0); } to { text-shadow: 0 4px 40px rgba(0,0,0,.6), 0 0 34px rgba(243,213,142,.45); } }
+
+/* narration words land with a little light */
+.pl-text > span { animation-name: cx-word !important; }
+@keyframes cx-word { from { opacity: 0; filter: blur(6px); text-shadow: 0 0 18px rgba(243,213,142,.9); transform: translateY(6px); } 60% { text-shadow: 0 0 10px rgba(243,213,142,.5); } to { opacity: 1; filter: none; text-shadow: none; transform: none; } }
+
+.cx-snd { min-width: 0; }
+@media (max-width: 520px) { .cx-snd { padding: 7px 9px; } .cx-snd-label { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-frame .st-scene, .cx-frame .st-far-layer, .cx-frame .st-main-layer, .cx-frame .pz-near { transform: none; translate: none; }
+  .pl-stage[class*="cut-"], .pl-stage.shake > .st-scene, .cx-flare, .pl-title-main, .pl-title-main .cx-word > span, .pl-text > span { animation: none !important; opacity: 1; }
+}

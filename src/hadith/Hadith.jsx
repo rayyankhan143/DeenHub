@@ -5,6 +5,7 @@ import BOOKS from "./books.json";
 import { loadChapter } from "./api.js";
 import { gradeFor } from "./grading.js";
 import "./hadith.css";
+import PageHero from "../components/PageHero.jsx";
 
 // Hadith tab: the six books -> a book's chapters -> the hadiths of one chapter.
 // Every hadith card shows its grade badge (see grading.js).
@@ -41,11 +42,9 @@ function Crumbs({ items }) {
 function BookGrid() {
   return (
     <section className="hd">
-      <header className="hd-head">
-        <h1>Hadith</h1>
-        <p className="arabic hd-head-ar" lang="ar">الحديث الشريف</p>
-        <p className="lead">The six major collections. Every hadith shows its grade, so you always know how authentic it is.</p>
-      </header>
+      <PageHero kicker="Hadith" title="The six major collections" arabic="الحديث الشريف">
+        Every hadith shows its grade, so you always know how authentic it is.
+      </PageHero>
       <div className="hd-books">
         {BOOKS.map((b) => (
           <Link key={b.id} to={`/hadith/${b.id}`} className="card hd-book">

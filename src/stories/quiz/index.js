@@ -1,0 +1,16 @@
+// All chapter quizzes, by story id and chapter number. Imported by all.js,
+// so the app and the server use the same questions.
+import adam from "./adam.js";
+import idris from "./idris.js";
+import nuh from "./nuh.js";
+import hud from "./hud.js";
+import salih from "./salih.js";
+import ibrahim from "./ibrahim.js";
+import lut from "./lut.js";
+import ismail from "./ismail.js";
+import ishaq from "./ishaq.js";
+import yaqub from "./yaqub.js";
+import yusuf from "./yusuf.js";
+import ayyub from "./ayyub.js";
+
+export const QUIZZES = { adam, idris, nuh, hud, salih, ibrahim, lut, ismail, ishaq, yaqub, yusuf, ayyub };

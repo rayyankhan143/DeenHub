@@ -56,6 +56,36 @@ export const HeartIcon = (p) => (
 export const CapIcon = (p) => (
   <svg {...base} {...p}><path d="m2.5 9 9.5-4.5L21.5 9 12 13.5 2.5 9Z" /><path d="M6.5 11v4.5c1.5 1.6 3.4 2.4 5.5 2.4s4-.8 5.5-2.4V11M21.5 9v5" /></svg>
 );
+export const GridIcon = (p) => (
+  <svg {...base} {...p}><rect x="4" y="4" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" /></svg>
+);
 export const PeopleIcon = (p) => (
   <svg {...base} {...p}><circle cx="9" cy="8" r="3.2" /><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5" /><circle cx="17" cy="9" r="2.4" /><path d="M16 14.6c2.6.1 4.4 1.6 5 4.4" /></svg>
+);
+export const CalendarIcon = (p) => (
+  <svg {...base} {...p}><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /><path d="M15.5 13.2a2.6 2.6 0 1 0 1.3 4.6 2 2 0 1 1-1.3-4.6Z" /></svg>
+);
+export const CompassIcon = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" /></svg>
+);
+export const MosqueIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 3.5c-1 1.6-4.5 3.6-4.5 7V12h9v-1.5c0-3.4-3.5-5.4-4.5-7Z" /><path d="M5 20.5V12h14v8.5M3 20.5h18M10 20.5v-3a2 2 0 0 1 4 0v3M3.5 20.5V9M3.5 9l.9-2 .9 2M20.5 20.5V9M20.5 9l-.9-2-.9 2" /></svg>
+);
+export const BellIcon = (p) => (
+  <svg {...base} {...p}><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+);
+export const CrescentIcon = (p) => (
+  <svg {...base} {...p}><path d="M16.5 4.2A8.5 8.5 0 1 0 19.8 16 7 7 0 0 1 16.5 4.2Z" /><path d="m18 7 .6 1.4L20 9l-1.4.6L18 11l-.6-1.4L16 9l1.4-.6L18 7Z" /></svg>
+);
+export const KhatmIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5Z" /><path d="M12 6.5v13" /><path d="m14.5 12 1.5 1.5 3-3" /></svg>
+);
+export const CoinIcon = (p) => (
+  <svg {...base} {...p}><ellipse cx="12" cy="7" rx="7" ry="3" /><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /></svg>
+);
+export const StarIcon = (p) => (
+  <svg {...base} {...p}><path d="m12 3 2.1 3.2 3.7-1-.9 3.7L20 11l-3.1 2.1 1 3.7-3.8-.9L12 19l-2.1-3.1-3.7.9 1-3.7L4 11l3.2-2.1-1-3.7 3.7 1L12 3Z" /></svg>
+);
+export const LanternIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 2.5v2M9 4.5h6M8.5 7.5h7l1.5 3v7l-1.5 3h-7l-1.5-3v-7l1.5-3Z" /><path d="M12 11c1.3 1.3 1.6 2.7.9 3.8a1.2 1.2 0 0 1-1.8 0c-.7-1.1-.4-2.5.9-3.8Z" /></svg>
 );

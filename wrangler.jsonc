@@ -32,6 +32,8 @@
     // Any unknown address loads the app, which shows the right page (or "not found")
     "not_found_handling": "single-page-application"
   },
+  // Every minute: send prayer notifications that are due (worker/push.js)
+  "triggers": { "crons": ["* * * * *"] },
   // The database (Cloudflare D1) that stores names
   "d1_databases": [
     {

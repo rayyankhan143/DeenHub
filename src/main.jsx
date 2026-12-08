@@ -5,6 +5,7 @@ import App from "./App.jsx";
 import { UserStateProvider } from "./state/userState.jsx";
 import { AuthProvider } from "./state/auth.jsx";
 import "./styles.css";
+import "./polish.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

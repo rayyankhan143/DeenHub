@@ -6,6 +6,7 @@ import { CheckIcon } from "../components/Icons.jsx";
 import { useXp } from "../state/xp.jsx";
 import { PRAYERS, currentPrayer, useClock, usePrayerTimes } from "../state/prayer.jsx";
 import "./worship.css";
+import PageHero from "../components/PageHero.jsx";
 
 const buzz = (ms = 12) => {
   try { navigator.vibrate?.(ms); } catch { /* not supported */ }
@@ -16,11 +17,9 @@ const buzz = (ms = 12) => {
 export default function Duas() {
   return (
     <section className="ws">
-      <header className="ws-head anim-up">
-        <h1>Duas & Adhkar</h1>
-        <p className="arabic ws-ar" lang="ar">الأذكار والأدعية</p>
-        <p className="muted">Tap the counter for each one. Your counts save automatically and reset each new day.</p>
-      </header>
+      <PageHero kicker="Duas" title="Duas & Adhkar" arabic="الأذكار والأدعية">
+        From Hisn al-Muslim, each with its source. Tap the counter for each one; counts save automatically and reset each new day.
+      </PageHero>
       <nav className="ws-tabs anim-up" style={{ "--d": "60ms" }} aria-label="Adhkar sets">
         {SETS.map((s) => (
           <NavLink key={s.id} to={`/duas/${s.id}`} className="ws-tab">{s.label}</NavLink>

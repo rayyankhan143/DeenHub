@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../compete/api.js";
+import { BRAND } from "../brand.js";
 
 function fmt(ts) {
   if (!ts) return "Never";
@@ -22,7 +23,7 @@ export default function AdminUsers({ me, reloadKey }) {
     if (locked && !window.confirm(`Freeze ${u.name}'s account? They'll be logged out and can't log in until you unfreeze it.`)) return;
     try {
       await api("/api/admin/users/lock", { id: u.id, locked });
-      setMsg({ ok: true, text: locked ? `${u.name} is frozen.` : `${u.name} can use DeenHub again.` });
+      setMsg({ ok: true, text: locked ? `${u.name} is frozen.` : `${u.name} can use ${BRAND} again.` });
       load();
     } catch (e) { setMsg({ ok: false, text: e.message }); }
   }

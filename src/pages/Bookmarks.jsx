@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { HeartButton, useBookmarks } from "../state/bookmarks.jsx";
 import "../compete/arena.css";
+import PageHero from "../components/PageHero.jsx";
 
 // Bookmarks Vault: every saved ayah and hadith. Tapping one opens it in place.
 export default function Bookmarks() {
@@ -27,11 +28,9 @@ export default function Bookmarks() {
   );
   return (
     <section className="arena">
-      <header className="anim-up">
-        <span className="badge">❤️ Bookmarks Vault</span>
-        <h1>Your bookmarks</h1>
-        <p className="muted">Tap the heart on any ayah or hadith to save it here. Saved to your account, on every device.</p>
-      </header>
+      <PageHero kicker="Bookmarks Vault" title="Your bookmarks">
+        Tap the heart on any ayah or hadith to save it here. Saved to your account, on every device.
+      </PageHero>
       {loading ? <div className="card arena-skel" /> : (
         <>
           <Group title="Quran" list={ayat} empty="No ayat saved yet. Open a surah and tap the heart on an ayah." />

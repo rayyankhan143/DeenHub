@@ -20,7 +20,7 @@
 .comp-time { margin: 0; color: var(--muted); }
 .comp-time strong { color: var(--fg); font-variant-numeric: tabular-nums; }
 .comp .btn { margin-top: auto; }
-.comp-live { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: linear-gradient(160deg, var(--accent-soft), var(--surface) 60%); }
+.comp-live { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: linear-gradient(160deg, var(--accent-soft), var(--surface-solid) 60%); }
 .comp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .comp-state { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 .comp-state.live { background: #e5484d; color: #fff; }
@@ -45,15 +45,15 @@
 .play-q { margin: 0; font-size: clamp(1.2rem, 3vw, 1.5rem); }
 .timer {
   --p: 1; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(closest-side, var(--surface) 80%, transparent 81%), conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--surface-2) 0);
+  background: radial-gradient(closest-side, var(--surface-solid) 80%, transparent 81%), conic-gradient(var(--accent) calc(var(--p) * 360deg), var(--surface-2) 0);
   font-size: 1.6rem; font-weight: 800; color: var(--accent); transition: background 0.9s linear;
 }
-.timer.low { color: #e5484d; background: radial-gradient(closest-side, var(--surface) 80%, transparent 81%), conic-gradient(#e5484d calc(var(--p) * 360deg), var(--surface-2) 0); animation: shake 0.4s ease-in-out infinite; }
+.timer.low { color: #e5484d; background: radial-gradient(closest-side, var(--surface-solid) 80%, transparent 81%), conic-gradient(#e5484d calc(var(--p) * 360deg), var(--surface-2) 0); animation: shake 0.4s ease-in-out infinite; }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(2deg); } }
 .options { display: grid; gap: 10px; width: 100%; }
 .option {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; text-align: left; cursor: pointer;
-  border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); font-size: 1rem; font-weight: 500;
+  border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-solid); font-size: 1rem; font-weight: 500;
   transition: transform 0.15s var(--ease), border-color 0.2s, background-color 0.2s; animation: fade-up 0.4s var(--ease) both; animation-delay: var(--d);
 }
 .option:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
@@ -129,3 +129,75 @@
 .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
 .link-btn.danger { color: #d13d3d; }
 .notice.ok { background: var(--accent-soft); border-left-color: var(--accent); }
+
+/* ---------- Anti-cheat play screen ---------- */
+.play-rules { text-align: left; margin: 12px 0 16px; padding-left: 20px; display: grid; gap: 6px; font-size: 0.92rem; }
+body.exam-mode { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body.exam-mode .sidebar, body.exam-mode .bottomnav, body.exam-mode .topbar, body.exam-mode .more-sheet-wrap { display: none !important; }
+body.exam-mode .shell { display: block !important; padding: 0 !important; }
+body.exam-mode .content { margin: 0 !important; padding-bottom: 24px !important; }
+.play.exam { position: relative; }
+.play.exam .play-card { position: relative; overflow: hidden; }
+.play.exam .play-card > :not(.watermark) { position: relative; z-index: 1; }
+.watermark {
+  position: absolute; inset: -20%; display: flex; flex-wrap: wrap; gap: 40px 60px; align-content: center; justify-content: center;
+  transform: rotate(-24deg); opacity: 0.07; pointer-events: none; font-weight: 700; font-size: 0.85rem; white-space: nowrap; z-index: 0;
+}
+.strikes { margin-left: auto; color: #c2410c; font-weight: 700; }
+.exam-warn { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: 92vw; animation: examwarn 4s forwards; }
+@keyframes examwarn { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+.exam-cover {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.exam-cover .card { max-width: 420px; text-align: center; }
+@media print { .play.exam, .exam-cover { display: none !important; } }
+
+/* ---------- Prizes (top 15%) ---------- */
+.gold-name {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 8px;
+  border: 1.5px solid #d4a531; box-shadow: 0 0 0 2px rgba(212, 165, 49, 0.18), 0 0 12px rgba(212, 165, 49, 0.35);
+  background: linear-gradient(90deg, rgba(230, 181, 74, 0.12), rgba(255, 230, 160, 0.22), rgba(230, 181, 74, 0.12));
+  background-size: 200% 100%; animation: goldshine 4s linear infinite;
+}
+.gold-crown { font-size: 0.8em; }
+@keyframes goldshine { to { background-position: -200% 0; } }
+.dh-emoji { display: inline-block; font-size: 1.35em; line-height: 1; }
+.dh-emoji.spin { animation: dhspin 2.4s linear infinite; }
+.dh-emoji.bounce { animation: dhbounce 1s ease-in-out infinite; }
+.dh-emoji.pulse { animation: dhpulse 1.2s ease-in-out infinite; }
+.dh-emoji.sway { animation: dhsway 2s ease-in-out infinite; transform-origin: 50% 90%; }
+.dh-emoji.glow { animation: dhglow 1.8s ease-in-out infinite; }
+@keyframes dhspin { to { transform: rotate(360deg); } }
+@keyframes dhbounce { 50% { transform: translateY(-5px); } }
+@keyframes dhpulse { 50% { transform: scale(1.25); } }
+@keyframes dhsway { 50% { transform: rotate(14deg); } }
+@keyframes dhglow { 50% { filter: drop-shadow(0 0 6px #e6b54a); transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .dh-emoji, .gold-name { animation: none !important; } }
+.emoji-tray { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); }
+.emoji-tray button { background: none; border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px; cursor: pointer; }
+.hof h2 { margin-top: 0; }
+.hof-wall { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 10px; }
+.hof-plaque {
+  display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; text-align: center;
+  border: 1px solid #d4a531; background: linear-gradient(160deg, rgba(230, 181, 74, 0.18), transparent);
+  animation: pop 0.6s var(--d, 0ms) var(--ease) both;
+}
+
+/* ---------- Admin: cheating view and alerts ---------- */
+.cheat-panel { margin: 12px 0 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
+.cheat-panel h3 { margin: 0 0 4px; }
+.cheat-row { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); }
+.cheat-row-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.cheat-row-top .spacer { flex: 1; }
+.cheat-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.cheat-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); }
+.cheat-badge.bad { background: rgba(209, 61, 61, 0.14); color: #d13d3d; }
+.cheat-badge.removed { background: #d13d3d; color: #fff; }
+.cheat-log { margin: 4px 0 0; padding-left: 18px; font-size: 0.82rem; max-height: 220px; overflow: auto; }
+.cheat-alerts { position: fixed; right: 16px; bottom: 90px; z-index: 70; display: grid; gap: 8px; max-width: min(360px, 92vw); }
+.cheat-alert { background: #d13d3d; color: #fff; border-radius: 12px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); display: flex; gap: 10px; align-items: start; animation: pop 0.4s var(--ease) both; }
+.cheat-alert button { background: none; border: 0; color: #fff; cursor: pointer; font-size: 1rem; margin-left: auto; }
+.release-box { margin-top: 8px; font-size: 0.85rem; }
+.btn.btn-danger, .row-actions .btn.btn-danger, .cheat-row .btn.btn-danger { background: #d13d3d !important; color: #fff !important; border: 0; }
+.btn.btn-danger:hover { background: #b52f2f !important; }

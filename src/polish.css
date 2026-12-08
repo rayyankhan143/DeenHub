@@ -1,0 +1,99 @@
+/* =====================================================================
+   Redesign parts 3 and 4: one look for every tab.
+   Loaded after styles.css and every page's own CSS, so it wins.
+   ===================================================================== */
+
+/* ---------- Page hero banner (PageHero.jsx) ---------- */
+.ph {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 30px; padding: 34px 34px 32px; color: #eef5f1;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap;
+  background: radial-gradient(560px 300px at 100% 0%, rgba(232, 192, 113, 0.2), transparent 65%),
+    radial-gradient(600px 360px at 0% 100%, #146046, transparent 70%), linear-gradient(140deg, #0b2a1f, #06140f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-lg);
+}
+.ph-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23f3d58e' stroke-opacity='.07'%3E%3Crect x='28' y='28' width='40' height='40'/%3E%3Crect x='28' y='28' width='40' height='40' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: linear-gradient(100deg, transparent 20%, #000 80%); -webkit-mask-image: linear-gradient(100deg, transparent 20%, #000 80%); }
+.ph-watermark { position: absolute; right: -10px; bottom: -40px; font-size: clamp(6rem, 14vw, 11rem); line-height: 1.2; color: #f3d58e; opacity: 0.07; white-space: nowrap; direction: rtl; }
+.ph-main { max-width: 640px; }
+.ph-kicker { margin: 0 0 8px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #f3d58e; }
+.ph h1 { color: #fff; margin: 0; font-size: clamp(2rem, 4.4vw, 3.2rem); }
+.ph-ar { margin: 6px 0 0; font-size: clamp(1.4rem, 2.6vw, 1.9rem); color: #f3d58e; text-align: left; line-height: 1.7; }
+.ph-text { margin-top: 10px; color: rgba(238, 245, 241, 0.75); font-size: 1rem; line-height: 1.6; }
+.ph .xp-pill { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; backdrop-filter: blur(10px); }
+@media (max-width: 640px) { .ph { padding: 26px 22px; border-radius: 26px; } }
+
+/* ---------- Shared tabs (Duas, Community, Quran Surah/Juz) ---------- */
+.ws-tabs, .q-tabs {
+  background: var(--surface) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 999px; padding: 5px;
+}
+.ws-tab.active, .ws-tab[aria-current="page"], .q-tab.active, .q-tabs [aria-selected="true"] {
+  background: var(--accent-grad) !important; color: var(--accent-fg) !important; box-shadow: 0 8px 20px -8px var(--glow) !important;
+}
+
+/* ---------- Glass for list cards across tabs ---------- */
+.q-surah, .q-juz, .q-ayah, .hd-book, .hd-chapter, .hd-item, .ws-card, .dhikr, .cm-row, .arena-card, .comp-card, .vault-card,
+.ac-lesson, .hz-item, .hz-ayat li, .q-controls, .q-title {
+  background: var(--surface) !important; backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-color: var(--line);
+}
+
+/* ---------- Quran: surah list with gold star numbers ---------- */
+.q-surah, .q-juz { border-radius: 20px; box-shadow: var(--shadow); }
+.q-surah:hover, .q-juz:hover { box-shadow: 0 20px 40px -18px var(--glow), var(--shadow); }
+.q-num { position: relative; background: none !important; color: var(--fg); width: 42px; height: 42px; border-radius: 0; font-variant-numeric: tabular-nums; }
+.q-num::before, .q-num::after { content: ""; position: absolute; inset: 7px; border: 1.5px solid var(--gold); border-radius: 4px; transition: transform 0.5s var(--ease), background 0.3s; }
+.q-num::after { transform: rotate(45deg); }
+.q-surah:hover .q-num::before { transform: rotate(45deg); background: var(--accent-soft); }
+.q-surah:hover .q-num::after { transform: rotate(90deg); }
+.q-surah-name { font-weight: 700; }
+.q-surah-ar { font-size: 1.45rem; color: var(--accent); }
+
+/* Quran reader */
+.q-title {
+  color: #eef5f1; border: 0 !important; position: relative; overflow: hidden; isolation: isolate;
+  background: radial-gradient(500px 260px at 50% 0%, rgba(232, 192, 113, 0.22), transparent 70%), linear-gradient(160deg, #0b2a1f, #06140f) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+.q-title::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23f3d58e' stroke-opacity='.07'%3E%3Crect x='28' y='28' width='40' height='40'/%3E%3Crect x='28' y='28' width='40' height='40' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3C/g%3E%3C/svg%3E"); }
+.q-title h1 { color: #fff; }
+.q-title .muted { color: rgba(238, 245, 241, 0.7); }
+.q-title-ar { color: #f3d58e !important; font-size: clamp(2.4rem, 6vw, 3.4rem) !important; text-shadow: 0 0 30px rgba(243, 213, 142, 0.35); }
+.q-title .btn-primary { background: var(--gold-grad); color: #2a1d05; border-color: #b98c34; }
+.q-controls { border-radius: 20px; box-shadow: var(--shadow); }
+.q-ayah { border-radius: 22px; padding: 16px 24px 22px; box-shadow: var(--shadow); }
+.q-ayah.playing { background: linear-gradient(160deg, var(--accent-soft), var(--surface)) !important; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent), 0 20px 40px -20px var(--glow); }
+.q-ar { line-height: 2.25; }
+.q-end { border: 0; color: var(--gold); position: relative; font-weight: 700; min-width: 1.9em; height: 1.9em; }
+.q-end::before, .q-end::after { content: ""; position: absolute; inset: 0.18em; border: 1.5px solid var(--gold); border-radius: 3px; }
+.q-end::after { transform: rotate(45deg); }
+.q-bismillah { color: var(--gold) !important; font-size: calc(var(--q-ar, 22px) * 1.25) !important; }
+.q-key { background: var(--accent-soft); }
+.q-surah-break { background: linear-gradient(90deg, var(--accent-soft), transparent); border: 1px solid var(--line); }
+.q-player, .q-floating-player { backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); box-shadow: var(--shadow-lg); }
+
+/* ---------- Hadith ---------- */
+.hd-book { border-radius: 24px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.hd-book::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--gold-grad); opacity: 0.8; }
+.hd-book:hover { box-shadow: 0 24px 46px -20px var(--glow), var(--shadow); }
+.hd-book-ar { color: var(--gold) !important; font-size: 1.8rem !important; }
+.hd-book h2 { font-size: 1.25rem !important; }
+
+/* ---------- Duas and Sunnah ---------- */
+.dhikr, .ws-card { border-radius: 24px; box-shadow: var(--shadow); }
+.ws-ar, .dhikr .arabic { color: var(--fg); }
+
+/* ---------- Community ---------- */
+.cm-row { border-radius: 16px; }
+.bubble-row.mine .bubble:not(.deleted) { border-color: transparent; background: var(--accent-grad) !important; color: var(--accent-fg) !important; }
+.bubble-row.mine .bubble-name, .bubble-row.mine .bubble-meta { color: color-mix(in srgb, var(--accent-fg) 75%, transparent); }
+
+/* ---------- Arena, Bookmarks, Certificates ---------- */
+.xp-pill strong { font-family: var(--font-display); }
+.cert-inner { background-image: var(--pattern); }
+
+/* ---------- Admin ---------- */
+.stats .stat { border-radius: 22px; }
+.table-wrap { border-radius: 16px; }
