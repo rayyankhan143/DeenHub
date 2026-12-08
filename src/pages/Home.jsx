@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ACADEMY, ARENA, COMMUNITY, PILLARS, STORIES, TOOLS } from "../tabs.js";
 import { ContinueStory } from "../stories/Stories.jsx";
+import { SurpriseCard } from "../surprise/Surprise.jsx";
 import DailyCards from "../daily/DailyCards.jsx";
 import { ramadanInfo } from "../tools/hijri.js";
 import { useUserState } from "../state/userState.jsx";
@@ -175,6 +176,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <SurpriseCard />
       <RamadanBanner />
       <FastingReminder />
       <PrayerCard />
