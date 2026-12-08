@@ -5,6 +5,8 @@ import "./community.css";
 import "../compete/arena.css";
 import { PERK_LOOK, PerkName, usePerks } from "../compete/perks.jsx";
 import { useUserState } from "../state/userState.jsx";
+import { ArabicName, LevelFrame, LevelTitle, backgroundClass, useLevelOf } from "../components/LevelFrame.jsx";
+import { COLORS } from "../state/levels.js";
 
 const VIS = [
   { id: "public", icon: "🌍", label: "Public", text: "Anyone on DeenHub can see your XP, stats and About me." },
@@ -23,6 +25,7 @@ export default function Profile() {
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
   const perks = usePerks();
+  const lv = useLevelOf(p?.id);
   const load = () => api(`/api/community/profile${id === "me" ? "" : `?id=${Number(id)}`}`).then((d) => setP(d.profile)).catch((e) => setError(e.message));
   useEffect(() => { setP(null); setEditing(false); load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -37,13 +40,14 @@ export default function Profile() {
     <section className="cm">
       <Link to="/community" className="q-back">← Community</Link>
       <div className="card pf-hero anim-up">
-        <div className="pf-banner" aria-hidden="true"><span className="arabic">بِسْمِ ٱللَّٰهِ</span></div>
+        <div className={"pf-banner " + backgroundClass(lv?.xp || 0, lv?.cosmetics)} aria-hidden="true"><span className="arabic">بِسْمِ ٱللَّٰهِ</span></div>
         <div className="pf-main">
-          {/* LEVEL HOOK: wrap this avatar in <LevelFrame xp={p.xp}> and add <LevelTitle> under the name
-              once the XP levels and rewards feature is merged. */}
-          <span className="avatar big pf-avatar" aria-hidden="true">{p.name.charAt(0).toUpperCase()}</span>
+          <LevelFrame xp={lv?.xp || 0} cosmetics={lv?.cosmetics}>
+            <span className="avatar big pf-avatar" aria-hidden="true" style={COLORS[lv?.cosmetics?.color] ? { background: COLORS[lv.cosmetics.color] } : undefined}>{p.name.charAt(0).toUpperCase()}</span>
+          </LevelFrame>
           <div className="pf-who">
-            <h1><PerkName map={perks} userId={p.id}>{p.name}</PerkName></h1>
+            <h1><PerkName map={perks} userId={p.id}>{p.name}</PerkName> <ArabicName xp={lv?.xp || 0} cosmetics={lv?.cosmetics} /></h1>
+            <LevelTitle xp={lv?.xp || 0} cosmetics={lv?.cosmetics} />
             <p className="muted small">{p.deen_id} · joined {joinedOn(p.joined)}{p.is_family && " · 🏡 you're family"}</p>
             {(perks[p.id] || []).map((k, i) => (
               <span key={i} className="pf-badge">{PERK_LOOK[k.kind]?.icon} {PERK_LOOK[k.kind]?.label}</span>

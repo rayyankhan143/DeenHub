@@ -6,6 +6,8 @@ import "./community.css";
 import "../compete/arena.css";
 import { BRAND } from "../brand.js";
 import PageHero from "../components/PageHero.jsx";
+import { LEVEL_EMOJIS, unlocksOf } from "../state/levels.js";
+import { LevelFrame } from "../components/LevelFrame.jsx";
 import { ChatText, EXCLUSIVE_EMOJIS, PerkName, PERK_LOOK, hasPerk, usePerks } from "../compete/perks.jsx";
 
 // Community hub: Leaderboard (world / my city), Friends, Groups (each with its own board), Chat, Competitions, My profile.
@@ -92,8 +94,7 @@ function Board({ top }) {
     const inner = (
       <>
         <span className="lb-rank">{u.rank || "–"}</span>
-        {/* LEVEL HOOK: wrap the avatar in <LevelFrame xp={u.xp}> once levels are merged. */}
-        {u.id ? <Avatar name={u.name} size={34} /> : <span className="avatar ghost" style={{ width: 34, height: 34 }} aria-hidden="true">?</span>}
+        {u.id ? <LevelFrame xp={u.xp || 0}><Avatar name={u.name} size={34} /></LevelFrame> : <span className="avatar ghost" style={{ width: 34, height: 34 }} aria-hidden="true">?</span>}
         <span className="lb-name">{u.id ? <PerkName map={perks} userId={u.id}>{u.name}</PerkName> : <span className="muted">{u.name}</span>}{u.id === user?.id && <span className="muted small"> (you)</span>}</span>
         <span className="lb-xp">{u.xp == null ? "🔒" : `⭐ ${u.xp.toLocaleString("en")}`}</span>
       </>
@@ -486,14 +487,14 @@ function ChatRoom() {
       )}
       {tray && (
         <div className="emoji-tray" aria-label="Exclusive emojis">
-          {EXCLUSIVE_EMOJIS.map((e) => (
+          {[...(hasPerk(perks, user?.id, "chat_emoji") ? EXCLUSIVE_EMOJIS : []), ...unlocksOf(user?.xp).emojiSets.flatMap((k) => LEVEL_EMOJIS[k])].map((e) => (
             <button key={e.code} type="button" onClick={() => setText((t) => `${t}:${e.code}:`)}><ChatText text={`:${e.code}:`} /></button>
           ))}
         </div>
       )}
       <form className="chat-input" onSubmit={send}>
-        {hasPerk(perks, user?.id, "chat_emoji") && (
-          <button type="button" className="icon-btn" title={`${PERK_LOOK.chat_emoji.label} (your competition prize)`} onClick={() => setTray((v) => !v)}>✨</button>
+        {(hasPerk(perks, user?.id, "chat_emoji") || unlocksOf(user?.xp).emojiSets.length > 0) && (
+          <button type="button" className="icon-btn" title="Your exclusive emojis (competition prize and level rewards)" onClick={() => setTray((v) => !v)}>✨</button>
         )}
         {!editing && (
           <label className="icon-btn attach" title="Send a picture">📷<input type="file" accept="image/*" onChange={pickImage} hidden /></label>

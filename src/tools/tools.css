@@ -290,6 +290,18 @@
 @media (max-width: 860px) { .nm-top { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .nm-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } .nm-ar { font-size: 1.7rem; } }
 
+/* Ramadan challenge */
+.rd-challenge { display: grid; gap: 10px; margin: 16px 0; }
+.rd-ch-row { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.rd-ch-btn { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.rd-ch-btn span { font-size: 1.4rem; }
+.rd-ch-btn small { font-weight: 700; color: var(--amber, #c98a1c); }
+.rd-ch-btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.rd-ch-btn.on small { color: var(--accent); }
+.rd-ch-btn:disabled:not(.on) { opacity: 0.55; cursor: not-allowed; }
+.rd-ch-bonus { display: grid; gap: 4px; }
+.rd-ch-bonus .rd-bar { background: color-mix(in srgb, var(--fg) 10%, transparent); margin: 4px 0; }
+
 /* ---- Tools area: its own simple shell, opened from the "Tools" menu entry ---- */
 .th { display: flex; flex-direction: column; gap: 20px; }
 .th-head h1 { margin: 0 0 4px; }

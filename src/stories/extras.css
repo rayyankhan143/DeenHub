@@ -243,7 +243,7 @@
 .tp-results th, .tp-results td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
 @media print {
   .no-print, nav, aside, header.ph, .sx-back, .tp-print-bar, .sx-tabs { display: none !important; }
-  body * { visibility: hidden; }
+  body:has(.tp-sheet) * { visibility: hidden; }
   .tp-sheet, .tp-sheet * { visibility: visible; }
   .tp-sheet { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; padding: 0; max-width: none; }
   .tp-sheet section { break-inside: avoid; }

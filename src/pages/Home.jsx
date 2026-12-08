@@ -8,7 +8,7 @@ import { useUserState } from "../state/userState.jsx";
 import { FastingReminder, JumuahCard, PrayerCard } from "./TodayWidgets.jsx";
 import { useAuth } from "../state/auth.jsx";
 import { PRAYERS, currentPrayer, fmtTime, statusOf, useClock, usePrayerTimes } from "../state/prayer.jsx";
-import { levelOf } from "../components/Layout.jsx";
+import { levelOf } from "../state/levels.js";
 import { ALL_SUNNAH_IDS } from "../worship/sunnah.js";
 import { BRAND, BRAND_YEAR } from "../brand.js";
 import "./home.css";
@@ -53,7 +53,7 @@ function Hero() {
   const { windows } = usePrayerTimes();
   const first = (user?.name || "").trim().split(/\s+/)[0];
   const line = prayerLine(windows, now);
-  const { level, into, need } = levelOf(user?.xp || 0);
+  const lv = levelOf(user?.xp || 0);
   return (
     <section className="hm-hero" aria-label="Today">
       <div className="hm-hero-bg" aria-hidden="true"><span className="hm-moon" /><span className="hm-stars" /></div>
@@ -71,11 +71,11 @@ function Hero() {
         ) : (
           <a href="#today-title" className="hm-next"><span className="hm-next-dot" /><span><b>Set your city</b><small>for prayer times and reminders</small></span></a>
         )}
-        <div className="hm-level">
-          <div className="hm-level-top"><span>Level {level}</span><span>{(user?.xp || 0).toLocaleString("en")} XP</span></div>
-          <div className="hm-level-bar"><span style={{ width: `${Math.round((into / need) * 100)}%` }} /></div>
-          <small>{need - into} XP to level {level + 1}</small>
-        </div>
+        <Link to="/rewards" className="hm-level" style={{ color: "inherit", textDecoration: "none" }}>
+          <div className="hm-level-top"><span>{lv.icon} {lv.level ? `Level ${lv.level} · ${lv.name}` : "Newcomer"}</span><span>{(user?.xp || 0).toLocaleString("en")} XP</span></div>
+          <div className="hm-level-bar"><span style={{ width: `${lv.max ? 100 : Math.round((lv.into / lv.need) * 100)}%` }} /></div>
+          <small>{lv.max ? "Legend, the top level. MashaAllah!" : `${lv.toNext.toLocaleString("en")} XP to unlock: ${lv.next.reward.toLowerCase()}`}</small>
+        </Link>
       </div>
     </section>
   );

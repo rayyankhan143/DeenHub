@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AREAS, ALL_SUNNAH_IDS } from "./sunnah.js";
 import { useUserState } from "../state/userState.jsx";
@@ -15,12 +15,22 @@ export default function Sunnah() {
   const done = new Set([...state.progress_tracking.completed_sunnah_ids, ...ALL_SUNNAH_IDS.filter((id) => xp.has(`sunnah:${id}`))]);
   const count = ALL_SUNNAH_IDS.filter((id) => done.has(id)).length;
 
-  // One way only: once ticked it stays ticked until midnight (+5 XP).
+  const [undoing, setUndoing] = useState(null);
+  // Tick = +5 XP. Unticking is allowed, but takes the 5 back plus 5 more.
   const tick = (id) => {
-    if (done.has(id)) return;
+    if (done.has(id)) {
+      // The morning adhkar tick comes from finishing them in the Duas tab.
+      if (!(id === "morning-adhkar" && morningDone)) setUndoing(id);
+      return;
+    }
     try { navigator.vibrate?.(12); } catch { /* not supported */ }
     updateProgress((p) => ({ ...p, completed_sunnah_ids: [...new Set([...p.completed_sunnah_ids, id])] }));
     xp.claim(`sunnah:${id}`);
+  };
+  const untick = async (id) => {
+    setUndoing(null);
+    const ok = await xp.undo(`sunnah:${id}`);
+    if (ok) updateProgress((p) => ({ ...p, completed_sunnah_ids: p.completed_sunnah_ids.filter((x) => x !== id) }));
   };
 
   // Finished the morning adhkar in the Duas tab? Then it ticks itself here.
@@ -33,7 +43,7 @@ export default function Sunnah() {
   return (
     <section className="ws">
       <PageHero kicker="Sunnah" title="Sunnah habits" arabic="السنة النبوية">
-        Small things the Prophet ﷺ did every day. Tick them off for +5 XP each. Ticks lock for the day and reset at midnight.
+        Small things the Prophet ﷺ did every day. Tick them off for +5 XP each. Ticks reset at midnight. Unticking takes the 5 XP back plus 5 more, so please be honest.
       </PageHero>
 
       <div className="card ws-summary anim-up" style={{ "--d": "60ms" }}>
@@ -63,7 +73,7 @@ export default function Sunnah() {
                   const on = done.has(it.id);
                   return (
                     <li key={it.id}>
-                      <button type="button" className={"check" + (on ? " on" : "")} aria-pressed={on} disabled={on} onClick={() => tick(it.id)}>
+                      <button type="button" className={"check" + (on ? " on" : "")} aria-pressed={on} onClick={() => tick(it.id)}>
                         <span className="box" aria-hidden="true">{on && <CheckIcon width={14} height={14} />}</span>
                         <span className="check-text">
                           {it.text}
@@ -71,6 +81,13 @@ export default function Sunnah() {
                         </span>
                       </button>
                       {it.to && <Link to={it.to} className="accent small check-link">Open →</Link>}
+                      {undoing === it.id && (
+                        <div className="notice small" role="alertdialog" style={{ marginTop: 6, flexBasis: "100%" }}>
+                          <p style={{ margin: "0 0 6px" }}>Untick this? You'll lose its 5 XP <b>plus 5 more</b>. Please be honest 🤍</p>
+                          <button type="button" className="btn btn-primary btn-sm" onClick={() => untick(it.id)}>Yes, I didn't do it</button>{" "}
+                          <button type="button" className="btn btn-light btn-sm" onClick={() => setUndoing(null)}>Keep it ticked</button>
+                        </div>
+                      )}
                     </li>
                   );
                 })}

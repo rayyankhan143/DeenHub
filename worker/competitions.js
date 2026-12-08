@@ -76,6 +76,14 @@ export const COMPETITION_TABLES = [
     expires_at TEXT NOT NULL,
     PRIMARY KEY (user_id, kind, competition_id)
   )`,
+  // Study material a player has marked as revised ("story:adam", "course:fiqh").
+  `CREATE TABLE IF NOT EXISTS competition_study (
+    competition_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    item TEXT NOT NULL,
+    at TEXT NOT NULL,
+    PRIMARY KEY (competition_id, user_id, item)
+  )`,
   `CREATE TABLE IF NOT EXISTS certificates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -94,20 +102,24 @@ export const COMPETITION_COLUMNS = [
   "ALTER TABLE competitions ADD COLUMN max_strikes INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE competitions ADD COLUMN released_info TEXT",
   "ALTER TABLE competition_attempts ADD COLUMN order_json TEXT",
+  "ALTER TABLE competitions ADD COLUMN materials_json TEXT NOT NULL DEFAULT '[]'",
   "ALTER TABLE competition_attempts ADD COLUMN q_index INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE competition_attempts ADD COLUMN q_served_at TEXT",
   "ALTER TABLE competition_attempts ADD COLUMN strikes INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE competition_attempts ADD COLUMN disqualified INTEGER NOT NULL DEFAULT 0",
 ];
 
-// The no-cost prize for the top 15%. To add or rename one, change this list
-// (and its look in src/compete/perks.jsx). Admins pick one per competition.
+// No-cost prizes (their look is in src/compete/perks.jsx):
+//   - top 15%: BOTH the gold frame and the exclusive chat emojis, for one season
+//   - top 1% (rounded down, so a competition needs 100+ players): the Wall of Fame, for life
 export const PRIZE_TYPES = {
   gold_frame: "Gold profile frame",
   chat_emoji: "Exclusive animated chat emojis",
-  hall_of_fame: "Hall of Fame spot",
+  hall_of_fame: "Wall of Fame",
 };
 const TOP_SHARE = 0.15;
+const FAME_SHARE = 0.01;
+const FOREVER = "9999-12-31T00:00:00.000Z";
 // The top-15% prize lasts one season, then you have to earn it again.
 export const SEASON_DAYS = 90;
 
@@ -131,8 +143,9 @@ const FLAG_KINDS = {
 const ANSWER_GRACE_MS = 2500; // network allowance per question
 const TOO_FAST_MS = 700;
 
-// XP for places 1 to 10.
-export const PRIZES = [500, 300, 200, 150, 100, 75, 50, 30, 20, 10];
+// XP for places 1 to 10, and for everyone else who took part.
+export const PRIZES = [750, 500, 400, 300, 250, 200, 150, 100, 50, 25];
+export const TAKING_PART_XP = 10;
 
 const now = () => new Date().toISOString();
 const ordinal = (n) => n + (["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
@@ -168,6 +181,16 @@ function cleanQuestions(list) {
   return out;
 }
 
+// Study material picked by the admin: up to 12 keys like "story:adam" or "course:fiqh".
+const MATERIAL_KEY = /^(story|course):[a-z0-9_-]{1,30}$/;
+function cleanMaterials(list) {
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list.map(String).filter((k) => MATERIAL_KEY.test(k)))].slice(0, 12);
+}
+const materialsOf = (c) => {
+  try { return cleanMaterials(JSON.parse(c.materials_json || "[]")); } catch { return []; }
+};
+
 export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
   async function needUser(request, env) {
     const user = await currentUser(request, env);
@@ -186,7 +209,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
     const [user, err] = await needUser(request, env);
     if (err) return err;
     const { results } = await env.DB.prepare(
-      `SELECT c.id, c.title, c.description, c.starts_at, c.ends_at, c.seconds_per_question, c.status,
+      `SELECT c.id, c.title, c.description, c.starts_at, c.ends_at, c.seconds_per_question, c.status, c.materials_json,
               (SELECT COUNT(*) FROM competition_questions q WHERE q.competition_id = c.id) AS questions,
               (SELECT COUNT(*) FROM competition_attempts a WHERE a.competition_id = c.id) AS players,
               a.score AS my_score, a.total AS my_total, a.finished_at AS my_finished, a.started_at AS my_started,
@@ -196,10 +219,13 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
          LEFT JOIN competition_results r ON r.competition_id = c.id AND r.user_id = ?
         ORDER BY c.starts_at DESC`
     ).bind(user.id, user.id).all();
+    const { results: studied } = await env.DB.prepare("SELECT competition_id, item FROM competition_study WHERE user_id = ?").bind(user.id).all();
     const t = now();
     return json({
-      competitions: results.map((c) => ({
+      competitions: results.map(({ materials_json, ...c }) => ({
         ...c,
+        materials: materialsOf({ materials_json }),
+        studied: studied.filter((s) => s.competition_id === c.id).map((s) => s.item),
         state: stateOf(c, t),
         attempted: !!c.my_started,
         in_progress: !!c.my_started && !c.my_finished,
@@ -340,6 +366,24 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
     return json({ ok: true, ...(await addFlag(env, ctx, c, user.id, kind, body?.detail || "")), max_strikes: c.max_strikes });
   }
 
+  // A player ticks (or unticks) a piece of study material as revised.
+  async function study(request, env) {
+    const [user, err] = await needUser(request, env);
+    if (err) return err;
+    const body = await readJson(request);
+    const c = await env.DB.prepare("SELECT id, materials_json FROM competitions WHERE id = ?").bind(Number(body?.id)).first();
+    if (!c) return json({ error: "That competition doesn't exist." }, 404);
+    const item = String(body?.item || "");
+    if (!materialsOf(c).includes(item)) return json({ error: "That isn't part of this competition's study material." }, 400);
+    if (body?.done === false) {
+      await env.DB.prepare("DELETE FROM competition_study WHERE competition_id = ? AND user_id = ? AND item = ?").bind(c.id, user.id, item).run();
+    } else {
+      await env.DB.prepare("INSERT OR IGNORE INTO competition_study (competition_id, user_id, item, at) VALUES (?, ?, ?, ?)").bind(c.id, user.id, item, now()).run();
+    }
+    const { results } = await env.DB.prepare("SELECT item FROM competition_study WHERE competition_id = ? AND user_id = ?").bind(c.id, user.id).all();
+    return json({ studied: results.map((r) => r.item) });
+  }
+
   // Public top 10 of a finished competition. Never includes questions or answers.
   async function leaderboard(request, env) {
     const [, err] = await needUser(request, env);
@@ -409,6 +453,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
           removed: n.removed || 0,
           flags: flags.find((x) => x.competition_id === c.id)?.n || 0,
           released: c.released_info ? JSON.parse(c.released_info) : null,
+          materials: materialsOf(c),
           questions: qs
             .filter((q) => q.competition_id === c.id)
             .map((q) => ({ text: q.text, options: JSON.parse(q.options_json), answer: q.answer_index })),
@@ -428,6 +473,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
     const seconds = Math.round(Number(body?.seconds_per_question) || 10);
     const questions = cleanQuestions(body?.questions);
     const prize = PRIZE_TYPES[body?.prize_type] ? body.prize_type : "gold_frame";
+    const materials = cleanMaterials(body?.materials);
     const maxStrikes = Math.max(0, Math.min(20, Math.round(Number(body?.max_strikes) || 0)));
     if (!title || title.length > 120) return json({ error: "Please give the competition a title (up to 120 letters)." }, 400);
     if (description.length > 1000) return json({ error: "The description is too long." }, 400);
@@ -442,14 +488,14 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
       if (c.status === "published") return json({ error: "Results are already published, so it can't be changed." }, 400);
       const played = await env.DB.prepare("SELECT COUNT(*) AS n FROM competition_attempts WHERE competition_id = ?").bind(id).first();
       await env.DB.prepare(
-        "UPDATE competitions SET title = ?, description = ?, starts_at = ?, ends_at = ?, seconds_per_question = ?, prize_type = ?, max_strikes = ? WHERE id = ?"
-      ).bind(title, description, starts.toISOString(), ends.toISOString(), seconds, prize, maxStrikes, id).run();
+        "UPDATE competitions SET title = ?, description = ?, starts_at = ?, ends_at = ?, seconds_per_question = ?, prize_type = ?, max_strikes = ?, materials_json = ? WHERE id = ?"
+      ).bind(title, description, starts.toISOString(), ends.toISOString(), seconds, prize, maxStrikes, JSON.stringify(materials), id).run();
       if (played.n > 0) return json({ id, note: "Saved the details. Questions can't change once people have played." });
       await env.DB.prepare("DELETE FROM competition_questions WHERE competition_id = ?").bind(id).run();
     } else {
       const r = await env.DB.prepare(
-        "INSERT INTO competitions (title, description, starts_at, ends_at, seconds_per_question, prize_type, max_strikes) VALUES (?, ?, ?, ?, ?, ?, ?)"
-      ).bind(title, description, starts.toISOString(), ends.toISOString(), seconds, prize, maxStrikes).run();
+        "INSERT INTO competitions (title, description, starts_at, ends_at, seconds_per_question, prize_type, max_strikes, materials_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(title, description, starts.toISOString(), ends.toISOString(), seconds, prize, maxStrikes, JSON.stringify(materials)).run();
       id = r.meta.last_row_id;
     }
     await env.DB.batch(
@@ -471,6 +517,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
       env.DB.prepare("DELETE FROM competition_attempts WHERE competition_id = ?").bind(id),
       env.DB.prepare("DELETE FROM competition_results WHERE competition_id = ?").bind(id),
       env.DB.prepare("DELETE FROM competition_flags WHERE competition_id = ?").bind(id),
+      env.DB.prepare("DELETE FROM competition_study WHERE competition_id = ?").bind(id),
       env.DB.prepare("DELETE FROM competitions WHERE id = ?").bind(id),
     ]);
     return json({ ok: true });
@@ -480,8 +527,9 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
   // correct first, then fastest), then gives
   //   - everyone: a participation certificate
   //   - top 3: a winner certificate
-  //   - top 10: XP
-  //   - top 15%: the competition's no-cost prize (PRIZE_TYPES)
+  //   - top 10: XP (PRIZES), everyone else: TAKING_PART_XP
+  //   - top 15%: gold frame + exclusive chat emojis for a season
+  //   - top 1% (rounded down): Wall of Fame for life
   // Certificates say which competition and out of how many players.
   async function adminPublish(request, env) {
     const [, err] = await needAdmin(request, env);
@@ -500,14 +548,14 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
 
     const players = rows.length;
     const topShare = players ? Math.max(1, Math.ceil(players * TOP_SHARE)) : 0;
-    const prize = PRIZE_TYPES[c.prize_type] ? c.prize_type : "gold_frame";
+    const fameShare = Math.floor(players * FAME_SHARE);
     const day = new Date().toISOString().slice(0, 10);
     const code = () => "DH-" + randomHex(5).toUpperCase();
     const seasonEnd = new Date(Date.now() + SEASON_DAYS * 86400000).toISOString();
     const stmts = [];
     rows.forEach((r, i) => {
       const rank = i + 1;
-      const xp = PRIZES[i] || 0;
+      const xp = PRIZES[i] || TAKING_PART_XP;
       stmts.push(
         env.DB.prepare(
           "INSERT OR REPLACE INTO competition_results (competition_id, user_id, rank, score, total, xp, seen) VALUES (?, ?, ?, ?, ?, ?, ?)"
@@ -524,14 +572,21 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
             .bind(r.user_id, c.title, `${ordinal(rank)} place of ${players} · ${r.score}/${r.total} correct · ${day}`, rank, code())
         );
       }
+      const perk = (kind, detail, until) => stmts.push(
+        env.DB.prepare("INSERT OR REPLACE INTO user_perks (user_id, kind, competition_id, detail, expires_at) VALUES (?, ?, ?, ?, ?)")
+          .bind(r.user_id, kind, id, detail, until)
+      );
       if (rank <= topShare) {
-        stmts.push(
-          env.DB.prepare("INSERT OR REPLACE INTO user_perks (user_id, kind, competition_id, detail, expires_at) VALUES (?, ?, ?, ?, ?)")
-            .bind(r.user_id, prize, id, `Top 15% · ${ordinal(rank)} of ${players} in ${c.title}`, seasonEnd)
-        );
+        perk("gold_frame", `Top 15% · ${ordinal(rank)} of ${players} in ${c.title}`, seasonEnd);
+        perk("chat_emoji", `Top 15% · ${ordinal(rank)} of ${players} in ${c.title}`, seasonEnd);
       }
+      if (rank <= fameShare) perk("hall_of_fame", `Top 1% · ${ordinal(rank)} of ${players} in ${c.title} · ${day}`, FOREVER);
     });
-    const info = { players, removed: removed.n, top_share: topShare, prize, prize_name: PRIZE_TYPES[prize], until: seasonEnd, at: now() };
+    const prize = "gold_frame";
+    const info = {
+      players, removed: removed.n, top_share: topShare, fame_share: fameShare, prize,
+      prize_name: "Gold frame + exclusive chat emojis", until: seasonEnd, at: now(),
+    };
     stmts.push(env.DB.prepare("UPDATE competitions SET status = 'published', published_at = ?, released_info = ? WHERE id = ?").bind(now(), JSON.stringify(info), id));
     // D1 batches are fine with a few hundred statements; split to be safe.
     for (let i = 0; i < stmts.length; i += 90) await env.DB.batch(stmts.slice(i, i + 90));
@@ -556,6 +611,48 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
     return json({
       competition: c,
       players: players.map((p) => ({ ...p, flags: flags.filter((f) => f.user_id === p.user_id) })),
+    });
+  }
+
+  // Results view: every player's score, time, revision ticks and each answer
+  // (question, what they picked, the right answer). Admins can see a player's
+  // answers as soon as that player has finished, even while it's still live.
+  async function adminAnswers(request, env) {
+    const [, err] = await needAdmin(request, env);
+    if (err) return err;
+    const id = Number(new URL(request.url).searchParams.get("id"));
+    const c = await env.DB.prepare("SELECT * FROM competitions WHERE id = ?").bind(id).first();
+    if (!c) return json({ error: "That competition doesn't exist." }, 404);
+    const [{ results: qs }, { results: rows }, { results: ranks }, { results: studied }] = await env.DB.batch([
+      env.DB.prepare("SELECT id, position, text, options_json, answer_index FROM competition_questions WHERE competition_id = ? ORDER BY position").bind(id),
+      env.DB.prepare(
+        `SELECT a.user_id, u.name, u.email, a.started_at, a.finished_at, a.score, a.total, a.time_ms, a.q_index, a.answers_json, a.strikes, a.disqualified
+           FROM competition_attempts a JOIN users u ON u.id = a.user_id
+          WHERE a.competition_id = ? ORDER BY a.disqualified ASC, (a.finished_at IS NULL) ASC, a.score DESC, COALESCE(a.time_ms, 999999999) ASC, a.id ASC`
+      ).bind(id),
+      env.DB.prepare("SELECT user_id, rank, xp FROM competition_results WHERE competition_id = ?").bind(id),
+      env.DB.prepare("SELECT user_id, item FROM competition_study WHERE competition_id = ?").bind(id),
+    ]);
+    const questions = qs.map((q) => ({ id: q.id, text: q.text, options: JSON.parse(q.options_json), answer: q.answer_index }));
+    return json({
+      competition: { id: c.id, title: c.title, materials: materialsOf(c) },
+      questions: questions.map(({ id: _, ...q }) => q),
+      players: rows.map((p) => {
+        const given = JSON.parse(p.answers_json || "{}");
+        const r = ranks.find((x) => x.user_id === p.user_id);
+        return {
+          user_id: p.user_id, name: p.name, email: p.email,
+          finished: !!p.finished_at, finished_at: p.finished_at, started_at: p.started_at,
+          score: p.score, total: p.total, time_ms: p.time_ms || 0, strikes: p.strikes, removed: !!p.disqualified,
+          rank: r?.rank ?? null, xp: r?.xp ?? 0,
+          studied: studied.filter((s) => s.user_id === p.user_id).map((s) => s.item),
+          // One entry per question, in the admin's order. picked: -1 = time ran out, null = not reached.
+          answers: questions.map((q) => {
+            const a = given[q.id];
+            return a ? { picked: a.c, ms: a.ms, right: a.c >= 0 && a.c === q.answer } : { picked: null, ms: null, right: false };
+          }),
+        };
+      }),
     });
   }
 
@@ -612,6 +709,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
     "POST /api/competitions/start": start,
     "POST /api/competitions/answer": answer,
     "POST /api/competitions/flag": flag,
+    "POST /api/competitions/study": study,
     "GET /api/perks": perks,
     "GET /api/competitions/leaderboard": leaderboard,
     "GET /api/me/notices": notices,
@@ -622,6 +720,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
     "POST /api/admin/competitions/delete": adminDelete,
     "POST /api/admin/competitions/publish": adminPublish,
     "GET /api/admin/competitions/cheats": adminCheats,
+    "GET /api/admin/competitions/answers": adminAnswers,
     "GET /api/admin/competitions/alerts": adminAlerts,
     "POST /api/admin/competitions/remove": adminRemove,
   };
