@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { api, when } from "./api.js";
 import { PERK_LOOK } from "./perks.jsx";
+import { MATERIALS, findMaterial } from "./materials.js";
 
 // Admin tools for competitions: create, edit, delete, publish results.
 const blankQ = () => ({ text: "", options: ["", "", "", ""], answer: 0 });
@@ -14,7 +15,7 @@ function toLocalInput(iso) {
 function blankForm() {
   const start = new Date(Date.now() + 5 * 60000);
   const end = new Date(start.getTime() + 24 * 3600000);
-  return { id: null, title: "", description: "", starts_at: toLocalInput(start), ends_at: toLocalInput(end), seconds_per_question: 10, prize_type: "gold_frame", max_strikes: 5, questions: [blankQ()] };
+  return { id: null, title: "", description: "", starts_at: toLocalInput(start), ends_at: toLocalInput(end), seconds_per_question: 10, prize_type: "gold_frame", max_strikes: 5, materials: [], questions: [blankQ()] };
 }
 
 export default function AdminCompetitions() {
@@ -24,6 +25,7 @@ export default function AdminCompetitions() {
   const [busy, setBusy] = useState(false);
   const [types, setTypes] = useState({});
   const [cheats, setCheats] = useState(null); // competition id whose cheating view is open
+  const [results, setResults] = useState(null); // competition id whose results view is open
 
   const load = () => api("/api/admin/competitions").then((d) => { setList(d.competitions); setTypes(d.prize_types || {}); }).catch((e) => setMsg({ ok: false, text: e.message }));
   useEffect(() => { load(); }, []);
@@ -79,6 +81,7 @@ export default function AdminCompetitions() {
       starts_at: toLocalInput(c.starts_at), ends_at: toLocalInput(c.ends_at),
       seconds_per_question: c.seconds_per_question,
       prize_type: c.prize_type || "gold_frame", max_strikes: c.max_strikes ?? 0,
+      materials: c.materials || [],
       questions: c.questions.map((q) => ({ text: q.text, options: [...q.options, "", "", "", ""].slice(0, Math.max(4, q.options.length)), answer: q.answer })),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -117,6 +120,7 @@ export default function AdminCompetitions() {
               <input type="number" min={0} max={20} value={form.max_strikes} onChange={set("max_strikes")} />
             </div>
           </div>
+          <MaterialPicker value={form.materials} onChange={(materials) => setForm((f) => ({ ...f, materials }))} />
           <p className="muted small">Tip: keep timers short (10 to 15 seconds). It’s the best defence against someone asking an AI on another phone.</p>
 
           {form.questions.map((q, i) => (
@@ -153,13 +157,16 @@ export default function AdminCompetitions() {
               {list.map((c) => (
                 <Fragment key={c.id}>
                 <tr>
-                  <td><strong>{c.title}</strong><br /><span className="muted small">{c.questions.length} questions</span></td>
+                  <td><strong>{c.title}</strong><br /><span className="muted small">{c.questions.length} questions{c.materials?.length ? ` · 📚 ${c.materials.length} to revise` : ""}</span></td>
                   <td><span className={"comp-state " + (c.state === "live" ? "live" : c.state === "upcoming" ? "upcoming" : "done")}>{c.state === "finished" ? "Published" : c.state}</span></td>
                   <td className="small">{when(c.starts_at)}<br />→ {when(c.ends_at)}</td>
                   <td>{c.finished}/{c.players}{c.removed ? <><br /><span className="small" style={{ color: "#d13d3d" }}>{c.removed} removed</span></> : null}</td>
                   <td className="row-actions">
                     {c.state !== "finished" && <button type="button" className="link-btn" onClick={() => edit(c)}>Edit</button>}
-                    <button type="button" className={"btn btn-sm " + (c.flagged ? "btn-danger" : "btn-ghost")} onClick={() => setCheats(cheats === c.id ? null : c.id)}>
+                    <button type="button" className={"btn btn-sm " + (results === c.id ? "btn-primary" : "btn-ghost")} onClick={() => { setResults(results === c.id ? null : c.id); setCheats(null); }}>
+                      📊 Results{c.finished ? ` (${c.finished})` : ""}
+                    </button>
+                    <button type="button" className={"btn btn-sm " + (c.flagged ? "btn-danger" : "btn-ghost")} onClick={() => { setCheats(cheats === c.id ? null : c.id); setResults(null); }}>
                       🚩 Cheating{c.flagged ? ` (${c.flagged})` : ""}
                     </button>
                     {c.state === "ended" && (
@@ -170,6 +177,7 @@ export default function AdminCompetitions() {
                   </td>
                 </tr>
                 {cheats === c.id && <tr><td colSpan={5}><CheatView comp={c} onChange={load} /></td></tr>}
+                {results === c.id && <tr><td colSpan={5}><ResultsView comp={c} /></td></tr>}
                 </Fragment>
               ))}
             </tbody>
@@ -299,4 +307,106 @@ function beep() {
     o.frequency.value = 880; g.gain.value = 0.08;
     o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
   } catch { /* no sound */ }
+}
+
+// Ticks for the study material players should revise before playing.
+function MaterialPicker({ value, onChange }) {
+  const groups = [...new Set(MATERIALS.map((m) => m.group))];
+  const toggle = (k) => onChange(value.includes(k) ? value.filter((x) => x !== k) : [...value, k].slice(0, 12));
+  return (
+    <fieldset className="q-edit mat-pick">
+      <legend>📚 Study material (optional)</legend>
+      <p className="muted small">Players see these on the competition card, can open them to revise, and tick each one off. You'll see who revised in Results.</p>
+      {groups.map((g) => (
+        <div key={g}>
+          <p className="mat-pick-group">{g}</p>
+          <div className="mat-chips">
+            {MATERIALS.filter((m) => m.group === g).map((m) => (
+              <button type="button" key={m.key} className={"mat-chip" + (value.includes(m.key) ? " on" : "")} aria-pressed={value.includes(m.key)} onClick={() => toggle(m.key)}>
+                {value.includes(m.key) ? "✓" : m.icon} {m.label.replace(/^Story of /, "")}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </fieldset>
+  );
+}
+
+const secs = (ms) => (ms == null ? "" : `${(ms / 1000).toFixed(1)}s`);
+
+// Results view: everyone who has finished, ranked, with each of their answers.
+function ResultsView({ comp }) {
+  const [data, setData] = useState(null);
+  const [open, setOpen] = useState(null);
+  const [err, setErr] = useState("");
+  const load = () => api(`/api/admin/competitions/answers?id=${comp.id}`).then(setData).catch((e) => setErr(e.message));
+  useEffect(() => { load(); const t = comp.state === "live" ? setInterval(load, 20000) : null; return () => t && clearInterval(t); }, [comp.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const mats = data?.competition.materials || [];
+  let place = 0;
+  return (
+    <div className="cheat-panel res-panel">
+      <h3>📊 Results · {comp.title}</h3>
+      <p className="muted small">
+        Best score first, then fastest. You can see someone's answers as soon as they finish{comp.state === "live" ? " (refreshes every 20 seconds while it's live)" : ""}.
+        {comp.state !== "finished" ? " Players only see their own score after the competition closes." : ""}
+      </p>
+      {err && <div className="notice">{err}</div>}
+      {!data && !err && <p className="muted">Loading…</p>}
+      {data && data.players.length === 0 && <p className="muted">Nobody has played yet.</p>}
+      {data && data.players.length > 0 && (
+        <div className="table-wrap">
+          <table className="table res-table">
+            <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Time</th>{mats.length > 0 && <th>Revised</th>}<th></th></tr></thead>
+            <tbody>
+              {data.players.map((p) => {
+                const counted = p.finished && !p.removed;
+                if (counted) place += 1;
+                const pos = p.rank ?? (counted ? place : null);
+                return (
+                  <Fragment key={p.user_id}>
+                    <tr className={p.removed ? "res-removed" : ""}>
+                      <td><strong>{pos ? (["🥇", "🥈", "🥉"][pos - 1] || pos) : "–"}</strong></td>
+                      <td><strong>{p.name}</strong><br /><span className="muted small">{p.email}</span></td>
+                      <td>
+                        {p.finished || p.removed ? <strong>{p.score}/{p.total}</strong> : <span className="muted small">Playing (Q{p.answers.filter((a) => a.picked !== null).length + 1})</span>}
+                        {p.removed && <><br /><span className="small" style={{ color: "#d13d3d" }}>Removed</span></>}
+                        {p.xp ? <><br /><span className="small muted">+{p.xp} XP</span></> : null}
+                      </td>
+                      <td className="small">{secs(p.time_ms)}</td>
+                      {mats.length > 0 && <td className="small" title={p.studied.map((k) => findMaterial(k)?.label || k).join(", ")}>{p.studied.filter((k) => mats.includes(k)).length}/{mats.length}</td>}
+                      <td><button type="button" className="link-btn small" onClick={() => setOpen(open === p.user_id ? null : p.user_id)}>{open === p.user_id ? "Hide answers" : "See answers"}</button></td>
+                    </tr>
+                    {open === p.user_id && (
+                      <tr><td colSpan={mats.length ? 6 : 5}>
+                        <ol className="res-answers">
+                          {data.questions.map((q, i) => {
+                            const a = p.answers[i];
+                            return (
+                              <li key={i} className={a.picked === null ? "skip" : a.right ? "ok" : "bad"}>
+                                <span className="res-mark">{a.picked === null ? "·" : a.right ? "✓" : "✗"}</span>
+                                <span>
+                                  <b>{q.text}</b>
+                                  <small>
+                                    {a.picked === null ? "Not reached" : a.picked < 0 ? "No answer (time ran out)" : <>Picked: {q.options[a.picked]}</>}
+                                    {!a.right && <> · Right answer: <b>{q.options[q.answer]}</b></>}
+                                    {a.ms != null && <> · {secs(a.ms)}</>}
+                                  </small>
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </td></tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
 }

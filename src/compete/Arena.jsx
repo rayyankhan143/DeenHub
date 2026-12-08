@@ -5,6 +5,7 @@ import { api, countdown, when } from "./api.js";
 import { useAuth } from "../state/auth.jsx";
 import "./arena.css";
 import PageHero from "../components/PageHero.jsx";
+import { findMaterial } from "./materials.js";
 
 // Arena tab: live, upcoming and finished competitions.
 export default function Arena() {
@@ -105,6 +106,7 @@ function CompCard({ c, t, kind, i }) {
       </div>
       <h3>{c.title}</h3>
       {c.description && <p className="muted comp-desc">{c.description}</p>}
+      {c.materials?.length > 0 && kind !== "done" && <StudyList c={c} />}
       <p className="small comp-time">
         {kind === "live" && <>Ends in <strong>{countdown(new Date(c.ends_at) - t)}</strong></>}
         {kind === "upcoming" && <>Starts in <strong>{countdown(new Date(c.starts_at) - t)}</strong> · {when(c.starts_at)}</>}
@@ -123,6 +125,45 @@ function CompCard({ c, t, kind, i }) {
       {c.state === "finished" && <Link to={`/arena/results/${c.id}`} className="btn btn-ghost btn-block">See the top 10</Link>}
       {c.state === "ended" && <p className="muted small">Waiting for the admin to publish results.</p>}
     </article>
+  );
+}
+
+// Study material picked by the admin: open it to revise, then tick it off.
+function StudyList({ c }) {
+  const [studied, setStudied] = useState(c.studied || []);
+  const [busy, setBusy] = useState("");
+  const items = c.materials.map(findMaterial).filter(Boolean);
+  if (!items.length) return null;
+  const done = items.filter((m) => studied.includes(m.key)).length;
+  async function tick(m) {
+    setBusy(m.key);
+    try {
+      const r = await api("/api/competitions/study", { id: c.id, item: m.key, done: !studied.includes(m.key) });
+      setStudied(r.studied);
+    } catch { /* keep as it was */ } finally { setBusy(""); }
+  }
+  return (
+    <div className="study">
+      <div className="study-head">
+        <b>📚 Revise first</b>
+        <span className={"study-count" + (done === items.length ? " all" : "")}>{done === items.length ? "✓ All revised" : `${done}/${items.length} revised`}</span>
+      </div>
+      <p className="muted small study-hint">Open each one to revise, then tap its ✓ when you're done.</p>
+      <div className="study-bar"><i style={{ width: `${(done / items.length) * 100}%` }} /></div>
+      <ul className="study-list">
+        {items.map((m) => {
+          const on = studied.includes(m.key);
+          return (
+            <li key={m.key} className={on ? "on" : ""}>
+              <Link to={m.to} className="study-open"><span aria-hidden="true">{m.icon}</span><span><b>{m.label}</b><small className="muted">{m.note}</small></span></Link>
+              <button type="button" className={"study-tick" + (on ? " on" : "")} disabled={busy === m.key} aria-pressed={on} title={on ? "Revised (tap to undo)" : "Tap when you've revised this"} aria-label={`${m.label}: ${on ? "revised" : "mark as revised"}`} onClick={() => tick(m)}>
+                ✓
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
