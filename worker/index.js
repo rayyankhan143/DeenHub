@@ -15,7 +15,7 @@
 import { COMPETITION_TABLES, COMPETITION_COLUMNS, competitionRoutes } from "./competitions.js";
 import { BOOKMARK_TABLES, XP_TABLES, bookmarkRoutes, xpRoutes } from "./xp.js";
 import { DESK_TABLES, deskRoutes } from "./desk.js";
-import { COMMUNITY_TABLES, communityRoutes, deenId } from "./community.js";
+import { COMMUNITY_COLUMNS, COMMUNITY_TABLES, communityRoutes, deenId } from "./community.js";
 import { ACADEMY_TABLES, academyRoutes } from "./academy.js";
 import { PUSH_TABLES, pushRoutes, runPushCron } from "./push.js";
 import { STORY_TABLES, storyRoutes } from "./stories.js";
@@ -57,6 +57,7 @@ async function ensureTables(env) {
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0",
     ...COMPETITION_COLUMNS,
+    ...COMMUNITY_COLUMNS,
   ]) {
     try {
       await env.DB.prepare(sql).run();
