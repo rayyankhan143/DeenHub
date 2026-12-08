@@ -5,7 +5,7 @@ export const AREAS = [
     items: [
       { id: "miswak", text: "Use the miswak (or brush your teeth) when you wake up", source: "Bukhari 245" },
       { id: "fajr2", text: "Pray the two sunnah rak'ahs before Fajr", source: "Muslim 725" },
-      { id: "morning-adhkar", text: "Say the morning adhkar", source: "Duas tab", to: "/duas/morning" },
+      { id: "morning-adhkar", text: "Say the morning adhkar", source: "Ticks itself when you finish them in the Duas tab", to: "/duas/morning" },
       { id: "duha", text: "Pray Duha in the late morning", source: "Muslim 720" },
     ],
   },

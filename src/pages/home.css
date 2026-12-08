@@ -88,3 +88,7 @@
 .hm-ramadan-text { display: grid; flex: 1; }
 .hm-ramadan-text small { color: rgba(238,245,241,.7); }
 .hm-ramadan-go { font-size: 1.3rem; color: #f3d58e; }
+
+.hm-toolslink { display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: var(--fg); text-decoration: none; }
+.hm-toolslink:hover { border-color: var(--accent); }
+.hm-toolslink .hm-tile-text { flex: 1; min-width: 0; }
