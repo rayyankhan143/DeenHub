@@ -262,9 +262,14 @@ export function communityRoutes({ json, readJson, currentUser }) {
     if (err) return err;
     const b = await readJson(request);
     const conv = Number(b?.conversation_id);
-    const body = String(b?.body ?? "").trim();
+    let body = String(b?.body ?? "").trim();
     let image = b?.image ? String(b.image) : null;
     if (!(await member(env, conv, me.id))) return json({ error: "Chat not found." }, 404);
+    // Exclusive animated emojis (:dh-name:) are a competition prize: only holders can send them.
+    if (/:dh-[a-z]+:/.test(body)) {
+      const perk = await env.DB.prepare("SELECT 1 FROM user_perks WHERE user_id = ? AND kind = 'chat_emoji' AND expires_at > ?").bind(me.id, new Date().toISOString()).first();
+      if (!perk) body = body.replace(/:dh-[a-z]+:/g, "").trim();
+    }
     if (!body && !image) return json({ error: "Write a message first." }, 400);
     if (body.length > 2000) return json({ error: "That message is too long (2000 letters max)." }, 400);
     if (image && !(/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(image) && image.length <= MAX_IMAGE) && !/^https:\/\/[^\s"'<>]{4,500}$/.test(image)) {

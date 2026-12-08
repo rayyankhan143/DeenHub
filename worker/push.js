@@ -30,7 +30,7 @@ const SUBJECT = "https://github.com/rayyankhan143/DeenHub";
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64urlText = (s) => b64url(new TextEncoder().encode(s));
 
-async function vapidKeys(env) {
+export async function vapidKeys(env) {
   const row = await env.DB.prepare("SELECT value FROM app_secrets WHERE name = 'vapid'").first();
   if (row) return JSON.parse(row.value);
   const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
@@ -54,7 +54,7 @@ async function vapidHeader(endpoint, keys, cache) {
 }
 
 // Sends an empty push. Returns false if the device has unsubscribed for good.
-async function sendPush(env, endpoint, keys, cache) {
+export async function sendPush(env, endpoint, keys, cache) {
   try {
     const res = await fetch(endpoint, {
       method: "POST",
@@ -159,5 +159,24 @@ export async function runPushCron(env) {
     if (pushes + subs.results.length > MAX_PUSHES_PER_RUN) break; // the rest go next minute
     await env.DB.prepare("UPDATE push_times SET sent = 1 WHERE user_id = ? AND at = ?").bind(row.user_id, row.at).run();
     for (const s of subs.results) { await sendPush(env, s.endpoint, keys, cache); pushes++; }
+  }
+}
+
+// Competition anti-cheat: wakes every admin's devices with a push. The service
+// worker then asks /api/push/due, sees "cheat" and shows a warning.
+// At most one alert per admin each minute, so a burst of flags isn't a flood.
+export async function alertAdmins(env) {
+  const now = Date.now();
+  const { results: admins } = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin'").all();
+  let keys = null;
+  const cache = {};
+  for (const a of admins.slice(0, 5)) {
+    const recent = await env.DB.prepare("SELECT 1 FROM push_times WHERE user_id = ? AND prayer = 'cheat' AND at > ?").bind(a.id, now - 60000).first();
+    if (recent) continue;
+    const subs = await env.DB.prepare("SELECT endpoint FROM push_subs WHERE user_id = ? LIMIT 5").bind(a.id).all();
+    if (!subs.results.length) continue;
+    await env.DB.prepare("INSERT OR REPLACE INTO push_times (user_id, prayer, at, sent) VALUES (?, 'cheat', ?, 1)").bind(a.id, now).run();
+    keys = keys || (await vapidKeys(env));
+    for (const s of subs.results) await sendPush(env, s.endpoint, keys, cache);
   }
 }

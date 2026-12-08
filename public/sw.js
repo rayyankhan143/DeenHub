@@ -69,6 +69,16 @@ self.addEventListener("push", (event) => {
       .then((r) => r.json())
       .catch(() => ({}))
       .then(({ due }) => {
+        if (due?.prayer === "cheat") {
+          return self.registration.showNotification("⚠️ Competition alert", {
+            body: "Someone left full screen or switched away during a competition. Tap to see who.",
+            icon: "/icon-192.png",
+            badge: "/icon-192.png",
+            tag: "cheat-alert",
+            renotify: true,
+            data: { url: "/admin#competitions" },
+          });
+        }
         const name = due && PRAYER_NAMES[due.prayer];
         const title = due?.prayer === "test" ? "DeenHub notifications are on ✓" : name ? `It's time for ${name} 🕌` : "It's prayer time 🕌";
         const body = due?.prayer === "test"

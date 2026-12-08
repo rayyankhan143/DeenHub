@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "src/stories/**"
+      - "src/surprise/videos.js"
       - "scripts/narration*"
       - ".github/workflows/narration.yml"
   workflow_dispatch:
@@ -30,11 +31,17 @@ jobs:
       - run: python scripts/narration_samples.py
       - run: python scripts/narration_tts.py
       - run: node scripts/narration.mjs index
+      - run: node scripts/surprise.mjs list
+      - run: python scripts/narration_tts.py
+        env:
+          TODO: surprise-todo.json
+          DIR: public/surprise-voice
+      - run: node scripts/surprise.mjs index
       - name: Commit the recordings
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A public/narration
+          git add -A public/narration public/surprise-voice
           if git diff --cached --quiet; then echo "Nothing new to record"; exit 0; fi
-          git commit -m "Record story narration"
+          git commit -m "Record story and surprise narration"
           git push

@@ -8,16 +8,17 @@
 import asyncio, json, os, re, subprocess, sys, tempfile
 import edge_tts
 
-DIR = "public/narration"
-todo = json.load(open("narration-todo.json"))
+# The Surprise videos reuse this script: TODO and DIR point it at their own list.
+DIR = os.environ.get("DIR", "public/narration")
+todo = json.load(open(os.environ.get("TODO", "narration-todo.json")))
 voice = todo["voice"]
 lines = [l for l in todo["lines"] if not os.path.exists(f"{DIR}/{l['key']}.mp3")]
 print(f"{len(lines)} lines to record with {voice['name']}")
 sem = asyncio.Semaphore(6)
 failed = []
 
-def polish(path):
-    d = voice.get("deepen") or 1
+def polish(path, deepen=True):
+    d = (voice.get("deepen") or 1) if deepen else 1
     fx = f"asetrate=24000*{d},aresample=24000,atempo={1 / d:.6f}," if d != 1 else ""
     fx += "equalizer=f=120:t=q:w=1:g=3,equalizer=f=3500:t=q:w=1.5:g=-1.5,loudnorm=I=-16:TP=-1.5:LRA=11"
     tmp = path + ".tmp.mp3"
@@ -78,7 +79,27 @@ def join(parts, path):
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{d}/list.txt",
                         "-c:a", "libmp3lame", "-b:a", "96k", path], check=True)
 
+async def record_arabic(line):
+    """Exact Arabic text (hadith or du'a), said whole by an Arabic voice."""
+    path = f"{DIR}/{line['key']}.mp3"
+    for _ in range(3):
+        try:
+            await edge_tts.Communicate(line["text"], SALLA[1], rate=SALLA[2], pitch=SALLA[3]).save(path)
+            if os.path.getsize(path) < 800:
+                raise RuntimeError("empty recording")
+            await asyncio.to_thread(polish, path, False)
+            return
+        except Exception as e:
+            print("retry", line["key"], e)
+            await asyncio.sleep(2)
+    if os.path.exists(path):
+        os.remove(path)
+    failed.append(line["key"])
+
 async def record(line):
+    if line.get("ar"):
+        async with sem:
+            return await record_arabic(line)
     async with sem:
         for name in (voice["name"], voice["name"], voice["fallback"]):
             try:
