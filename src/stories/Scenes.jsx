@@ -6,6 +6,7 @@ import { MORE } from "./ScenesMore.jsx";
 import { PROPHET_SCENES } from "./ScenesProphets.jsx";
 import { FAMILY_SCENES } from "./ScenesFamily.jsx";
 import { EGYPT_SCENES } from "./ScenesEgypt.jsx";
+import { MUSA_SCENES } from "./ScenesMusa.jsx";
 
 const W = 1600, H = 900;
 
@@ -939,7 +940,7 @@ function Art({ art }) {
         </>
       );
     default:
-      return MORE[art] ? MORE[art](HELP) : PROPHET_SCENES[art] ? PROPHET_SCENES[art](HELP) : FAMILY_SCENES[art] ? FAMILY_SCENES[art](HELP) : EGYPT_SCENES[art] ? EGYPT_SCENES[art](HELP) : <Sky kind="night" />;
+      return MORE[art] ? MORE[art](HELP) : PROPHET_SCENES[art] ? PROPHET_SCENES[art](HELP) : FAMILY_SCENES[art] ? FAMILY_SCENES[art](HELP) : EGYPT_SCENES[art] ? EGYPT_SCENES[art](HELP) : MUSA_SCENES[art] ? MUSA_SCENES[art](HELP) : <Sky kind="night" />;
   }
 }
 
