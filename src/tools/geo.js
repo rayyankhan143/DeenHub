@@ -1,6 +1,7 @@
 // Location helpers shared by the Qibla compass and the mosque finder.
 import { useCallback, useEffect, useState } from "react";
 import { useUserState } from "../state/userState.jsx";
+import { gpsSpot, locationPatch } from "../state/location.js";
 
 export const KAABA = { lat: 21.422487, lon: 39.826206 };
 const rad = (d) => (d * Math.PI) / 180;
@@ -35,12 +36,17 @@ export function usePosition() {
   const [pos, setPos] = useState(saved?.lat != null ? { lat: saved.lat, lon: saved.lon, label: saved.label || "Saved location" } : null);
   const [status, setStatus] = useState("");
 
+  // Follow the saved location when it changes (e.g. in Settings).
+  useEffect(() => {
+    if (saved?.lat != null) setPos({ lat: saved.lat, lon: saved.lon, label: saved.label || "Saved location" });
+  }, [saved?.lat, saved?.lon, saved?.label]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (pos || !saved?.city) return;
     let alive = true;
     setStatus("Finding your city…");
     const q = encodeURIComponent([saved.city, saved.country].filter(Boolean).join(", "));
-    fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`)
+    fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`) // older city-only saves
       .then((r) => r.json())
       .then((j) => {
         if (!alive) return;
@@ -52,20 +58,16 @@ export function usePosition() {
     return () => { alive = false; };
   }, [saved, pos]);
 
-  const locate = useCallback(() => {
-    if (!navigator.geolocation) return setStatus("Your browser can't share location.");
+  // Fresh GPS also becomes the saved location for the whole app.
+  const locate = useCallback(async () => {
     setStatus("Finding you…");
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        const next = { lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), label: "My location" };
-        setPos(next);
-        setStatus("");
-        if (!saved) updateSettings({ prayer_location: next }); // also sets up prayer times
-      },
-      () => setStatus("Location was blocked. Allow location for this site in your browser settings and try again."),
-      { enableHighAccuracy: true, timeout: 12000 }
-    );
-  }, [saved, updateSettings]);
+    try {
+      const spot = await gpsSpot();
+      setPos({ lat: spot.lat, lon: spot.lon, label: spot.label });
+      setStatus("");
+      updateSettings(locationPatch(state.settings, spot));
+    } catch (e) { setStatus(e.message); }
+  }, [state.settings, updateSettings]);
 
   return { pos, status, locate };
 }

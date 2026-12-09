@@ -13,16 +13,46 @@ export const PRAYERS = [
   ["isha", "Isha", "العشاء"],
 ];
 
+// AlAdhan calculation method ids (https://aladhan.com/calculation-methods).
 export const METHODS = [
-  [3, "Muslim World League"],
-  [2, "ISNA (North America)"],
-  [1, "Karachi (University of Islamic Sciences)"],
-  [4, "Umm al-Qura (Makkah)"],
-  [5, "Egyptian General Authority"],
-  [16, "Dubai"],
-  [15, "Moonsighting Committee"],
-  [13, "Diyanet (Turkey)"],
+  [3, "Muslim World League", "Europe, Far East, much of the world"],
+  [2, "ISNA", "USA and Canada"],
+  [1, "University of Islamic Sciences, Karachi", "Pakistan, India, Bangladesh, Afghanistan"],
+  [4, "Umm al-Qura", "Saudi Arabia"],
+  [5, "Egyptian General Authority of Survey", "Egypt, Africa, Syria, Lebanon"],
+  [15, "Moonsighting Committee Worldwide", "Popular in the UK and North America"],
+  [8, "Gulf Region", "Gulf states"],
+  [16, "Dubai", "United Arab Emirates"],
+  [9, "Kuwait", "Kuwait"],
+  [10, "Qatar", "Qatar"],
+  [11, "MUIS", "Singapore"],
+  [17, "JAKIM", "Malaysia"],
+  [20, "KEMENAG", "Indonesia"],
+  [13, "Diyanet", "Turkey"],
+  [12, "UOIF", "France"],
+  [14, "Spiritual Administration of Muslims of Russia", "Russia"],
+  [18, "Tunisia", "Tunisia"],
+  [19, "Algeria", "Algeria"],
+  [21, "Morocco", "Morocco"],
+  [23, "Jordan", "Jordan"],
+  [22, "Comunidade Islamica de Lisboa", "Portugal"],
+  [7, "Institute of Geophysics, Tehran", "Iran"],
+  [0, "Shia Ithna-Ashari (Jafari)", "Shia communities"],
 ];
+
+// Asr time: 0 = Shafi'i, Maliki, Hanbali (shadow = 1x), 1 = Hanafi (shadow = 2x, later Asr).
+export const ASR_SCHOOLS = [
+  [0, "Standard (Shafi'i, Maliki, Hanbali)"],
+  [1, "Hanafi (later Asr)"],
+];
+
+// The AlAdhan query for the saved settings, e.g. "3&school=1". Passed around
+// as "method" so every place that fetches times (Home, alerts, Ramadan) agrees.
+export function methodParam(settings) {
+  const m = settings?.prayer_method ?? 3;
+  const school = settings?.prayer_school === 1 ? 1 : 0;
+  return `${m}&school=${school}`;
+}
 
 function at(dayDate, hhmm) {
   const [h, m] = String(hhmm).slice(0, 5).split(":").map(Number);
@@ -78,7 +108,7 @@ export function useClock(ms = 5000) {
 export function usePrayerTimes() {
   const { state } = useUserState();
   const loc = state.settings.prayer_location;
-  const method = state.settings.prayer_method || 3;
+  const method = methodParam(state.settings);
   const day = todayStamp();
   const [data, setData] = useState(() => {
     try {

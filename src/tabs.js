@@ -1,4 +1,4 @@
-import { LanternIcon, BellIcon, CoinIcon, CrescentIcon, KhatmIcon, StarIcon, CalendarIcon, CompassIcon, MosqueIcon, CapIcon, PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, GridIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
+import { LeafCheckIcon, PlateIcon, PrayerMatIcon, LanternIcon, BellIcon, CoinIcon, CrescentIcon, KhatmIcon, StarIcon, CalendarIcon, CompassIcon, MosqueIcon, CapIcon, PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, GridIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
 
 // The five pillars of the app. "piece" is the build step each one arrives in.
 export const PILLARS = [
@@ -88,6 +88,9 @@ export const TOOLS = [
   { path: "/ramadan", blurb: "Suhoor and iftar countdown, 30-day tracker", label: "Ramadan", arabic: "رمضان", icon: CrescentIcon },
   { path: "/khatm", blurb: "Plan how to finish the whole Quran", label: "Khatm planner", short: "Khatm", arabic: "ختم القرآن", icon: KhatmIcon },
   { path: "/zakat", blurb: "Work out the zakat you owe", label: "Zakat calculator", short: "Zakat", arabic: "الزكاة", icon: CoinIcon },
+  { path: "/qada", blurb: "Count and make up the prayers you missed", label: "Missed prayers (Qada)", short: "Qada", arabic: "القضاء", icon: PrayerMatIcon },
+  { path: "/fasts", blurb: "Missed fasts to make up, and fidya to pay", label: "Missed fasts & fidya", short: "Fasts", arabic: "الفدية", icon: PlateIcon },
+  { path: "/halal", blurb: "Check E-numbers and ingredients", label: "Halal ingredient checker", short: "Halal check", arabic: "حلال", icon: LeafCheckIcon },
   { path: "/names", blurb: "Learn the 99 Names of Allah", label: "99 Names", arabic: "الأسماء الحسنى", icon: StarIcon },
 ];
 
@@ -125,8 +128,8 @@ export const SECTIONS = [
     label: "Worship",
     arabic: "عبادة",
     icon: DuasIcon,
-    blurb: "Your daily adhkar and sunnah, plus the tools that help you pray and give.",
-    match: ["/worship", "/duas", "/sunnah", "/tools", ...TOOLS.map((t) => t.path)],
+    blurb: "Your daily adhkar and sunnah, and prayer alerts.",
+    match: ["/worship", "/duas", "/sunnah"],
     groups: [
       {
         title: "Every day",
@@ -136,7 +139,7 @@ export const SECTIONS = [
           TOOLS.find((t) => t.path === "/reminders"),
         ],
       },
-      { title: "Tools", items: TOOLS.filter((t) => t.path !== "/reminders") },
+      { title: "Tools", items: [{ ...TOOLS_HUB, blurb: "Qibla, Zakat, missed prayers, halal checker and more" }] },
     ],
   },
   {

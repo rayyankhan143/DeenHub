@@ -765,3 +765,19 @@ html { scroll-behavior: smooth; }
 .sec-title { margin: 0; font-size: 1.05rem; }
 .set-card { display: grid; gap: 12px; padding: 18px; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Settings: location + calculation method */
+.set-now { margin: 0; font-size: 1.05rem; }
+.method-setup { display: grid; gap: 10px; }
+.set-field { display: grid; gap: 6px; font-weight: 600; }
+.set-field select { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-weight: 400; max-width: 100%; }
+
+/* Tools button (above the profile button, and in the phone "You" sheet) */
+.pm-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.pm-btn .sidebar-user-text { min-width: 0; }
+.tools-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; text-decoration: none; color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); transition: border-color .2s, transform .2s; }
+.tools-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.tools-btn-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; flex: none; }
+.tools-btn-text { display: grid; flex: 1; min-width: 0; line-height: 1.2; }
+.tools-btn-text small { color: var(--muted); font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
