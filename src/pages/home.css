@@ -3,7 +3,7 @@
 
 .hm-hero {
   position: relative; isolation: isolate; overflow: hidden; border-radius: 30px; padding: 30px 32px; color: #eef5f1;
-  display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: end;
+  display: grid; grid-template-columns: 1.45fr 1fr; gap: 28px; align-items: center;
   background: radial-gradient(600px 320px at 85% 0%, rgba(232, 192, 113, 0.22), transparent 65%),
     radial-gradient(700px 400px at 0% 100%, #146046, transparent 70%), linear-gradient(140deg, #0b2a1f, #06140f);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--shadow-lg);
@@ -17,8 +17,17 @@
 .hm-stars { position: absolute; inset: 0; opacity: 0.5;
   background-image: radial-gradient(1px 1px at 30% 20%, #fff, transparent), radial-gradient(1px 1px at 60% 40%, #fff, transparent), radial-gradient(1.5px 1.5px at 80% 70%, #f3d58e, transparent), radial-gradient(1px 1px at 45% 80%, #fff, transparent); }
 .hm-greet { margin: 0; font-weight: 600; color: #f3d58e; font-size: 0.95rem; }
-.hm-clock { margin: 4px 0 2px; font-family: var(--font-display); font-size: clamp(3rem, 7vw, 4.6rem); line-height: 1; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums; }
-.hm-date { margin: 0; color: rgba(238, 245, 241, 0.7); font-size: 0.95rem; }
+.hm-title { margin: 8px 0 8px; font-family: var(--font-display); font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.12; letter-spacing: -0.02em; color: #fff; max-width: 15em; }
+.hm-purpose { margin: 0 0 18px; color: rgba(238, 245, 241, 0.75); font-size: 0.98rem; line-height: 1.55; max-width: 34em; }
+.hm-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hm-pillar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; color: #fff; text-decoration: none;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); transition: background 0.2s, transform 0.2s var(--ease), border-color 0.2s; }
+.hm-pillar:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(243, 213, 142, 0.5); transform: translateY(-2px); }
+.hm-pillar > span:first-child { font-size: 1.25rem; }
+.hm-pillar > span:last-child { display: grid; min-width: 0; }
+.hm-pillar b { font-size: 0.92rem; }
+.hm-pillar small { color: rgba(238, 245, 241, 0.6); font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-date { margin: 0; padding-right: 64px; color: rgba(238, 245, 241, 0.7); font-size: 0.88rem; }
 .hm-hero-side { display: grid; gap: 12px; }
 .hm-next { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; color: #fff;
   background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); backdrop-filter: blur(10px); transition: background 0.2s, transform 0.2s var(--ease); }
@@ -56,11 +65,20 @@
 .hm-ex-label { font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .hm-ex-ar { margin: 0; font-size: 1.05rem; color: var(--amber); text-align: left; line-height: 1.6; }
 
+@media (max-width: 1100px) {
+  .hm-hero { grid-template-columns: 1fr; }
+  .hm-hero-side { grid-template-columns: 1fr 1fr; }
+  .hm-date { grid-column: 1 / -1; order: -1; }
+}
 @media (max-width: 980px) {
-  .hm-tiles, .hm-explore { grid-template-columns: repeat(2, 1fr); }
+  .hm-tiles { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
-  .hm-hero { grid-template-columns: 1fr; padding: 24px 20px; border-radius: 26px; }
+  .hm-hero { grid-template-columns: 1fr; padding: 22px 18px; border-radius: 26px; gap: 18px; }
+  .hm-hero-side { gap: 10px; }
+  .hm-pillars { gap: 8px; }
+  .hm-pillar { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; }
+  .hm-pillar small { white-space: normal; }
   .hm-greet { padding-right: 52px; }
   .hm-moon { width: 40px; height: 40px; right: 20px; top: 18px; box-shadow: -8px 4px 0 0 #f3d58e; }
   .hm-tile { padding: 14px 12px; gap: 10px; }
@@ -72,14 +90,6 @@
 .hm-hijri { color: inherit; text-decoration: underline dotted rgba(243, 213, 142, 0.6); text-underline-offset: 3px; }
 .hm-hijri:hover { color: #f3d58e; }
 
-/* Tools strip */
-.hm-tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
-.hm-tool { display: grid; justify-items: center; gap: 8px; padding: 14px 6px; border-radius: 18px; text-align: center; font-size: .82rem; font-weight: 600; color: var(--fg);
-  background: var(--surface-solid); border: 1px solid var(--line); transition: transform .2s var(--ease), border-color .2s; }
-.hm-tool:hover { transform: translateY(-3px); border-color: var(--accent); }
-.hm-tool-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; color: #f3d58e; background: linear-gradient(150deg, #134a37, #0b2a1f); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
-@media (max-width: 1100px) { .hm-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-
 /* Ramadan banner */
 .hm-ramadan { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 22px; color: #eef5f1; box-shadow: var(--shadow-lg);
   background: radial-gradient(300px 140px at 100% 0%, rgba(232,192,113,.3), transparent 70%), linear-gradient(120deg, #2a1d4a, #0d0a1f); transition: transform .2s var(--ease); }
@@ -89,6 +99,46 @@
 .hm-ramadan-text small { color: rgba(238,245,241,.7); }
 .hm-ramadan-go { font-size: 1.3rem; color: #f3d58e; }
 
-.hm-toolslink { display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: var(--fg); text-decoration: none; }
-.hm-toolslink:hover { border-color: var(--accent); }
-.hm-toolslink .hm-tile-text { flex: 1; min-width: 0; }
+
+/* Slim notices (Ramadan countdown, fasting reminder) side by side */
+.hm-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.hm-notes:empty { display: none; }
+.hm-notes .hm-ramadan { padding: 12px 16px; border-radius: 18px; box-shadow: none; }
+.hm-notes .hm-ramadan-moon { font-size: 1.4rem; }
+.hm-notes .fast-banner { padding: 12px 16px; border-radius: 18px; gap: 12px; align-items: center; }
+.hm-notes .fast-banner > span { font-size: 1.4rem; }
+.hm-notes .fast-banner strong { display: none; }
+.hm-notes .fast-banner p { margin: 0; font-size: 0.9rem; line-height: 1.4; }
+.hm-notes .fast-banner p.small { font-size: 0.74rem; margin-top: 2px; }
+
+/* Surprise video + Stories, side by side and compact */
+.hm-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.hm-duo .sv-card { margin: 0; grid-template-columns: 112px 1fr auto; gap: 14px; padding: 12px; height: 100%; }
+.hm-duo .sv-thumb { grid-column: auto; aspect-ratio: auto; height: 84px; }
+.hm-duo .sv-thumb .sv-gift { font-size: 1.8rem; }
+.hm-duo .sv-thumb .sv-ribbon.v { width: 8px; left: calc(50% - 4px); }
+.hm-duo .sv-thumb .sv-ribbon.h { height: 8px; top: calc(50% - 4px); }
+.hm-duo .sv-card b, .hm-duo .sj-home-text b { font-size: 1.05rem; line-height: 1.25; }
+.hm-duo .sv-card .sv-meta, .hm-duo .sj-home-text span { font-size: 0.8rem; }
+.hm-duo .sv-play, .hm-duo .sj-home-go { width: 42px; height: 42px; font-size: 1rem; }
+.hm-duo .sj-home { height: 100%; gap: 14px; padding-right: 14px; }
+.hm-duo .sj-home-art { width: 112px; height: 84px; }
+@media (max-width: 640px) {
+  .hm-duo { grid-template-columns: 1fr; gap: 12px; }
+  .hm-duo .sv-card { grid-template-columns: 84px 1fr auto; }
+  .hm-duo .sv-thumb, .hm-duo .sj-home-art { width: 84px; height: 68px; }
+  .hm-notes { grid-template-columns: 1fr; }
+}
+.hm-hijri { white-space: nowrap; }
+@media (max-width: 640px) {
+  .hm-title { font-size: 1.55rem; }
+  .hm-purpose { font-size: 0.9rem; margin-bottom: 14px; }
+  .hm-pillar { flex-direction: row; align-items: center; justify-content: center; padding: 9px 6px; gap: 6px; }
+  .hm-pillar > span:first-child { font-size: 1.05rem; }
+  .hm-pillar small { display: none; }
+  .hm-hero-side { grid-template-columns: 1fr 1fr; }
+  .hm-date { grid-column: 1 / -1; padding-right: 0; font-size: 0.8rem; }
+  .hm-next, .hm-level { padding: 10px 12px; border-radius: 14px; font-size: 0.85rem; }
+  .hm-next small, .hm-level small { font-size: 0.72rem; }
+  .hm-level-top { font-size: 0.78rem; flex-wrap: wrap; gap: 2px 6px; }
+}
