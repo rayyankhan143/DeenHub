@@ -93,3 +93,87 @@ export const TOOLS = [
 
 // One "Tools" entry in the menus opens the tools area (/tools).
 export const TOOLS_HUB = { path: "/tools", label: "Tools", icon: GridIcon };
+
+// ---------------------------------------------------------------------------
+// The 3 main tabs. Each one opens its own page (src/pages/Section.jsx) that
+// lists what is inside it. Everything else (bookmarks, certificates, settings,
+// levels, help) lives in the profile menu at the bottom-left.
+// "match" decides which tab lights up for the page you are on.
+const sub = (path, label, blurb, icon, extra = {}) => ({ path, label, blurb, icon, ...extra });
+
+export const SECTIONS = [
+  {
+    path: "/learn",
+    label: "Learn",
+    arabic: "تعلّم",
+    icon: QuranIcon,
+    blurb: "Read the Quran and hadith, follow the stories of the Prophets, and take courses.",
+    match: ["/learn", "/quran", "/hadith", "/stories", "/academy", "/surprise"],
+    groups: [
+      {
+        items: [
+          sub("/quran", "Quran", "All 114 Surahs with translation and recitation", QuranIcon),
+          sub("/hadith", "Hadith", "The six major collections, each hadith graded", HadithIcon),
+          sub("/stories", "Stories of the Prophets", "Animated journey from Adam onwards", LanternIcon),
+          sub("/academy", "Academy", "Tajweed, Fiqh, Seerah and more, with quizzes", CapIcon),
+        ],
+      },
+    ],
+  },
+  {
+    path: "/worship",
+    label: "Worship",
+    arabic: "عبادة",
+    icon: DuasIcon,
+    blurb: "Your daily adhkar and sunnah, plus the tools that help you pray and give.",
+    match: ["/worship", "/duas", "/sunnah", "/tools", ...TOOLS.map((t) => t.path)],
+    groups: [
+      {
+        title: "Every day",
+        items: [
+          sub("/duas", "Duas & adhkar", "Morning, evening, after salah and sleep", DuasIcon),
+          sub("/sunnah", "Sunnah", "Small daily habits to tick off", SunnahIcon),
+          TOOLS.find((t) => t.path === "/reminders"),
+        ],
+      },
+      { title: "Tools", items: TOOLS.filter((t) => t.path !== "/reminders") },
+    ],
+  },
+  {
+    path: "/together",
+    label: "Community",
+    arabic: "مجتمع",
+    icon: PeopleIcon,
+    blurb: "Compete, climb the leaderboards and learn with friends.",
+    match: ["/together", "/arena", "/community", "/stories/leaderboard"],
+    groups: [
+      {
+        title: "Compete",
+        items: [
+          sub("/arena", "Competitions", "Live quizzes with prizes for the top 10", TrophyIcon),
+          sub("/community", "Leaderboard", "See who is earning the most XP", StarIcon),
+          sub("/stories/leaderboard", "Stories league", "This week's boss-quiz ranking", LanternIcon),
+        ],
+      },
+      {
+        title: "Together",
+        items: [
+          sub("/community/friends", "Friends", "Find people by name or Deen ID", PeopleIcon),
+          sub("/community/groups", "Groups", "Study circles and family groups", PeopleIcon),
+          sub("/community/chat", "Chat", "Messages with friends and groups", BuddyIcon),
+        ],
+      },
+    ],
+  },
+];
+
+// Which main tab a page belongs to ("" = none, e.g. Home or the profile pages).
+export function sectionOf(pathname) {
+  let best = null, len = 0;
+  for (const s of SECTIONS) {
+    for (const m of s.match) {
+      if ((pathname === m || pathname.startsWith(m + "/")) && m.length > len) { best = s; len = m.length; }
+    }
+  }
+  return best;
+}

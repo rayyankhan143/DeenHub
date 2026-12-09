@@ -1,7 +1,7 @@
 import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
-import { ACADEMY, ARENA, COMMUNITY, HOME, PILLARS, STORIES, TOOLS, TOOLS_HUB } from "../tabs.js";
+import { HOME, SECTIONS, TOOLS, TOOLS_HUB, sectionOf } from "../tabs.js";
 import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
@@ -10,21 +10,21 @@ import { LevelBar } from "./LevelFrame.jsx";
 import { BookmarksProvider } from "../state/bookmarks.jsx";
 import { PrayerAlert } from "../pages/TodayWidgets.jsx";
 import { useUserState } from "../state/userState.jsx";
-import { BuddyIcon, CertIcon, GridIcon, HeartIcon, MoonIcon, ShieldIcon, SunIcon, UserIcon } from "./Icons.jsx";
+import { MoonIcon, ShieldIcon, SunIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import { BRAND } from "../brand.js";
 import { usePushRefresh } from "../state/push.js";
 
-// Sidebar groups. On phones the dock shows the first four plus "More".
-const WORSHIP = [HOME, ...PILLARS.slice(0, 4)];
-const GROW = [STORIES, ACADEMY, COMMUNITY, ARENA, PILLARS[4]];
-const YOU = [
-  { path: "/rewards", label: "Levels & rewards", icon: CertIcon },
-  { path: "/bookmarks", label: "Bookmarks", icon: HeartIcon },
-  { path: "/certificates", label: "Certificates", icon: CertIcon },
-  { path: "/help", label: "Help", icon: BuddyIcon },
+// Navigation: Home + the 3 main tabs (SECTIONS in tabs.js). Everything personal
+// sits in the profile menu, bottom-left on desktop and "You" on the phone bar.
+const PROFILE_LINKS = [
+  { path: "/profile/me", label: "My profile", emoji: "👤" },
+  { path: "/rewards", label: "Levels & rewards", emoji: "⭐" },
+  { path: "/bookmarks", label: "Bookmarks", emoji: "❤️" },
+  { path: "/certificates", label: "Certificates", emoji: "📜" },
+  { path: "/settings", label: "Settings", emoji: "⚙️" },
+  { path: "/help", label: "Help & contact", emoji: "💬" },
 ];
-const PHONE_NAV = [HOME, PILLARS[0], PILLARS[2], ACADEMY];
 
 // Levels live in src/state/levels.js; the bar is LevelBar in LevelFrame.jsx.
 export { levelOf } from "../state/levels.js";
@@ -61,13 +61,13 @@ export function ThemeToggle() {
   );
 }
 
-function NavItem({ item, compact }) {
+function TabLink({ item, active, compact }) {
   const Icon = item.icon;
   return (
-    <NavLink to={item.path} end={item.path === "/"} className="nav-item">
+    <Link to={item.path} className={"nav-item" + (active ? " active" : "")} aria-current={active ? "page" : undefined}>
       <Icon />
-      <span>{compact && item.label === "QuranBuddy" ? "Buddy" : compact && item.label === "Community" ? "People" : item.label}</span>
-    </NavLink>
+      <span>{compact && item.short ? item.short : item.label}</span>
+    </Link>
   );
 }
 
@@ -80,40 +80,36 @@ function useLogout() {
   };
 }
 
-function AccountMenu() {
+const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
+
+// The list that opens upwards from the profile button.
+function ProfileMenu({ onClose }) {
   const { user } = useAuth();
   const doLogout = useLogout();
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const { pathname } = useLocation();
-
-  useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [open]);
-
   return (
-    <div className="account" ref={ref}>
-      <button type="button" className="icon-btn" aria-label="Your account" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <UserIcon />
-      </button>
-      {open && (
-        <div className="account-menu card" role="menu">
-          <p className="account-name">{user?.name}</p>
-          <p className="muted small account-email">{user?.email}</p>
-          <XpBar xp={user?.xp} />
-          <Link to="/bookmarks" className="account-link" role="menuitem">❤️ Bookmarks</Link>
-          <Link to="/certificates" className="account-link" role="menuitem">📜 Certificate Vault</Link>
-          <Link to="/help" className="account-link" role="menuitem">💬 Help & contact</Link>
-          {user?.role === "admin" && (
-            <Link to="/admin" className="account-link" role="menuitem"><ShieldIcon width={18} height={18} /> Admin</Link>
-          )}
-          <button type="button" className="btn btn-ghost btn-block" role="menuitem" onClick={doLogout}>Log out</button>
+    <div className="pm card" role="menu">
+      <div className="pm-head">
+        <span className="avatar" aria-hidden="true">{initial(user?.name)}</span>
+        <div className="sidebar-user-text">
+          <strong>{user?.name}</strong>
+          <span className="muted small">{user?.email}</span>
         </div>
-      )}
+      </div>
+      <XpBar xp={user?.xp} />
+      <nav className="pm-links">
+        {PROFILE_LINKS.map((l) => (
+          <Link key={l.path} to={l.path} className="pm-link" role="menuitem" onClick={onClose}>
+            <span aria-hidden="true">{l.emoji}</span>{l.label}
+          </Link>
+        ))}
+        <div className="pm-link pm-plan" role="menuitem" aria-disabled="true">
+          <span aria-hidden="true">💎</span>Plan<span className="pm-badge">Free</span>
+        </div>
+        {user?.role === "admin" && (
+          <Link to="/admin" className="pm-link" role="menuitem" onClick={onClose}><ShieldIcon width={18} height={18} /> Admin</Link>
+        )}
+      </nav>
+      <button type="button" className="btn btn-ghost btn-block btn-sm" role="menuitem" onClick={doLogout}>Log out</button>
     </div>
   );
 }
@@ -121,14 +117,22 @@ function AccountMenu() {
 export default function Layout() {
   const { pathname } = useLocation();
   const { user } = useAuth();
-  const doLogout = useLogout();
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const menuRef = useRef(null);
   usePushRefresh();
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    setMoreOpen(false);
+    setMenuOpen(false);
+    setSheetOpen(false);
   }, [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e) => menuRef.current && !menuRef.current.contains(e.target) && setMenuOpen(false);
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [menuOpen]);
 
   // The tools open in their own simple area, with a way back to the main site.
   if (pathname === TOOLS_HUB.path || TOOLS.some((t) => pathname === t.path || pathname.startsWith(t.path + "/"))) {
@@ -137,7 +141,7 @@ export default function Layout() {
       <BookmarksProvider>
       <div className="tshell">
         <header className="tbar">
-          <Link to="/home" className="tbar-back">← Back to {BRAND}</Link>
+          <Link to="/worship" className="tbar-back">← Back to Worship</Link>
           <span className="tbar-title">Tools</span>
           <ThemeToggle />
         </header>
@@ -161,6 +165,9 @@ export default function Layout() {
     );
   }
 
+  const current = sectionOf(pathname);
+  const homeActive = pathname === HOME.path;
+
   return (
     <XpProvider>
     <BookmarksProvider>
@@ -171,34 +178,36 @@ export default function Layout() {
           <ThemeToggle />
         </div>
         <nav className="sidebar-nav">
-          <p className="nav-group">Worship</p>
-          {WORSHIP.map((item) => <NavItem key={item.path} item={item} />)}
-          <p className="nav-group">Learn and grow</p>
-          {GROW.map((item) => <NavItem key={item.path} item={item} />)}
-          <NavItem item={TOOLS_HUB} />
-          <p className="nav-group">You</p>
-          {YOU.map((item) => <NavItem key={item.path} item={item} />)}
-          {user?.role === "admin" && <NavItem item={{ path: "/admin", label: "Admin", icon: ShieldIcon }} />}
-        </nav>
-        <div className="sidebar-foot">
-          <div className="sidebar-user card">
-            <div className="sidebar-user-row">
-              <span className="avatar" aria-hidden="true">{(user?.name || "?").trim().charAt(0).toUpperCase()}</span>
-              <div className="sidebar-user-text">
-                <strong>{user?.name}</strong>
-                <span className="muted small">{user?.email}</span>
-              </div>
+          <TabLink item={HOME} active={homeActive} />
+          {SECTIONS.map((s) => (
+            <div key={s.path} className={"nav-sec" + (current === s ? " open" : "")}>
+              <TabLink item={s} active={current === s} />
+              {current === s && (
+                <div className="nav-sub">
+                  {s.groups.flatMap((g) => g.items).map((it) => (
+                    <NavLink key={it.path} to={it.path} end className="nav-subitem">{it.short || it.label}</NavLink>
+                  ))}
+                </div>
+              )}
             </div>
-            <XpBar xp={user?.xp} />
-            <button type="button" className="btn btn-ghost btn-block btn-sm" onClick={doLogout}>Log out</button>
-          </div>
+          ))}
+        </nav>
+        <div className="sidebar-foot pm-wrap" ref={menuRef}>
+          {menuOpen && <ProfileMenu onClose={() => setMenuOpen(false)} />}
+          <button type="button" className="pm-btn card" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen((o) => !o)}>
+            <span className="avatar" aria-hidden="true">{initial(user?.name)}</span>
+            <span className="sidebar-user-text">
+              <strong>{user?.name}</strong>
+              <span className="muted small">Profile, bookmarks, settings</span>
+            </span>
+            <span className="pm-caret" aria-hidden="true">{menuOpen ? "▾" : "▴"}</span>
+          </button>
         </div>
       </aside>
 
       <header className="topbar">
         <Logo to="/home" />
         <div className="topbar-actions">
-          <AccountMenu />
           <ThemeToggle />
         </div>
       </header>
@@ -215,28 +224,17 @@ export default function Layout() {
       </main>
 
       <nav className="bottomnav" aria-label="Main">
-        {PHONE_NAV.map((item) => (
-          <NavItem key={item.path} item={item} compact />
-        ))}
-        <button type="button" className={"nav-item" + (moreOpen ? " active" : "")} aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)}>
-          <GridIcon /><span>More</span>
+        <TabLink item={HOME} active={homeActive} compact />
+        {SECTIONS.map((s) => <TabLink key={s.path} item={s} active={current === s} compact />)}
+        <button type="button" className={"nav-item" + (sheetOpen ? " active" : "")} aria-expanded={sheetOpen} onClick={() => setSheetOpen((o) => !o)}>
+          <span className="avatar avatar-sm" aria-hidden="true">{initial(user?.name)}</span><span>You</span>
         </button>
       </nav>
-      {moreOpen && (
-        <div className="more-sheet-wrap" onClick={() => setMoreOpen(false)}>
-          <div className="more-sheet" role="dialog" aria-label="More" onClick={(e) => e.stopPropagation()}>
+      {sheetOpen && (
+        <div className="more-sheet-wrap" onClick={() => setSheetOpen(false)}>
+          <div className="more-sheet pm-sheet" role="dialog" aria-label="Your account" onClick={(e) => e.stopPropagation()}>
             <span className="more-grab" aria-hidden="true" />
-            <div className="more-grid">
-              {[STORIES, PILLARS[1], PILLARS[3], COMMUNITY, ARENA, TOOLS_HUB, PILLARS[4], ...YOU, ...(user?.role === "admin" ? [{ path: "/admin", label: "Admin", icon: ShieldIcon }] : [])].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link key={item.path} to={item.path} className="more-item">
-                    <span className="more-icon"><Icon /></span>
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
+            <ProfileMenu onClose={() => setSheetOpen(false)} />
           </div>
         </div>
       )}
