@@ -27,6 +27,9 @@ import Khatm from "./tools/Khatm.jsx";
 import Zakat from "./tools/Zakat.jsx";
 import Names from "./tools/Names.jsx";
 import ToolsHub from "./tools/ToolsHub.jsx";
+import Qada from "./tools/Qada.jsx";
+import Fasts from "./tools/Fasts.jsx";
+import Halal from "./tools/Halal.jsx";
 import Stories from "./stories/Stories.jsx";
 import SurprisePage from "./surprise/Surprise.jsx";
 import { PILLARS, SECTIONS } from "./tabs.js";
@@ -73,6 +76,9 @@ export default function App() {
         <Route path="/khatm" element={<Khatm />} />
         <Route path="/zakat" element={<Zakat />} />
         <Route path="/names" element={<Names />} />
+        <Route path="/qada" element={<Qada />} />
+        <Route path="/fasts" element={<Fasts />} />
+        <Route path="/halal" element={<Halal />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}

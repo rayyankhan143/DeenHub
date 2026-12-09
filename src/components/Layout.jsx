@@ -80,10 +80,22 @@ function useLogout() {
   };
 }
 
+// The Tools button: above the profile button on desktop, top of "You" on phones.
+function ToolsButton({ onClick }) {
+  const Icon = TOOLS_HUB.icon;
+  return (
+    <Link to={TOOLS_HUB.path} className="tools-btn" onClick={onClick}>
+      <span className="tools-btn-icon" aria-hidden="true"><Icon width={18} height={18} /></span>
+      <span className="tools-btn-text"><b>Tools</b><small>Qibla, Zakat, Qada, Halal check…</small></span>
+      <span aria-hidden="true">→</span>
+    </Link>
+  );
+}
+
 const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 
 // The list that opens upwards from the profile button.
-function ProfileMenu({ onClose }) {
+function ProfileMenu({ onClose, withTools = false }) {
   const { user } = useAuth();
   const doLogout = useLogout();
   return (
@@ -96,6 +108,7 @@ function ProfileMenu({ onClose }) {
         </div>
       </div>
       <XpBar xp={user?.xp} />
+      {withTools && <ToolsButton onClick={onClose} />}
       <nav className="pm-links">
         {PROFILE_LINKS.map((l) => (
           <Link key={l.path} to={l.path} className="pm-link" role="menuitem" onClick={onClose}>
@@ -141,7 +154,7 @@ export default function Layout() {
       <BookmarksProvider>
       <div className="tshell">
         <header className="tbar">
-          <Link to="/worship" className="tbar-back">← Back to Worship</Link>
+          <Link to="/home" className="tbar-back">← Back to {BRAND}</Link>
           <span className="tbar-title">Tools</span>
           <ThemeToggle />
         </header>
@@ -194,6 +207,7 @@ export default function Layout() {
         </nav>
         <div className="sidebar-foot pm-wrap" ref={menuRef}>
           {menuOpen && <ProfileMenu onClose={() => setMenuOpen(false)} />}
+          <ToolsButton />
           <button type="button" className="pm-btn card" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen((o) => !o)}>
             <span className="avatar" aria-hidden="true">{initial(user?.name)}</span>
             <span className="sidebar-user-text">
@@ -234,7 +248,7 @@ export default function Layout() {
         <div className="more-sheet-wrap" onClick={() => setSheetOpen(false)}>
           <div className="more-sheet pm-sheet" role="dialog" aria-label="Your account" onClick={(e) => e.stopPropagation()}>
             <span className="more-grab" aria-hidden="true" />
-            <ProfileMenu onClose={() => setSheetOpen(false)} />
+            <ProfileMenu withTools onClose={() => setSheetOpen(false)} />
           </div>
         </div>
       )}

@@ -5,55 +5,81 @@ import { Link } from "react-router-dom";
 import { CheckIcon } from "../components/Icons.jsx";
 import { useUserState } from "../state/userState.jsx";
 import { useXp } from "../state/xp.jsx";
-import { METHODS, PRAYERS, currentPrayer, fmtTime, statusOf, useClock, usePrayerTimes } from "../state/prayer.jsx";
+import { gpsSpot, locationPatch, lookupCity } from "../state/location.js";
+import { ASR_SCHOOLS, METHODS, PRAYERS, currentPrayer, fmtTime, statusOf, useClock, usePrayerTimes } from "../state/prayer.jsx";
 
 // ---------- location setup ----------
-export function LocationSetup({ compact = false }) {
+// Saving here sets the location for the whole app (see src/state/location.js).
+export function LocationSetup({ compact = false, onSaved }) {
   const { state, updateSettings } = useUserState();
   const [city, setCity] = useState("");
   const [country, setCountry] = useState("");
   const [msg, setMsg] = useState("");
-  const loc = state.settings.prayer_location;
+  const [busy, setBusy] = useState(false);
 
-  const useGps = () => {
-    if (!navigator.geolocation) return setMsg("Your browser can't share location. Type your city instead.");
-    setMsg("Finding you…");
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        updateSettings({ prayer_location: { lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), label: "My location" } });
-        setMsg("");
-      },
-      () => setMsg("Location was blocked. Type your city instead."),
-      { timeout: 10000 }
-    );
+  const done = (spot) => {
+    updateSettings(locationPatch(state.settings, spot));
+    setMsg(`✓ Saved: ${spot.label}`);
+    setCity(""); setCountry("");
+    onSaved?.(spot);
   };
-  const save = (e) => {
+  const useGps = async () => {
+    setBusy(true); setMsg("Finding you…");
+    try { done(await gpsSpot()); } catch (e) { setMsg(e.message); }
+    setBusy(false);
+  };
+  const save = async (e) => {
     e.preventDefault();
-    if (!city.trim()) return;
-    updateSettings({ prayer_location: { city: city.trim(), country: country.trim(), label: [city.trim(), country.trim()].filter(Boolean).join(", ") } });
+    const c = city.trim(), k = country.trim();
+    if (!c) return;
+    setBusy(true); setMsg("Looking up your city…");
+    try {
+      const spot = await lookupCity(c, k);
+      if (spot) done(spot);
+      else done({ city: c, country: k, label: [c, k].filter(Boolean).join(", ") });
+    } catch {
+      done({ city: c, country: k, label: [c, k].filter(Boolean).join(", ") });
+    }
+    setBusy(false);
   };
 
   return (
     <div className={"loc-setup" + (compact ? " compact" : "")}>
       {!compact && <p className="muted small">Prayer times need your city. It stays on this device only.</p>}
       <div className="loc-row">
-        <button type="button" className="btn btn-primary btn-sm" onClick={useGps}>📍 Use my location</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={useGps} disabled={busy}>📍 Use my location</button>
         <span className="muted small">or</span>
         <form className="loc-form" onSubmit={save}>
           <input placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" />
           <input placeholder="Country" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Country" />
-          <button type="submit" className="btn btn-ghost btn-sm">Save</button>
+          <button type="submit" className="btn btn-ghost btn-sm" disabled={busy}>Save</button>
         </form>
       </div>
-      {loc && (
-        <label className="small loc-method">
-          Calculation{" "}
-          <select value={state.settings.prayer_method} onChange={(e) => updateSettings({ prayer_method: Number(e.target.value) })}>
-            {METHODS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select>
-        </label>
-      )}
       {msg && <p className="small muted">{msg}</p>}
+    </div>
+  );
+}
+
+// Calculation method + Asr choice. Used in Settings.
+export function MethodSetup() {
+  const { state, updateSettings } = useUserState();
+  const s = state.settings;
+  const cur = METHODS.find(([id]) => id === s.prayer_method);
+  return (
+    <div className="method-setup">
+      <label className="set-field">
+        <span>Calculation method</span>
+        <select value={s.prayer_method} onChange={(e) => updateSettings({ prayer_method: Number(e.target.value), prayer_method_chosen: true })}>
+          {METHODS.map(([id, name, where]) => <option key={id} value={id}>{name} ({where})</option>)}
+        </select>
+      </label>
+      {cur && <p className="muted small">Used in: {cur[2]}. Pick what your local mosque follows.</p>}
+      <label className="set-field">
+        <span>Asr time</span>
+        <select value={s.prayer_school === 1 ? 1 : 0} onChange={(e) => updateSettings({ prayer_school: Number(e.target.value) })}>
+          {ASR_SCHOOLS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select>
+      </label>
     </div>
   );
 }
@@ -93,7 +119,7 @@ export function PrayerCard() {
         </div>
       </div>
 
-      {(!location || editLoc) && <LocationSetup />}
+      {(!location || editLoc) && <LocationSetup onSaved={() => setEditLoc(false)} />}
       {error && <div className="notice">{error}</div>}
 
       {location && !editLoc && (

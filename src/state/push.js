@@ -2,6 +2,7 @@
 // upcoming prayer times fresh (it is re-sent once a day when the app opens).
 import { useEffect } from "react";
 import { useUserState } from "./userState.jsx";
+import { methodParam } from "./prayer.jsx";
 
 const KEY = "deenhub_push";
 export const DEFAULT_PRAYERS = { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true };
@@ -104,11 +105,15 @@ export const sendTest = () => post("/api/push/test", {});
 export function usePushRefresh() {
   const { state } = useUserState();
   const loc = state.settings.prayer_location;
-  const method = state.settings.prayer_method || 3;
+  const method = methodParam(state.settings);
   useEffect(() => {
     if (!loc || !pushSupported() || Notification.permission !== "granted") return;
     const prefs = readPrefs();
-    if (prefs.synced === new Date().toDateString()) return;
-    currentSubscription().then((sub) => sub && syncTimes(loc, method, prefs.prayers)).catch(() => {});
+    // Re-send the times once a day, or straight away when the location or method changes.
+    const key = JSON.stringify([loc, method]);
+    if (prefs.synced === new Date().toDateString() && prefs.key === key) return;
+    currentSubscription()
+      .then((sub) => sub && syncTimes(loc, method, prefs.prayers).then(() => writePrefs({ ...readPrefs(), key })))
+      .catch(() => {});
   }, [loc, method]);
 }

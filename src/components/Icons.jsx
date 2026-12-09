@@ -89,3 +89,12 @@ export const StarIcon = (p) => (
 export const LanternIcon = (p) => (
   <svg {...base} {...p}><path d="M12 2.5v2M9 4.5h6M8.5 7.5h7l1.5 3v7l-1.5 3h-7l-1.5-3v-7l1.5-3Z" /><path d="M12 11c1.3 1.3 1.6 2.7.9 3.8a1.2 1.2 0 0 1-1.8 0c-.7-1.1-.4-2.5.9-3.8Z" /></svg>
 );
+export const PrayerMatIcon = (p) => (
+  <svg {...base} {...p}><rect x="6" y="3" width="12" height="18" rx="1.5" /><path d="M9 7.5c0-1.7 1.3-3 3-3s3 1.3 3 3V10H9Z" /><path d="M9 14h6M9 17h6" /></svg>
+);
+export const PlateIcon = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="4" /><path d="M2.5 4v5a2 2 0 0 0 2 2M4.5 4v16M21.5 4c-1.5 1-2 3-2 5s1 2 2 2v9" /></svg>
+);
+export const LeafCheckIcon = (p) => (
+  <svg {...base} {...p}><path d="M4 20c0-9 6-15 16-16-1 10-7 16-16 16Z" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></svg>
+);

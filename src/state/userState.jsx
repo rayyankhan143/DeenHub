@@ -43,6 +43,8 @@ export function defaultState() {
       preferred_reciter_id: 7,
       prayer_location: null, // { lat, lon, label } or { city, country, label }
       prayer_method: 3, // Muslim World League
+      prayer_school: 0, // Asr: 0 standard, 1 Hanafi
+      prayer_method_chosen: false, // true once the user picks a method by hand
     },
     progress_tracking: freshProgress(),
     bookmarks: {

@@ -20,6 +20,13 @@ const ASSETS = [
 ];
 const LESS = [["debts", "Debts and bills due now", "🧾"]];
 
+// A first guess at the visitor's currency from their browser's region.
+const REGION_CCY = { GB: "GBP", US: "USD", PK: "PKR", IN: "INR", BD: "BDT", SA: "SAR", AE: "AED", CA: "CAD", AU: "AUD", MY: "MYR", ID: "IDR", TR: "TRY", EG: "EGP", NG: "NGN", ZA: "ZAR", QA: "QAR", KW: "KWD",
+  DE: "EUR", FR: "EUR", NL: "EUR", BE: "EUR", IT: "EUR", ES: "EUR", IE: "EUR", AT: "EUR", FI: "EUR", PT: "EUR", GR: "EUR" };
+function guessCurrency() {
+  try { return REGION_CCY[new Intl.Locale(navigator.language).maximize().region] || "USD"; } catch { return "USD"; }
+}
+
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
 
 async function livePrices(currency) {
@@ -34,8 +41,9 @@ async function livePrices(currency) {
 }
 
 export default function Zakat() {
-  const [v, setV] = useState(() => ({ currency: "USD", basis: "silver", ...load() }));
+  const [v, setV] = useState(() => ({ currency: guessCurrency(), basis: "silver", ...load() }));
   const [priceMsg, setPriceMsg] = useState("");
+  const [live, setLive] = useState(null); // { at } once today's prices have loaded
   const set = (k, val) => setV((o) => { const n = { ...o, [k]: val }; try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* ignore */ } return n; });
   const num = (k) => Math.max(0, Number(v[k]) || 0);
 
@@ -43,8 +51,14 @@ export default function Zakat() {
     let alive = true;
     setPriceMsg("Getting today's gold and silver prices…");
     livePrices(v.currency)
-      .then((p) => { if (!alive) return; set("gold_price", p.gold); set("silver_price", p.silver); setPriceMsg(`Live prices updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}. You can change them.`); })
-      .catch(() => alive && setPriceMsg("Couldn't get live prices. Please type today's price per gram."));
+      .then((p) => {
+        if (!alive) return;
+        set("gold_price", p.gold); set("silver_price", p.silver);
+        const at = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        setLive({ at });
+        setPriceMsg(`Live prices, updated ${at}. You can change them.`);
+      })
+      .catch(() => { if (alive) { setLive(null); setPriceMsg("Couldn't get live prices. Please type today's price per gram."); } });
     return () => { alive = false; };
   }, [v.currency]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -104,6 +118,21 @@ export default function Zakat() {
         </section>
 
         <aside className="zk-side">
+          <section className="card zk-nisab" aria-live="polite">
+            <div className="zk-nisab-head">
+              <h2 className="rm-h">Today's nisab</h2>
+              <span className={"zk-live" + (live ? " on" : "")}>{live ? `● Live · ${live.at}` : "Typed by hand"}</span>
+            </div>
+            <div className="zk-nisab-grid">
+              <button type="button" className={"zk-nisab-opt" + (v.basis === "silver" ? " on" : "")} onClick={() => set("basis", "silver")}>
+                <small>🥈 Silver · 595 g</small><b>{num("silver_price") ? money(NISAB_SILVER_G * num("silver_price")) : "Add price"}</b>
+              </button>
+              <button type="button" className={"zk-nisab-opt" + (v.basis === "gold" ? " on" : "")} onClick={() => set("basis", "gold")}>
+                <small>🥇 Gold · 85 g</small><b>{num("gold_price") ? money(NISAB_GOLD_G * num("gold_price")) : "Add price"}</b>
+              </button>
+            </div>
+            <p className="small muted">If your savings stay above the nisab for a lunar year, zakat is due. Tap one to use it. Prices from gold-api.com.</p>
+          </section>
           <section className={"zk-result" + (r.due > 0 ? " due" : "")} aria-live="polite">
             <p className="rd-fast-label">Zakat to pay</p>
             <p className="zk-big">{money(r.due)}</p>
