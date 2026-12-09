@@ -568,3 +568,19 @@ body.pl-open { overflow: hidden; }
 /* Gold rain and golden locusts (Ayyub) */
 .st-goldfall { animation: st-goldfall 4s linear infinite; }
 @keyframes st-goldfall { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(18px, 520px); } to { transform: translate(-10px, 1100px); opacity: .9; } }
+
+/* ---------- honest scales (Shu'ayb) ---------- */
+.sc-stage { display: grid; gap: 10px; padding: 72px 14px 14px; border-radius: 18px; background: radial-gradient(120% 90% at 50% 100%, #4a3410, #120d06); transition: background .2s; }
+.sc-stage.sc-hit { background: radial-gradient(120% 90% at 50% 100%, #6a1a10, #1a0806); }
+.sc-customer { display: flex; align-items: center; gap: 12px; justify-content: center; }
+.sc-who { font-size: 2.4rem; filter: brightness(0) drop-shadow(0 0 10px rgba(255,244,214,.55)); }
+.sc-patience { width: min(220px, 50%); height: 8px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; }
+.sc-patience i { display: block; height: 100%; background: linear-gradient(90deg, #e0745a, #f3d58e, #5cc796); transition: width .1s linear; }
+.sc-whisper { margin: 0; text-align: center; color: #ff9a8a; font-style: italic; font-size: .92rem; opacity: .85; }
+.sc-scale { width: 100%; max-width: 520px; justify-self: center; }
+.sc-placed { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 34px; }
+.sc-chip { border: 1px solid rgba(243,213,142,.4); background: rgba(243,213,142,.12); color: #fff4d6; border-radius: 999px; padding: 4px 10px; font-weight: 700; cursor: pointer; }
+.sc-w { min-width: 64px; font-size: 1.05rem; font-weight: 800; }
+.sc-msg { margin: 0; text-align: center; font-weight: 800; animation: pl-text .35s ease both; }
+.sc-msg.ok { color: #5cc796; }
+.sc-msg.bad { color: #ff9a8a; }

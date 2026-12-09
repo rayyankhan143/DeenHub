@@ -12,13 +12,17 @@
 .dl-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
 .dl-kicker { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #f3d58e; }
 .dl-ref { font-size: 0.8rem; color: rgba(238, 245, 241, 0.6); }
-.dl-body { display: grid; gap: 10px; flex: 1; }
+.dl-body { display: grid; gap: 10px; flex: 1; align-content: start; }
 .dl-ar { margin: 0; font-size: clamp(1.4rem, 3vw, 1.85rem); line-height: 2; color: #fff; text-align: right;
-  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+}
 .dl-en { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.05rem; line-height: 1.6; color: rgba(238, 245, 241, 0.92);
-  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
-.dl-en.open { -webkit-line-clamp: unset; display: block; }
-.dl-more { justify-self: start; background: none; border: 0; padding: 0; color: #f3d58e; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+}
+/* Both cards stay the same height; anything longer fades out with a clear "Read the full text" button. */
+.dl-text { display: grid; gap: 10px; max-height: 21rem; overflow: hidden; }
+.dl-text.clipped { -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.dl-text.open { max-height: none; }
+.dl-error { align-content: start; justify-items: start; }
+.dl-more { justify-self: start; background: rgba(243, 213, 142, 0.12); border: 1px solid rgba(243, 213, 142, 0.35); border-radius: 99px; padding: 6px 14px; color: #f3d58e; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
 .dl-src { margin: 0; font-size: 0.82rem; color: #f3d58e; font-weight: 600; }
 .dl-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .dl-actions .btn-ghost { color: #eef5f1; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06); }

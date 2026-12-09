@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ACADEMY, ARENA, COMMUNITY, PILLARS, STORIES, TOOLS } from "../tabs.js";
 import { ContinueStory } from "../stories/Stories.jsx";
 import { SurpriseCard } from "../surprise/Surprise.jsx";
 import DailyCards from "../daily/DailyCards.jsx";
@@ -47,22 +46,38 @@ function prayerLine(windows, now) {
   return { title: "Fajr tomorrow", sub: "Rest well, in shaa Allah", key: "fajr" };
 }
 
+// The three things DeenHub is for, matching the three main tabs.
+const PURPOSE = [
+  { to: "/learn", icon: "📖", label: "Learn", sub: "Quran & stories" },
+  { to: "/worship", icon: "🤲", label: "Worship", sub: "Prayer & adhkar" },
+  { to: "/together", icon: "🤝", label: "Together", sub: "Friends & quizzes" },
+];
+
 function Hero() {
   const { user } = useAuth();
-  const now = useClock(1000);
+  const now = useClock(30000);
   const { windows } = usePrayerTimes();
   const first = (user?.name || "").trim().split(/\s+/)[0];
   const line = prayerLine(windows, now);
   const lv = levelOf(user?.xp || 0);
   return (
-    <section className="hm-hero" aria-label="Today">
+    <section className="hm-hero" aria-label="Welcome">
       <div className="hm-hero-bg" aria-hidden="true"><span className="hm-moon" /><span className="hm-stars" /></div>
       <div className="hm-hero-main">
         <p className="hm-greet">Assalamu alaikum{first ? `, ${first}` : ""} · {greeting(now.getHours())}</p>
-        <p className="hm-clock">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p>
-        <p className="hm-date">{now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · <Link to="/calendar" className="hm-hijri">{hijri(now)}</Link></p>
+        <h1 className="hm-title">Grow closer to Allah, one day at a time.</h1>
+        <p className="hm-purpose">{BRAND} keeps your deen in one calm place: pray on time, understand the Quran, and grow with people who care.</p>
+        <nav className="hm-pillars" aria-label="What DeenHub is for">
+          {PURPOSE.map((p) => (
+            <Link key={p.to} to={p.to} className="hm-pillar">
+              <span aria-hidden="true">{p.icon}</span>
+              <span><b>{p.label}</b><small>{p.sub}</small></span>
+            </Link>
+          ))}
+        </nav>
       </div>
       <div className="hm-hero-side">
+        <p className="hm-date">{now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · <Link to="/calendar" className="hm-hijri">{hijri(now)}</Link></p>
         {line ? (
           <a href="#today-title" className="hm-next">
             <span className="hm-next-dot" />
@@ -114,16 +129,6 @@ function TodayTiles() {
   );
 }
 
-function Tools() {
-  return (
-    <Link to="/tools" className="card hm-toolslink anim-up">
-      <span className="hm-tool-icon" aria-hidden="true">🧰</span>
-      <span className="hm-tile-text"><b>Tools</b><small>Calendar, Qibla, Mosques, Prayer alerts, Ramadan, Khatm, Zakat, 99 Names</small></span>
-      <span className="accent" aria-hidden="true">→</span>
-    </Link>
-  );
-}
-
 // A banner during Ramadan, and a countdown in the 90 days before it.
 function RamadanBanner() {
   const info = ramadanInfo(new Date());
@@ -140,45 +145,22 @@ function RamadanBanner() {
   );
 }
 
-function Explore() {
-  const items = [...PILLARS.slice(0, 4), STORIES, ACADEMY, COMMUNITY, PILLARS[4]];
-  const arabic = { "/stories": "قصص الأنبياء", "/academy": "الأكاديمية", "/community": "المجتمع", "/arena": "المسابقات" };
-  return (
-    <section aria-labelledby="explore-title">
-      <h2 id="explore-title" className="hm-h2">Explore {BRAND}</h2>
-      <div className="hm-explore">
-        {items.map((p, i) => {
-          const Icon = p.icon;
-          const soon = p.piece && !p.live;
-          return (
-            <Link key={p.path} to={p.path} className="card hm-ex anim-up" style={{ "--d": `${i * 40}ms` }}>
-              <span className="hm-ex-icon"><Icon /></span>
-              <span className="hm-ex-label">{p.label}{soon && <span className="soon">Soon</span>}</span>
-              <span className="arabic hm-ex-ar" lang="ar">{p.arabic || arabic[p.path]}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
 export default function Home() {
   return (
     <>
       <Hero />
-      <SurpriseCard />
-      <RamadanBanner />
-      <FastingReminder />
+      <div className="hm-notes">
+        <RamadanBanner />
+        <FastingReminder />
+      </div>
       <PrayerCard />
-      <TodayTiles />
-      <ContinueStory />
       <JumuahCard />
-
+      <TodayTiles />
+      <section className="hm-duo" aria-label="Watch and learn">
+        <SurpriseCard />
+        <ContinueStory />
+      </section>
       <DailyCards />
-
-      <Tools />
-      <Explore />
 
       <footer className="foot">
         <span>© {BRAND_YEAR} {BRAND}</span>
