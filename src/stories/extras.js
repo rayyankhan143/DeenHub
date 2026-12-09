@@ -139,6 +139,15 @@ export const CARDS = [
   { p: "ayyub", ch: 5, s: 0, kind: "event", title: "Harm Has Touched Me", text: "“And You are the Most Merciful of the merciful.”", ref: "Quran 21:83" },
   { p: "ayyub", ch: 6, s: 2, kind: "miracle", title: "The Healing Spring", text: "Strike with your foot: cool water to wash and drink.", ref: "Quran 38:42" },
   { p: "ayyub", ch: 8, s: 2, kind: "event", title: "Keeping the Oath", text: "Take a bundle of grass in your hand and strike with it.", ref: "Quran 38:44" },
+  { p: "shuayb", ch: 3, s: 3, kind: "event", title: "The Even Balance", text: "Give full measure, and weigh with a straight balance.", ref: "Quran 26:181-182" },
+  { p: "shuayb", ch: 5, s: 5, kind: "event", title: "Best of Judges", text: "“Our Lord, judge between us and our people with the truth.”", ref: "Quran 7:89" },
+  { p: "shuayb", ch: 7, s: 2, kind: "miracle", title: "The Day of the Shadow", text: "The punishment of the Day of the Shadow seized them.", ref: "Quran 26:189" },
+  { p: "musa", ch: 2, s: 3, kind: "event", title: "The Basket on the Nile", text: "The river carried him to the palace of his enemy.", ref: "Quran 28:8" },
+  { p: "musa", ch: 5, s: 1, kind: "place", title: "The Valley of Tuwa", text: "Take off your sandals: you are in the sacred valley.", ref: "Quran 20:12" },
+  { p: "musa", ch: 7, s: 5, kind: "miracle", title: "The Staff", text: "It swallowed up everything they had faked.", ref: "Quran 7:117" },
+  { p: "musa", ch: 9, s: 4, kind: "miracle", title: "The Sea Split", text: "Each side like a huge mountain.", ref: "Quran 26:63" },
+  { p: "musa", ch: 10, s: 2, kind: "miracle", title: "Twelve Springs", text: "Each tribe knew its own place to drink.", ref: "Quran 2:60" },
+  { p: "musa", ch: 12, s: 3, kind: "place", title: "Where the Two Seas Meet", text: "A servant given knowledge from Allah Himself.", ref: "Quran 18:65" },
 ].map((c, i) => ({ ...c, id: `${c.p}-${c.ch}-${c.s}`, no: i + 1 }));
 
 export const cardArt = (c) => STORIES[c.p]?.chapters.find((x) => x.n === c.ch)?.scenes[c.s]?.art || "cosmos";

@@ -273,3 +273,4 @@ export const EGYPT_SCENES = {
   "ay-endnext": (k) => <>{B(k, "desert", { sun: [1300, 200] })}<Dunes k={k} /><City k={k} x={800} w={1200} n={9} /><Camel k={k} x={400} s={0.5} cls="st-walk" /></>,
   nextshuayb: (k) => <>{B(k, "dusk", { stars: 60, seed: 1188 })}<Dunes k={k} /><City k={k} x={800} w={1200} n={9} dark />{E(k, "⚖️", 800, 360, { size: 110, cls: "st-burst" })}{People(k, 800, 6, { s: 0.45, gap: 100, fill: "#2a2422" })}</>,
 };
+export { Hall, Bars, Store, GoldFall, Shine, Coins, Table, Bed };

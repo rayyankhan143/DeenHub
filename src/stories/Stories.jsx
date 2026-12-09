@@ -11,6 +11,7 @@ import { STORIES } from "./all.js";
 import Scene from "./Scenes.jsx";
 import { GatherGame, MemoryGame, OrderGame, SortGame, SteadyGame, WhispersGame } from "./Games.jsx";
 import { GranaryGame, LocustsGame } from "./ArcadeMore.jsx";
+import { RiverGame, ScalesGame } from "./GamesMusa.jsx";
 import { ChoiceGame, LessonCard, ReasonGame, SaiGame, TurnsGame, WordsGame } from "./GamesLesson.jsx";
 import { ayahAudio, loadSource, narrateScene, newRun, stopAll, unlock, wait } from "./narrator.js";
 import { introFor } from "./script.js";
@@ -454,6 +455,9 @@ function Player() {
           {chapter.game === "granary" && <GranaryGame onDone={afterGame} />}
           {chapter.game === "locusts" && <LocustsGame onDone={afterGame} />}
           {chapter.game === "sort" && <SortGame {...story.sorts[chapter.n]} onDone={afterGame} />}
+          {chapter.game === "match" && <MemoryGame {...story.match[chapter.n]} onDone={afterGame} />}
+          {chapter.game === "scales" && <ScalesGame onDone={afterGame} />}
+          {(chapter.game === "nile" || chapter.game === "sea") && <RiverGame mode={chapter.game} onDone={afterGame} />}
           <button type="button" className="pl-skip" onClick={afterGame}>Skip game</button>
         </div>
       )}
