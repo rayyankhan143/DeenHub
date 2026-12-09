@@ -29,7 +29,9 @@ import Names from "./tools/Names.jsx";
 import ToolsHub from "./tools/ToolsHub.jsx";
 import Stories from "./stories/Stories.jsx";
 import SurprisePage from "./surprise/Surprise.jsx";
-import { PILLARS } from "./tabs.js";
+import { PILLARS, SECTIONS } from "./tabs.js";
+import Section from "./pages/Section.jsx";
+import Settings from "./pages/Settings.jsx";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
 export default function App() {
@@ -46,6 +48,8 @@ export default function App() {
       {/* The app itself, only after logging in */}
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/home" element={<Home />} />
+        {SECTIONS.map((s) => <Route key={s.path} path={s.path} element={<Section section={s} />} />)}
+        <Route path="/settings" element={<Settings />} />
         <Route path="/quran/*" element={<QuranTab />} />
         <Route path="/hadith/*" element={<Hadith />} />
         <Route path="/duas/*" element={<Duas />} />
