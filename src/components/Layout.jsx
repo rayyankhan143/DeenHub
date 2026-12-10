@@ -6,6 +6,7 @@ import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
 import { InstallBanner } from "../install/Install.jsx";
+import Welcome, { openIntro } from "../welcome/Welcome.jsx";
 import { XpProvider } from "../state/xp.jsx";
 import { LevelBar } from "./LevelFrame.jsx";
 import { BookmarksProvider } from "../state/bookmarks.jsx";
@@ -117,6 +118,9 @@ function ProfileMenu({ onClose, withTools = false }) {
             <span aria-hidden="true">{l.emoji}</span>{l.label}
           </Link>
         ))}
+        <button type="button" className="pm-link pm-intro" role="menuitem" onClick={() => { onClose?.(); openIntro(); }}>
+          <span aria-hidden="true">👋</span>Intro
+        </button>
         <div className="pm-link pm-plan" role="menuitem" aria-disabled="true">
           <span aria-hidden="true">💎</span>Plan<span className="pm-badge">Free</span>
         </div>
@@ -232,6 +236,7 @@ export default function Layout() {
       <ReplyPopup />
       <PrayerAlert />
       <InstallBanner />
+      <Welcome />
       <main className="content" id="main">
         <ErrorBoundary key={pathname}>
           <div className="page" key={pathname}>
