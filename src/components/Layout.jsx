@@ -4,6 +4,8 @@ import { useAuth } from "../state/auth.jsx";
 import { HOME, SECTIONS, TOOLS, TOOLS_HUB, sectionOf } from "../tabs.js";
 import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
+import { InstallBanner, InstallSheet } from "../install/Install.jsx";
+import { useInstall } from "../install/install.js";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
 import { XpProvider } from "../state/xp.jsx";
 import { LevelBar } from "./LevelFrame.jsx";
@@ -95,9 +97,10 @@ function ToolsButton({ onClick }) {
 const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 
 // The list that opens upwards from the profile button.
-function ProfileMenu({ onClose, withTools = false }) {
+function ProfileMenu({ onClose, onInstall, withTools = false }) {
   const { user } = useAuth();
   const doLogout = useLogout();
+  const ins = useInstall();
   return (
     <div className="pm card" role="menu">
       <div className="pm-head">
@@ -115,6 +118,11 @@ function ProfileMenu({ onClose, withTools = false }) {
             <span aria-hidden="true">{l.emoji}</span>{l.label}
           </Link>
         ))}
+        {!ins.installed && (
+          <button type="button" className="pm-link pm-install" role="menuitem" onClick={async () => { onClose?.(); if (ins.canPrompt) await ins.prompt(); else onInstall?.(); }}>
+            <span aria-hidden="true">📲</span>Install the app
+          </button>
+        )}
         <div className="pm-link pm-plan" role="menuitem" aria-disabled="true">
           <span aria-hidden="true">💎</span>Plan<span className="pm-badge">Free</span>
         </div>
@@ -132,6 +140,7 @@ export default function Layout() {
   const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
   const menuRef = useRef(null);
   usePushRefresh();
 
@@ -206,7 +215,7 @@ export default function Layout() {
           ))}
         </nav>
         <div className="sidebar-foot pm-wrap" ref={menuRef}>
-          {menuOpen && <ProfileMenu onClose={() => setMenuOpen(false)} />}
+          {menuOpen && <ProfileMenu onClose={() => setMenuOpen(false)} onInstall={() => setInstallOpen(true)} />}
           <ToolsButton />
           <button type="button" className="pm-btn card" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen((o) => !o)}>
             <span className="avatar" aria-hidden="true">{initial(user?.name)}</span>
@@ -229,6 +238,8 @@ export default function Layout() {
       <WinnerPopup />
       <ReplyPopup />
       <PrayerAlert />
+      <InstallBanner />
+      {installOpen && <InstallSheet onClose={() => setInstallOpen(false)} />}
       <main className="content" id="main">
         <ErrorBoundary key={pathname}>
           <div className="page" key={pathname}>
@@ -248,7 +259,7 @@ export default function Layout() {
         <div className="more-sheet-wrap" onClick={() => setSheetOpen(false)}>
           <div className="more-sheet pm-sheet" role="dialog" aria-label="Your account" onClick={(e) => e.stopPropagation()}>
             <span className="more-grab" aria-hidden="true" />
-            <ProfileMenu withTools onClose={() => setSheetOpen(false)} />
+            <ProfileMenu withTools onClose={() => setSheetOpen(false)} onInstall={() => setInstallOpen(true)} />
           </div>
         </div>
       )}

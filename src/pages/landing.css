@@ -429,3 +429,5 @@
 }
 .sc-glow { filter: blur(10px); opacity: 0.75; transform-box: fill-box; transform-origin: center; animation: lp-glow 3s ease-in-out infinite alternate; }
 @keyframes lp-glow { to { opacity: 1; transform: scale(1.25); } }
+.lp-trust a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.lp-install-link { display: inline-block; margin-top: 14px; color: #f3d58e; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

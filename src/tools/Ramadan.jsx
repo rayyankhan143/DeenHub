@@ -9,15 +9,16 @@ import { fmtTime, useClock, usePrayerTimes } from "../state/prayer.jsx";
 import { loadHadith } from "../daily/daily.js";
 import { ramadanInfo, sameDay } from "./hijri.js";
 import { useXp } from "../state/xp.jsx";
+import { MoonIcon, SunIcon, MosqueIcon, QuranIcon, HandsIcon, TrophyIcon, HadithIcon, SparkleIcon, PlateIcon } from "../components/Icons.jsx";
 import "./tools.css";
 
 // Ramadan challenge: four things a day, +10 XP each (checked on the server,
 // only during Ramadan). Fasting every day (29+) gives a one-time +250 bonus.
 const CHALLENGE = [
-  { id: "fast", icon: "🌙", label: "I fasted today", track: "fast" },
-  { id: "taraweeh", icon: "🕌", label: "I prayed taraweeh", track: "taraweeh" },
-  { id: "juz", icon: "📖", label: "I read today's juz", track: "quran" },
-  { id: "charity", icon: "🤲", label: "I gave charity today" },
+  { id: "fast", icon: MoonIcon, label: "I fasted today", track: "fast" },
+  { id: "taraweeh", icon: MosqueIcon, label: "I prayed taraweeh", track: "taraweeh" },
+  { id: "juz", icon: QuranIcon, label: "I read today's juz", track: "quran" },
+  { id: "charity", icon: HandsIcon, label: "I gave charity today" },
 ];
 
 function Challenge({ info, log, toggle }) {
@@ -37,7 +38,7 @@ function Challenge({ info, log, toggle }) {
   const fasts = stat?.fasts || 0;
   return (
     <section className="card rd-challenge" aria-labelledby="rd-ch">
-      <h2 id="rd-ch" className="rm-h">🏆 Ramadan challenge</h2>
+      <h2 id="rd-ch" className="rm-h rd-h-icon"><TrophyIcon width={20} height={20} /> Ramadan challenge</h2>
       <p className="muted small">
         {info.now ? "Tick what you did today: +10 XP each, once a day. Be honest, Allah sees it all." : "Opens on the first day of Ramadan. Each day: fast, taraweeh, a juz and some charity, +10 XP each."}
         {" "}Fast every day of Ramadan for a one-time <b>+250 XP</b> bonus.
@@ -47,7 +48,7 @@ function Challenge({ info, log, toggle }) {
           const on = xp.has(`ramadan:${c.id}`);
           return (
             <button key={c.id} type="button" className={"rd-ch-btn" + (on ? " on" : "")} disabled={!info.now || on} aria-pressed={on} onClick={() => claim(c)}>
-              <span aria-hidden="true">{c.icon}</span>{c.label}<small>{on ? "Done ✓" : "+10 XP"}</small>
+              <span aria-hidden="true"><c.icon width={22} height={22} /></span>{c.label}<small>{on ? "Done" : "+10 XP"}</small>
             </button>
           );
         })}
@@ -55,7 +56,7 @@ function Challenge({ info, log, toggle }) {
       {info.now && (
         <div className="rd-ch-bonus">
           <div className="rd-bar"><span style={{ width: `${Math.min(100, Math.round((fasts / 29) * 100))}%` }} /></div>
-          <small className="muted">{stat?.done ? "Bonus earned: every fast done. Taqabbal Allah! 🌙" : `${fasts} of 29 fasts towards the +250 XP bonus`}</small>
+          <small className="muted">{stat?.done ? "Bonus earned: every fast done. Taqabbal Allah!" : `${fasts} of 29 fasts towards the +250 XP bonus`}</small>
         </div>
       )}
     </section>
@@ -96,7 +97,7 @@ function FastCard({ inRamadan }) {
     <section className="rd-fast" aria-label="Fasting times">
       <p className="rd-fast-label">{inRamadan ? title : `Today · ${title.toLowerCase()}`}</p>
       <p className="rd-fast-big">{big}</p>
-      <div className="rd-bar"><span style={{ width: `${Math.round(pct * 100)}%` }} /><i style={{ left: `${Math.round(pct * 100)}%` }}>{pct >= 1 ? "🌙" : "☀️"}</i></div>
+      <div className="rd-bar"><span style={{ width: `${Math.round(pct * 100)}%` }} /><i style={{ left: `${Math.round(pct * 100)}%` }}>{pct >= 1 ? <MoonIcon width={16} height={16} /> : <SunIcon width={16} height={16} />}</i></div>
       <div className="rd-times">
         <span><small>Suhoor ends (Fajr)</small><b>{fmtTime(fajr)}</b>{timings?.Imsak && <small>Imsak {timings.Imsak.slice(0, 5)}</small>}</span>
         <span><small>Iftar (Maghrib)</small><b>{fmtTime(maghrib)}</b></span>
@@ -111,7 +112,7 @@ function RamadanHadith() {
   if (!h) return null;
   return (
     <figure className="card rd-dua">
-      <p className="rd-dua-kicker">📜 Hadith</p>
+      <p className="rd-dua-kicker"><HadithIcon width={16} height={16} /> Hadith</p>
       {h.arabic && <p className="arabic rd-dua-ar" lang="ar" dir="rtl">{h.arabic}</p>}
       <p className="rd-dua-en">“{h.english}”</p>
       <figcaption>{h.ref}</figcaption>
@@ -141,8 +142,8 @@ export default function Ramadan() {
       <div className="rd-top">
         <FastCard inRamadan={info.now} />
         <div className="rd-stats">
-          {[["🌙", counts.fast, "fasts"], ["🕌", counts.taraweeh, "taraweeh"], ["📖", counts.quran, "juz read"]].map(([e, n, l]) => (
-            <div key={l} className="card rd-stat"><span aria-hidden="true">{e}</span><b>{n}<small>/{total}</small></b><small className="muted">{l}</small></div>
+          {[[MoonIcon, counts.fast, "fasts"], [MosqueIcon, counts.taraweeh, "taraweeh"], [QuranIcon, counts.quran, "juz read"]].map(([E, n, l]) => (
+            <div key={l} className="card rd-stat"><span aria-hidden="true"><E width={24} height={24} /></span><b>{n}<small>/{total}</small></b><small className="muted">{l}</small></div>
           ))}
         </div>
       </div>
@@ -161,31 +162,31 @@ export default function Ramadan() {
                 <header>
                   <b>{n}</b>
                   <small className="muted">{d.toLocaleDateString(undefined, { day: "numeric", month: "short" })}</small>
-                  {n > 20 && ODD_NIGHTS.has(n) && <span className="rd-odd" title="Odd night of the last ten (the night before this day)">✨</span>}
+                  {n > 20 && ODD_NIGHTS.has(n) && <span className="rd-odd" title="Odd night of the last ten (the night before this day)"><SparkleIcon width={15} height={15} /></span>}
                 </header>
                 <div className="rd-ticks">
-                  <button type="button" disabled={!open} aria-pressed={!!entry.fast} className={entry.fast ? "on" : ""} onClick={() => toggle(n, "fast")} title="Fasted">🌙</button>
-                  <button type="button" disabled={!open} aria-pressed={!!entry.taraweeh} className={entry.taraweeh ? "on" : ""} onClick={() => toggle(n, "taraweeh")} title="Taraweeh">🕌</button>
-                  <button type="button" disabled={!open} aria-pressed={!!entry.quran} className={entry.quran ? "on" : ""} onClick={() => toggle(n, "quran")} title={`Read Juz ${Math.min(n, 30)}`}>📖</button>
+                  <button type="button" disabled={!open} aria-pressed={!!entry.fast} className={entry.fast ? "on" : ""} onClick={() => toggle(n, "fast")} title="Fasted" aria-label="Fasted"><MoonIcon width={17} height={17} /></button>
+                  <button type="button" disabled={!open} aria-pressed={!!entry.taraweeh} className={entry.taraweeh ? "on" : ""} onClick={() => toggle(n, "taraweeh")} title="Taraweeh" aria-label="Taraweeh"><MosqueIcon width={17} height={17} /></button>
+                  <button type="button" disabled={!open} aria-pressed={!!entry.quran} className={entry.quran ? "on" : ""} onClick={() => toggle(n, "quran")} title={`Read Juz ${Math.min(n, 30)}`} aria-label={`Read Juz ${Math.min(n, 30)}`}><QuranIcon width={17} height={17} /></button>
                 </div>
                 {n <= 30 && <Link to={`/quran/juz/${n}`} className="rd-juz small">Juz {n} →</Link>}
               </article>
             );
           })}
         </div>
-        <p className="small muted">🌙 fasted · 🕌 prayed taraweeh · 📖 read the day's juz. ✨ marks the odd nights of the last ten. Saved on this device.</p>
+        <p className="small muted rd-legend"><span><MoonIcon width={14} height={14} /> fasted</span><span><MosqueIcon width={14} height={14} /> prayed taraweeh</span><span><QuranIcon width={14} height={14} /> read the day's juz</span><span><SparkleIcon width={14} height={14} /> odd nights of the last ten</span><span>Saved on this device.</span></p>
       </section>
 
       <section className="rd-duas" aria-label="Duas">
         <figure className="card rd-dua">
-          <p className="rd-dua-kicker">🍽️ When breaking the fast</p>
+          <p className="rd-dua-kicker"><PlateIcon width={16} height={16} /> When breaking the fast</p>
           <p className="arabic rd-dua-ar" lang="ar" dir="rtl">ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</p>
           <p className="rd-dua-tr">Dhahaba al-zama', wabtallat al-'uruq, wa thabata al-ajr in sha' Allah</p>
           <p className="rd-dua-en">“The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.”</p>
           <figcaption>Sunan Abi Dawud 2357 · graded Hasan by al-Albani</figcaption>
         </figure>
         <figure className="card rd-dua gold">
-          <p className="rd-dua-kicker">✨ For Laylat al-Qadr</p>
+          <p className="rd-dua-kicker"><SparkleIcon width={16} height={16} /> For Laylat al-Qadr</p>
           <p className="arabic rd-dua-ar" lang="ar" dir="rtl">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</p>
           <p className="rd-dua-tr">Allahumma innaka 'afuwwun tuhibbul-'afwa fa'fu 'anni</p>
           <p className="rd-dua-en">“O Allah, You are Pardoning and You love to pardon, so pardon me.”</p>

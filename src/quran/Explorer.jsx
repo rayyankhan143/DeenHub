@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { getChapters, getJuzs } from "./api.js";
 import { ErrorCard, MakkahIcon, MadinahIcon, SearchIcon } from "./bits.jsx";
 import PageHero from "../components/PageHero.jsx";
+import OfflineQuran from "./Offline.jsx";
 
 // Makes "Al-Fātiĥah", "al fatiha" and "Alfatihah" all match each other.
 const simplify = (s = "") =>
@@ -67,6 +68,8 @@ export default function Explorer() {
       <PageHero kicker="Quran" title="The Noble Quran" arabic="القرآن الكريم">
         Read and listen to all 114 Surahs, with translation and recitation from quran.com.
       </PageHero>
+
+      <OfflineQuran />
 
       <div className="q-toolbar">
         <div className="tabs q-tabs" role="tablist" aria-label="Browse by">

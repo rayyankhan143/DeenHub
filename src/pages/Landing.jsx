@@ -294,7 +294,7 @@ export default function Landing() {
               <li>✓ 114 surahs with audio</li>
               <li>✓ 6 hadith collections</li>
               <li>✓ {LIVE_STORIES} prophets’ stories</li>
-              <li>✓ Install on your phone</li>
+              <li><Link to="/install">✓ Install on your phone</Link></li>
             </ul>
           </div>
           <HeroDevice />
@@ -441,6 +441,7 @@ export default function Landing() {
           <p className="lp-final-tr">“My Lord, increase me in knowledge.” · Ta-Ha 20:114</p>
           <h2 id="final-title">Begin today. It’s free.</h2>
           <Link to="/signup" className="btn btn-gold lp-btn-lg">Create your account <span aria-hidden="true">→</span></Link>
+          <p><Link to="/install" className="lp-install-link">Get the app on your phone</Link></p>
         </div>
       </section>
 

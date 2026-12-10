@@ -35,6 +35,7 @@ import SurprisePage from "./surprise/Surprise.jsx";
 import { PILLARS, SECTIONS } from "./tabs.js";
 import Section from "./pages/Section.jsx";
 import Settings from "./pages/Settings.jsx";
+import InstallPage from "./install/Install.jsx";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
 export default function App() {
@@ -45,6 +46,7 @@ export default function App() {
       <Route path="/login" element={<GuestOnly><Join mode="login" /></GuestOnly>} />
       <Route path="/signup" element={<GuestOnly><Join mode="signup" /></GuestOnly>} />
       {/* Old addresses of the sign-up page */}
+      <Route path="/install" element={<InstallPage />} />
       <Route path="/join" element={<Navigate to="/signup" replace />} />
       <Route path="/auth.html" element={<Navigate to="/signup" replace />} />
 

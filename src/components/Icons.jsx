@@ -98,3 +98,30 @@ export const PlateIcon = (p) => (
 export const LeafCheckIcon = (p) => (
   <svg {...base} {...p}><path d="M4 20c0-9 6-15 16-16-1 10-7 16-16 16Z" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></svg>
 );
+export const CashIcon = (p) => (
+  <svg {...base} {...p}><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><circle cx="12" cy="12" r="2.6" /><path d="M6 9.5v5M18 9.5v5" /></svg>
+);
+export const BarIcon = (p) => (
+  <svg {...base} {...p}><path d="M4 16.5 7.5 13h9l3.5 3.5-3.5 3.5h-9L4 16.5Z" /><path d="M7.5 13 9 8h6l1.5 5" /><path d="M10.5 5.5 12 4l1.5 1.5" /></svg>
+);
+export const ChartIcon = (p) => (
+  <svg {...base} {...p}><path d="M4 20h16" /><path d="m5 15 4.5-4.5 3.5 3 6-6.5" /><path d="M15 7h4v4" /></svg>
+);
+export const BoxIcon = (p) => (
+  <svg {...base} {...p}><path d="m12 3 8 4v10l-8 4-8-4V7l8-4Z" /><path d="m4 7 8 4 8-4M12 11v10" /></svg>
+);
+export const HandshakeIcon = (p) => (
+  <svg {...base} {...p}><path d="m2.5 11 4-4 3 1.5L12 7l3 .5 2.5-1 4 4" /><path d="m6 14.5 3.5 3.5a1.5 1.5 0 0 0 2.1 0l5.9-6-3-3-2.5 2.5a1.6 1.6 0 0 1-2.3-2.2" /><path d="M2.5 11 6 14.5M21.5 10.5 18 14" /></svg>
+);
+export const ReceiptIcon = (p) => (
+  <svg {...base} {...p}><path d="M6 3h12v18l-2.5-1.5L13 21l-2-1.5L9 21l-3-1.5V3Z" /><path d="M9 8h6M9 11.5h6M9 15h3.5" /></svg>
+);
+export const PinIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></svg>
+);
+export const SparkleIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z" /><path d="M19 16.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3Z" /></svg>
+);
+export const HandsIcon = (p) => (
+  <svg {...base} {...p}><path d="M11 20.5 6.8 17A4 4 0 0 1 5.5 14V7a1.5 1.5 0 0 1 3 0v5" /><path d="M13 20.5 17.2 17a4 4 0 0 0 1.3-3V7a1.5 1.5 0 0 0-3 0v5" /><path d="M8.5 9.5 11 13v7.5M15.5 9.5 13 13v7.5" /></svg>
+);

@@ -2,7 +2,7 @@
 // prayer's time), the 15-minute warning, the fasting reminder and the Jumu'ah card.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckIcon } from "../components/Icons.jsx";
+import { CheckIcon, CrescentIcon, MosqueIcon, PinIcon } from "../components/Icons.jsx";
 import { useUserState } from "../state/userState.jsx";
 import { useXp } from "../state/xp.jsx";
 import { gpsSpot, locationPatch, lookupCity } from "../state/location.js";
@@ -47,7 +47,7 @@ export function LocationSetup({ compact = false, onSaved }) {
     <div className={"loc-setup" + (compact ? " compact" : "")}>
       {!compact && <p className="muted small">Prayer times need your city. It stays on this device only.</p>}
       <div className="loc-row">
-        <button type="button" className="btn btn-primary btn-sm" onClick={useGps} disabled={busy}>📍 Use my location</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={useGps} disabled={busy}><PinIcon width={16} height={16} /> Use my location</button>
         <span className="muted small">or</span>
         <form className="loc-form" onSubmit={save}>
           <input placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" />
@@ -154,7 +154,7 @@ export function PrayerCard() {
               : done === 5 ? "MashaAllah, all five prayed on time today!" : "Each prayer can only be ticked during its own time. Missed ones turn into Qadha’."}
             {" "}
             <button type="button" className="link-btn small" onClick={() => setEditLoc((v) => !v)}>
-              {editLoc ? "Done" : `📍 ${location.label || location.city || "Change location"}`}
+              {editLoc ? "Done" : <><PinIcon width={15} height={15} /> {location.label || location.city || "Change location"}</>}
             </button>
           </p>
         </>
@@ -236,7 +236,7 @@ export function FastingReminder() {
   if (!text) return null;
   return (
     <div className="fast-banner anim-up">
-      <span aria-hidden="true">🌙</span>
+      <span aria-hidden="true" className="fast-banner-icon"><CrescentIcon width={26} height={26} /></span>
       <div>
         <strong>Sunnah reminder</strong>
         <p>{text}</p>
@@ -263,7 +263,7 @@ export function JumuahCard() {
   return (
     <section className="card jumuah anim-up" aria-labelledby="jumuah-title">
       <div className="area-head">
-        <h2 id="jumuah-title">🕌 Jumu'ah Mubarak</h2>
+        <h2 id="jumuah-title" className="rd-h-icon"><MosqueIcon width={22} height={22} /> Jumu'ah Mubarak</h2>
         <span className={"area-count" + (done === JUMUAH.length ? " full" : "")}>{done}/{JUMUAH.length}</span>
       </div>
       <p className="muted small">Friday sunnahs, +5 XP each. Once ticked they stay ticked today.</p>

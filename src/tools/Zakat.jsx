@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PageHero from "../components/PageHero.jsx";
 import { CountUp } from "../components/Motion.jsx";
+import { CashIcon, BarIcon, ChartIcon, BoxIcon, HandshakeIcon, ReceiptIcon } from "../components/Icons.jsx";
 import "./tools.css";
 
 const KEY = "deenhub_zakat";
@@ -12,14 +13,14 @@ const NISAB_SILVER_G = 595;
 const CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD", "PKR", "INR", "BDT", "SAR", "AED", "QAR", "KWD", "MYR", "IDR", "TRY", "EGP", "NGN", "ZAR"];
 
 const ASSETS = [
-  ["cash", "Cash at home and in bank accounts", "💵"],
-  ["gold_g", "Gold you own (grams)", "🥇", "g"],
-  ["silver_g", "Silver you own (grams)", "🥈", "g"],
-  ["invest", "Shares, funds and crypto (today's value)", "📈"],
-  ["business", "Business stock and goods for sale", "📦"],
-  ["owed", "Money people owe you (that you expect back)", "🤝"],
+  ["cash", "Cash at home and in bank accounts", CashIcon],
+  ["gold_g", "Gold you own (grams)", BarIcon, "g"],
+  ["silver_g", "Silver you own (grams)", BarIcon, "g"],
+  ["invest", "Shares, funds and crypto (today's value)", ChartIcon],
+  ["business", "Business stock and goods for sale", BoxIcon],
+  ["owed", "Money people owe you (that you expect back)", HandshakeIcon],
 ];
-const LESS = [["debts", "Debts and bills due now", "🧾"]];
+const LESS = [["debts", "Debts and bills due now", ReceiptIcon]];
 
 // A first guess at the visitor's currency from their browser's region.
 const REGION_CCY = { GB: "GBP", US: "USD", PK: "PKR", IN: "INR", BD: "BDT", SA: "SAR", AE: "AED", CA: "CAD", AU: "AUD", MY: "MYR", ID: "IDR", TR: "TRY", EG: "EGP", NG: "NGN", ZA: "ZAR", QA: "QAR", KW: "KWD",
@@ -76,9 +77,9 @@ export default function Zakat() {
     catch { return `${n.toFixed(2)} ${v.currency}`; }
   };
 
-  const field = ([k, label, icon, unit]) => (
+  const field = ([k, label, Icon, unit]) => (
     <label key={k} className="zk-field">
-      <span className="zk-icon" aria-hidden="true">{icon}</span>
+      <span className={"zk-icon" + (k === "gold_g" ? " gold" : k === "silver_g" ? " silver" : k === "debts" ? " minus" : "")} aria-hidden="true"><Icon width={20} height={20} /></span>
       <span className="zk-label">{label}</span>
       <span className="zk-input">
         <input type="number" inputMode="decimal" min="0" step="any" placeholder="0" value={v[k] ?? ""} onChange={(e) => set(k, e.target.value)} />
@@ -126,10 +127,10 @@ export default function Zakat() {
             </div>
             <div className="zk-nisab-grid">
               <button type="button" className={"zk-nisab-opt" + (v.basis === "silver" ? " on" : "")} onClick={() => set("basis", "silver")}>
-                <small>🥈 Silver · 595 g</small><b>{num("silver_price") ? money(NISAB_SILVER_G * num("silver_price")) : "Add price"}</b>
+                <small><BarIcon width={14} height={14} className="zk-metal silver" /> Silver · 595 g</small><b>{num("silver_price") ? money(NISAB_SILVER_G * num("silver_price")) : "Add price"}</b>
               </button>
               <button type="button" className={"zk-nisab-opt" + (v.basis === "gold" ? " on" : "")} onClick={() => set("basis", "gold")}>
-                <small>🥇 Gold · 85 g</small><b>{num("gold_price") ? money(NISAB_GOLD_G * num("gold_price")) : "Add price"}</b>
+                <small><BarIcon width={14} height={14} className="zk-metal gold" /> Gold · 85 g</small><b>{num("gold_price") ? money(NISAB_GOLD_G * num("gold_price")) : "Add price"}</b>
               </button>
             </div>
             <p className="small muted">If your savings stay above the nisab for a lunar year, zakat is due. Tap one to use it. Prices from gold-api.com.</p>
@@ -148,7 +149,7 @@ export default function Zakat() {
               <span>After debts<b>{money(r.net)}</b></span>
               <span>Nisab ({v.basis})<b>{r.ready ? money(r.nisab) : "Add price"}</b></span>
             </div>
-            <p className="zk-verdict">{!r.ready ? "Add the gold or silver price to check the nisab." : r.net >= r.nisab ? "✓ Your wealth is above the nisab." : "Your wealth is below the nisab, so no zakat is due on it."}</p>
+            <p className="zk-verdict">{!r.ready ? "Add the gold or silver price to check the nisab." : r.net >= r.nisab ? "Your wealth is above the nisab." : "Your wealth is below the nisab, so no zakat is due on it."}</p>
           </section>
           <section className="card zk-tips">
             <h2 className="rm-h">Good to know</h2>

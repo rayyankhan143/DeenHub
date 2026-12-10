@@ -1,62 +1,91 @@
-// DeenHub service worker: lets the app open offline and load fast.
-// Pages: try the network first, fall back to the saved copy.
-// Built files (JS, CSS, icons, fonts): use the saved copy, fetch if missing.
-// /api/... is never cached.
-const CACHE = "deenhub-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
+// DeenHub service worker: makes the installed app open fast and work offline.
+// - App files: saved all at once on install (the list is filled in by vite.config.js
+//   at build time), then served from the phone.
+// - Pages: try the internet first (3.5 s), fall back to the saved app.
+// - Quran text, hadith and prayer times: saved as you read, so they open offline.
+// - /api/... (accounts, XP) is never saved.
+const BUILD = "__BUILD__";
+const PRECACHE = [] /* __PRECACHE__ */;
+const SHELL = `deenhub-shell-${BUILD}`;
+const DATA = "deenhub-data-v1"; // kept across updates
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(SHELL)
+      .then((c) => Promise.all(PRECACHE.map((u) => c.add(new Request(u, { cache: "reload" })).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== DATA).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
+const timeout = (ms) => new Promise((_, no) => setTimeout(() => no(new Error("slow")), ms));
+
+function save(cacheName, key, res) {
+  if (res && (res.ok || res.type === "opaque") && res.status !== 206) {
+    const copy = res.clone();
+    caches.open(cacheName).then((c) => c.put(key, copy)).catch(() => {});
+  }
+  return res;
+}
+
+// Use the saved copy straight away and refresh it in the background.
+function staleWhileRevalidate(req) {
+  return caches.open(DATA).then((c) =>
+    c.match(req).then((hit) => {
+      const fresh = fetch(req).then((res) => save(DATA, req, res));
+      if (hit) { fresh.catch(() => {}); return hit; }
+      return fresh;
+    })
+  );
+}
+
+// Try the internet; if it fails, use the last saved copy.
+function networkFirst(req) {
+  return fetch(req).then((res) => save(DATA, req, res)).catch(() => caches.match(req).then((hit) => hit || Promise.reject(new Error("offline"))));
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET") return;
+  if (req.method !== "GET" || req.headers.has("range")) return;
   const url = new URL(req.url);
-  if (url.origin === location.origin && url.pathname.startsWith("/api/")) return;
+  const same = url.origin === location.origin;
+  if (same && url.pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put("/", copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match("/"))
+      Promise.race([fetch(req), timeout(3500)])
+        .then((res) => { if (res.ok) save(SHELL, "/", res); return res; })
+        .catch(() => caches.match("/").then((hit) => hit || fetch(req)))
     );
     return;
   }
 
-  const cacheable =
-    (url.origin === location.origin && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icon"))) ||
-    url.hostname === "fonts.googleapis.com" ||
-    url.hostname === "fonts.gstatic.com";
-  if (!cacheable) return;
+  // App files and fonts: saved copy first.
+  if ((same && (url.pathname.startsWith("/assets/") || /^\/(icon|apple-touch-icon|manifest)/.test(url.pathname))) ||
+      url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => save(SHELL, req, res))));
+    return;
+  }
 
-  event.respondWith(
-    caches.match(req).then(
-      (hit) =>
-        hit ||
-        fetch(req).then((res) => {
-          if (res.ok || res.type === "opaque") {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-    )
-  );
+  // Quran text (quran.com) and hadith books: they never change, keep them.
+  if (url.hostname === "api.quran.com" ||
+      (url.hostname === "cdn.jsdelivr.net" && url.pathname.includes("hadith-api")) ||
+      (url.hostname === "raw.githubusercontent.com" && url.pathname.includes("hadith-api"))) {
+    event.respondWith(staleWhileRevalidate(req));
+    return;
+  }
+
+  // Prayer times: fresh when online, last saved when offline.
+  if (url.hostname === "api.aladhan.com") {
+    event.respondWith(networkFirst(req));
+  }
 });
 
 // ---------- Prayer notifications (Web Push) ----------

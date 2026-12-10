@@ -22,6 +22,17 @@ async function post(path, body) {
   return data;
 }
 
+const LAST = "deenhub_last_user";
+function lastUser() {
+  try { return JSON.parse(localStorage.getItem(LAST)) || null; } catch { return null; }
+}
+function rememberUser(u) {
+  try {
+    if (u) localStorage.setItem(LAST, JSON.stringify({ id: u.id, name: u.name, email: u.email, role: u.role, xp: u.xp }));
+    else localStorage.removeItem(LAST);
+  } catch { /* ignore */ }
+}
+
 export function AuthProvider({ children }) {
   // status: "loading" | "in" | "out"
   const [user, setUser] = useState(null);
@@ -31,11 +42,14 @@ export function AuthProvider({ children }) {
     let alive = true;
     fetch("/api/me", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : { user: null }))
-      .catch(() => ({ user: null }))
+      // No internet (installed app opened offline): keep the last known account
+      // so people can still read, instead of being sent to the log in page.
+      .catch(() => ({ user: lastUser(), offline: true }))
       .then((d) => {
         if (!alive) return;
         setUser(d.user || null);
         setStatus(d.user ? "in" : "out");
+        if (!d.offline) rememberUser(d.user);
       });
     return () => {
       alive = false;
@@ -46,11 +60,13 @@ export function AuthProvider({ children }) {
     const d = await post("/api/login", { email, password });
     setUser(d.user);
     setStatus("in");
+    rememberUser(d.user);
     return d.user;
   }, []);
 
   const signup = useCallback(async (name, email, password) => {
     const d = await post("/api/signup", { name, email, password });
+    rememberUser(d.user);
     setUser(d.user);
     setStatus("in");
     return d.user;
@@ -58,6 +74,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     await post("/api/logout").catch(() => {});
+    rememberUser(null);
     setUser(null);
     setStatus("out");
   }, []);
