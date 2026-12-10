@@ -2,6 +2,7 @@
 // be fasted. Kept on this device (localStorage "deenhub_fasts").
 import { useState } from "react";
 import PageHero from "../components/PageHero.jsx";
+import { CountUp, Ring, pop } from "../components/Motion.jsx";
 import "./tools.css";
 
 const KEY = "deenhub_fasts";
@@ -35,12 +36,17 @@ export default function Fasts() {
         <section className="card qd-main">
           <h2 className="rm-h">Fasts to make up (qada)</h2>
           <p className="small muted">For days you missed because of illness, travel, a period, pregnancy or breastfeeding, and you are able to fast later.</p>
-          <div className="qd-sum">
-            <div><span className="muted small">Still to fast</span><b>{d.owed}</b></div>
-            <div><span className="muted small">Made up so far</span><b>{d.made}</b></div>
+          <div className="tl-dash">
+            <Ring value={d.made} max={d.owed + d.made} size={132} stroke={10} className="tl-dash-ring" label={`${d.made} of ${d.owed + d.made} fasts made up`}>
+              <b><CountUp value={d.made} /></b><small>of {d.owed + d.made} fasted</small>
+            </Ring>
+            <div className="qd-sum">
+              <div><span className="muted small">Still to fast</span><b><CountUp value={d.owed} /></b></div>
+              <div><span className="muted small">Made up so far</span><b><CountUp value={d.made} /></b></div>
+            </div>
           </div>
           <div className="fs-actions">
-            <button type="button" className="btn btn-primary" disabled={!d.owed} onClick={() => save((o) => ({ owed: o.owed - 1, made: o.made + 1 }))}>✓ I fasted one today</button>
+            <button type="button" className="btn btn-primary" disabled={!d.owed} onClick={(e) => { pop(e, d.owed === 1 ? "All made up ✓" : "May Allah accept it"); save((o) => ({ owed: o.owed - 1, made: o.made + 1 })); }}>✓ I fasted one today</button>
             <button type="button" className="btn btn-ghost btn-sm" disabled={!d.owed} onClick={() => save((o) => ({ owed: Math.max(0, o.owed - 1) }))}>Remove one (typo)</button>
           </div>
           <form className="fs-add" onSubmit={addOwed}>
@@ -70,7 +76,7 @@ export default function Fasts() {
             <p className="small muted">Your country's scholars, mosque or a Muslim charity announce this amount each Ramadan. Use theirs.</p>
             <div className="zk-result fs-total">
               <p className="rd-fast-label">Fidya to give</p>
-              {price ? <p className="zk-big">{money(unpaid * price)}</p> : <p className="zk-verdict">Add the daily amount to see the total.</p>}
+              {price ? <p className="zk-big"><CountUp value={unpaid * price} format={money} /></p> : <p className="zk-verdict">Add the daily amount to see the total.</p>}
               <div className="zk-lines">
                 <span>Days<b>{d.fidya_days}</b></span>
                 <span>Already paid<b>{d.paid_days} days</b></span>

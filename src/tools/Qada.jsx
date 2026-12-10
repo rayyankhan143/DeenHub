@@ -3,6 +3,7 @@
 import { useState } from "react";
 import PageHero from "../components/PageHero.jsx";
 import { todayStamp } from "../state/userState.jsx";
+import { CountUp, Ring, pop } from "../components/Motion.jsx";
 import "./tools.css";
 
 const KEY = "deenhub_qada";
@@ -65,20 +66,25 @@ export default function Qada() {
 
       <div className="qd-wrap">
         <section className="card qd-main">
-          <div className="qd-sum">
-            <div><span className="muted small">Still to make up</span><b>{total.toLocaleString()}</b></div>
-            <div><span className="muted small">Made up today</span><b>{today}</b></div>
-            <div><span className="muted small">Made up so far</span><b>{done.toLocaleString()}</b></div>
+          <div className="tl-dash">
+            <Ring value={done} max={total + done} size={132} stroke={10} className="tl-dash-ring" label={`${pct}% made up`}>
+              <b><CountUp value={pct} />%</b><small>made up</small>
+            </Ring>
+            <div className="qd-sum">
+              <div><span className="muted small">Still to make up</span><b><CountUp value={total} /></b></div>
+              <div className={today ? "hot" : ""}><span className="muted small">Made up today</span><b><CountUp value={today} /></b></div>
+              <div><span className="muted small">Made up so far</span><b><CountUp value={done} /></b></div>
+            </div>
           </div>
-          <div className="qd-bar" aria-label={`${pct}% done`}><span style={{ width: pct + "%" }} /></div>
+          {!total && !done && <p className="tl-empty">Start by adding the prayers you owe with <b>+</b>, or use the estimate on the right if you're not sure of the number.</p>}
 
           <ul className="qd-rows">
             {rows.map(([k, en, ar]) => (
-              <li key={k} className="qd-row">
+              <li key={k} className={"qd-row" + (owed(k) ? "" : " clear")} style={{ "--share": total ? owed(k) / Math.max(...rows.map(([x]) => owed(x)), 1) : 0 }}>
                 <span className="qd-name"><b>{en}</b><span className="arabic" lang="ar">{ar}</span></span>
-                <span className="qd-count">{owed(k).toLocaleString()}</span>
-                <button type="button" className="icon-btn qd-plus" aria-label={`Add a missed ${en}`} onClick={() => change(k, 1)}>+</button>
-                <button type="button" className="btn btn-primary btn-sm" disabled={!owed(k)} onClick={() => change(k, -1)}>✓ Prayed one</button>
+                <span className="qd-count"><CountUp value={owed(k)} duration={400} /></span>
+                <button type="button" className="icon-btn qd-plus" aria-label={`Add a missed ${en}`} onClick={(e) => { pop(e, "+1", "muted"); change(k, 1); }}>+</button>
+                <button type="button" className="btn btn-primary btn-sm" disabled={!owed(k)} onClick={(e) => { pop(e, owed(k) === 1 ? "All done ✓" : "−1 · well done"); change(k, -1); }}>✓ Prayed one</button>
               </li>
             ))}
           </ul>

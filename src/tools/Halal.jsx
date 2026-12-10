@@ -53,15 +53,25 @@ export function checkText(text) {
 function Verdict({ items }) {
   if (!items.length) return null;
   const has = (s) => items.some((i) => i.status === s);
-  if (has("x")) return <p className="hl-verdict x">⛔ Contains something haram. Avoid it.</p>;
-  if (has("d") || has("?")) return <p className="hl-verdict d">⚠️ Some ingredients are doubtful. Look for a trusted halal logo, or ask the maker where they come from.</p>;
-  return <p className="hl-verdict h">✓ Nothing doubtful found in what you entered.</p>;
+  const n = (s) => items.filter((i) => i.status === s).length;
+  const chips = (
+    <span className="hl-tally">
+      {n("x") > 0 && <span className="hl-badge x">{n("x")} haram</span>}
+      {n("d") + n("?") > 0 && <span className="hl-badge d">{n("d") + n("?")} doubtful</span>}
+      {n("h") > 0 && <span className="hl-badge h">{n("h")} halal</span>}
+    </span>
+  );
+  const key = items.map((i) => i.status).join("");
+  if (has("x")) return <div key={key} className="hl-verdict-wrap x"><p className="hl-verdict x">⛔ Contains something haram. Avoid it.</p>{chips}</div>;
+  if (has("d") || has("?")) return <div key={key} className="hl-verdict-wrap d"><p className="hl-verdict d">⚠️ Some ingredients are doubtful. Look for a trusted halal logo, or ask the maker where they come from.</p>{chips}</div>;
+  return <div key={key} className="hl-verdict-wrap h"><p className="hl-verdict h">✓ Nothing doubtful found in what you entered.</p>{chips}</div>;
 }
 
-function Item({ it }) {
+
+function Item({ it, i = 0 }) {
   const s = it.status === "?" ? "q" : it.status;
   return (
-    <li className={"hl-item " + s}>
+    <li className={"hl-item anim-up " + s} style={{ "--d": `${i * 50}ms` }}>
       <span className={"hl-badge " + s}>{LABEL[it.status] || "Unknown"}</span>
       <div>
         <b>{it.code ? `${it.code} · ` : ""}{it.label}</b>
@@ -99,7 +109,7 @@ export default function Halal() {
             ))}
           </div>
           <Verdict items={items} />
-          {items.length > 0 && <ul className="hl-list">{items.map((it, i) => <Item key={i} it={it} />)}</ul>}
+          {items.length > 0 && <ul className="hl-list">{items.map((it, i) => <Item key={(it.code || it.label) + i} it={it} i={i} />)}</ul>}
           {text.trim() && !items.length && <p className="small muted">We didn't spot any E-numbers or ingredients we know about. Ingredients like sugar, flour, salt and vegetable oil are fine.</p>}
         </section>
 
