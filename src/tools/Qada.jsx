@@ -1,26 +1,26 @@
 // /qada: count the fard prayers you missed and tick them off as you make them up.
-// Kept on this device (localStorage "deenhub_qada").
+// Saved to the account (table user_trackers, kind "qada"), with a copy on the
+// device in localStorage "deenhub_qada".
 import { useState } from "react";
 import PageHero from "../components/PageHero.jsx";
 import { todayStamp } from "../state/userState.jsx";
 import { CountUp, Ring, pop } from "../components/Motion.jsx";
+import { syncLabel, useSyncedTracker } from "../state/synced.js";
 import "./tools.css";
 
 const KEY = "deenhub_qada";
 const FARD = [["fajr", "Fajr", "الفجر"], ["dhuhr", "Dhuhr", "الظهر"], ["asr", "Asr", "العصر"], ["maghrib", "Maghrib", "المغرب"], ["isha", "Isha", "العشاء"]];
 const WITR = ["witr", "Witr", "الوتر"];
 
-function load() {
-  try { return { owed: {}, made: 0, log: {}, witr: false, ...JSON.parse(localStorage.getItem(KEY)) }; }
-  catch { return { owed: {}, made: 0, log: {}, witr: false }; }
-}
+const EMPTY = { owed: {}, made: 0, log: {}, witr: false };
+const hasData = (d) => d.made > 0 || Object.values(d.owed || {}).some((n) => n > 0) || d.witr;
 
 export default function Qada() {
-  const [d, setD] = useState(load);
+  const [d, setD, sync] = useSyncedTracker("qada", KEY, EMPTY, hasData);
   const [est, setEst] = useState({ y: "", m: "", dd: "" });
   const [perDay, setPerDay] = useState(5);
   const [msg, setMsg] = useState("");
-  const save = (fn) => setD((o) => { const n = fn(o); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* ignore */ } return n; });
+  const save = (fn) => setD(fn);
 
   const rows = d.witr ? [...FARD, WITR] : FARD;
   const owed = (k) => Math.max(0, d.owed[k] || 0);
@@ -56,7 +56,7 @@ export default function Qada() {
 
   const finishDays = total ? Math.ceil(total / perDay) : 0;
   const finish = new Date(Date.now() + finishDays * 864e5).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
-  const reset = () => { if (window.confirm("Clear all your qada numbers on this device?")) { save(() => ({ owed: {}, made: 0, log: {}, witr: d.witr })); setMsg(""); } };
+  const reset = () => { if (window.confirm("Clear all your qada numbers? This clears them from your account too.")) { save(() => ({ owed: {}, made: 0, log: {}, witr: d.witr })); setMsg(""); } };
 
   return (
     <>
@@ -126,7 +126,7 @@ export default function Qada() {
               <li>Avoid the disliked times: while the sun is rising, at its height, and while it is setting.</li>
               <li>Sincere tawbah (repentance) for prayers missed on purpose goes with making them up.</li>
             </ul>
-            <p className="small muted">Saved on this device only. This is a helper, not a fatwa: ask a trusted scholar about your own case.</p>
+            <p className="small muted">{syncLabel(sync)} This is a helper, not a fatwa: ask a trusted scholar about your own case.</p>
             <button type="button" className="btn btn-ghost btn-sm" onClick={reset}>Clear my numbers</button>
           </section>
         </aside>

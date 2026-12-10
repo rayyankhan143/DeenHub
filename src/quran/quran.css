@@ -183,3 +183,11 @@
   .q-surah, .q-juz { padding: 14px 12px; gap: 10px; }
   .q-player-title { font-size: 0.85rem; }
 }
+
+/* Save the Quran for offline */
+.q-offline { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 14px 16px; flex-wrap: wrap; }
+.q-offline-text { display: grid; gap: 4px; flex: 1; min-width: 220px; }
+.q-offline.ok b { color: var(--accent); }
+.q-offline-bar { display: block; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.q-offline-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.q-offline-err { color: #c0392b; }

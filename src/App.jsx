@@ -35,6 +35,7 @@ import SurprisePage from "./surprise/Surprise.jsx";
 import { PILLARS, SECTIONS } from "./tabs.js";
 import Section from "./pages/Section.jsx";
 import Settings from "./pages/Settings.jsx";
+import InstallPage from "./install/Install.jsx";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
 
 export default function App() {
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="/home" element={<Home />} />
         {SECTIONS.map((s) => <Route key={s.path} path={s.path} element={<Section section={s} />} />)}
         <Route path="/settings" element={<Settings />} />
+        <Route path="/install" element={<InstallPage />} />
         <Route path="/quran/*" element={<QuranTab />} />
         <Route path="/hadith/*" element={<Hadith />} />
         <Route path="/duas/*" element={<Duas />} />

@@ -5,6 +5,7 @@ import { HOME, SECTIONS, TOOLS, TOOLS_HUB, sectionOf } from "../tabs.js";
 import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
+import { InstallBanner } from "../install/Install.jsx";
 import { XpProvider } from "../state/xp.jsx";
 import { LevelBar } from "./LevelFrame.jsx";
 import { BookmarksProvider } from "../state/bookmarks.jsx";
@@ -24,6 +25,7 @@ const PROFILE_LINKS = [
   { path: "/certificates", label: "Certificates", emoji: "📜" },
   { path: "/settings", label: "Settings", emoji: "⚙️" },
   { path: "/help", label: "Help & contact", emoji: "💬" },
+  { path: "/install", label: "Install the app", emoji: "📲" },
 ];
 
 // Levels live in src/state/levels.js; the bar is LevelBar in LevelFrame.jsx.
@@ -229,6 +231,7 @@ export default function Layout() {
       <WinnerPopup />
       <ReplyPopup />
       <PrayerAlert />
+      <InstallBanner />
       <main className="content" id="main">
         <ErrorBoundary key={pathname}>
           <div className="page" key={pathname}>

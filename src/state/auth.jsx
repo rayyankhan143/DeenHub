@@ -22,6 +22,9 @@ async function post(path, body) {
   return data;
 }
 
+const ME_KEY = "deenhub_me";
+function cachedUser() { try { return JSON.parse(localStorage.getItem(ME_KEY)) || null; } catch { return null; } }
+
 export function AuthProvider({ children }) {
   // status: "loading" | "in" | "out"
   const [user, setUser] = useState(null);
@@ -31,7 +34,9 @@ export function AuthProvider({ children }) {
     let alive = true;
     fetch("/api/me", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : { user: null }))
-      .catch(() => ({ user: null }))
+      // No internet (e.g. the installed app opened offline): carry on as the
+      // last person who was logged in on this device, so the app still opens.
+      .catch(() => ({ user: cachedUser() }))
       .then((d) => {
         if (!alive) return;
         setUser(d.user || null);
@@ -67,6 +72,12 @@ export function AuthProvider({ children }) {
     const d = await fetch("/api/me", { credentials: "same-origin" }).then((r) => r.json()).catch(() => null);
     if (d && d.user) setUser(d.user);
   }, []);
+
+  // Remember who is logged in (for opening offline); forget on log out.
+  useEffect(() => {
+    if (status === "loading") return;
+    try { if (user) localStorage.setItem(ME_KEY, JSON.stringify(user)); else localStorage.removeItem(ME_KEY); } catch { /* ignore */ }
+  }, [user, status]);
 
   const value = useMemo(() => ({ user, status, login, signup, logout, refresh }), [user, status, login, signup, logout, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

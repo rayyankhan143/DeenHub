@@ -59,18 +59,34 @@ export function storyRoutes({ json, readJson, currentUser }) {
     const { results } = await env.DB.prepare("SELECT chapter FROM story_progress WHERE user_id = ? AND story = ?").bind(userId, story.id).all();
     return story.chapters.every((c) => results.some((r) => r.chapter === c.n));
   };
+  // Stories picked as study material for a competition that hasn't finished
+  // are open to everyone, so players can revise them even if they haven't
+  // reached that prophet on their journey yet.
+  const competitionStories = async (env) => {
+    try {
+      const { results } = await env.DB.prepare("SELECT materials_json FROM competitions WHERE status != 'published' AND ends_at >= ?").bind(new Date().toISOString()).all();
+      const ids = new Set();
+      for (const r of results) {
+        try { for (const k of JSON.parse(r.materials_json || "[]")) if (String(k).startsWith("story:")) ids.add(String(k).slice(6)); } catch { /* bad row */ }
+      }
+      return [...ids];
+    } catch { return []; } // no competitions table yet
+  };
   return {
     // ---------- Boss quiz ----------
     "POST /api/stories/boss/start": need(async (request, env, user) => {
       const b = (await readJson(request)) || {};
       const story = STORIES[String(b.story || "")];
       if (!story) return json({ error: "Story not found." }, 404);
-      if (!UNLOCK_ALL && !(await storyDone(env, user.id, story))) return json({ error: "Finish the whole story first, then face the boss quiz." }, 403);
       let code = String(b.classCode || "").trim().toUpperCase().slice(0, 8) || null;
       if (code) {
         const cls = await env.DB.prepare("SELECT story FROM story_classes WHERE code = ?").bind(code).first();
         if (!cls) return json({ error: "That class code was not found." }, 404);
         if (cls.story !== story.id) return json({ error: "That class code is for a different story." }, 400);
+      }
+      // A teacher's class code opens the boss quiz even if the story isn't finished.
+      if (!UNLOCK_ALL && !code && !(await storyDone(env, user.id, story)) && !(await competitionStories(env)).includes(story.id)) {
+        return json({ error: "Finish the whole story first, then face the boss quiz." }, 403);
       }
       const pool = story.chapters.flatMap((c) => c.quiz.map((_, i) => [c.n, i]));
       for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
@@ -165,7 +181,7 @@ export function storyRoutes({ json, readJson, currentUser }) {
       const { results } = await env.DB.prepare("SELECT story, chapter, score, total FROM story_progress WHERE user_id = ?").bind(user.id).all();
       const progress = {};
       for (const r of results) (progress[r.story] ||= {})[r.chapter] = { score: r.score, total: r.total };
-      return json({ progress });
+      return json({ progress, open: await competitionStories(env) });
     },
 
     "POST /api/stories/chapter": async (request, env) => {
@@ -180,11 +196,12 @@ export function storyRoutes({ json, readJson, currentUser }) {
       const done = (s, n) => results.some((r) => r.story === s && r.chapter === n);
       // The story before this one must be finished, and so must the chapter before.
       const idx = PROPHETS.findIndex((p) => p.id === story.id);
-      if (idx > 0 && !UNLOCK_ALL) {
+      const free = UNLOCK_ALL || (await competitionStories(env)).includes(story.id);
+      if (idx > 0 && !free) {
         const prev = STORIES[PROPHETS[idx - 1].id];
         if (prev && !prev.chapters.every((c) => done(prev.id, c.n))) return json({ error: "Finish the story before this one first." }, 403);
       }
-      if (!UNLOCK_ALL && chapter.n > 1 && !done(story.id, chapter.n - 1)) return json({ error: "Finish the chapter before this one first." }, 403);
+      if (!free && chapter.n > 1 && !done(story.id, chapter.n - 1)) return json({ error: "Finish the chapter before this one first." }, 403);
 
       const answers = Array.isArray(b.answers) ? b.answers : [];
       const score = chapter.quiz.filter((q, i) => answers[i] === q[2]).length;
