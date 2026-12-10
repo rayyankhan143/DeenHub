@@ -1,42 +1,62 @@
+import { Suspense, lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import Landing from "./pages/Landing.jsx";
-import Home from "./pages/Home.jsx";
-import ComingSoon from "./pages/ComingSoon.jsx";
 import Join from "./pages/Join.jsx";
-import Admin from "./pages/Admin.jsx";
-import NotFound from "./pages/NotFound.jsx";
-import QuranTab from "./quran/QuranTab.jsx";
-import Hadith from "./hadith/Hadith.jsx";
-import Duas from "./worship/Duas.jsx";
-import Sunnah from "./worship/Sunnah.jsx";
-import Arena from "./compete/Arena.jsx";
-import Certificates from "./compete/Certificates.jsx";
-import Rewards from "./pages/Rewards.jsx";
-import Help from "./desk/Help.jsx";
-import Bookmarks from "./pages/Bookmarks.jsx";
-import Community from "./community/Community.jsx";
-import Profile from "./community/Profile.jsx";
-import Academy from "./academy/Academy.jsx";
-import Calendar from "./tools/Calendar.jsx";
-import Qibla from "./tools/Qibla.jsx";
-import Mosques from "./tools/Mosques.jsx";
-import Reminders from "./tools/Reminders.jsx";
-import Ramadan from "./tools/Ramadan.jsx";
-import Khatm from "./tools/Khatm.jsx";
-import Zakat from "./tools/Zakat.jsx";
-import Names from "./tools/Names.jsx";
-import ToolsHub from "./tools/ToolsHub.jsx";
-import Qada from "./tools/Qada.jsx";
-import Fasts from "./tools/Fasts.jsx";
-import Halal from "./tools/Halal.jsx";
-import Stories from "./stories/Stories.jsx";
-import SurprisePage from "./surprise/Surprise.jsx";
 import { PILLARS, SECTIONS } from "./tabs.js";
-import Section from "./pages/Section.jsx";
-import Settings from "./pages/Settings.jsx";
-import InstallPage from "./install/Install.jsx";
 import { GuestOnly, RequireAuth } from "./state/auth.jsx";
+import { ForgotPage, ResetPage } from "./pages/Password.jsx";
+
+// Pages are downloaded only when someone opens them, so the first load on a
+// phone is small (the whole app used to be one 1.4 MB file).
+// Landing, log in and the app shell stay in the first download.
+function page(load) {
+  const Lazy = lazy(load);
+  return function Page(props) {
+    return (
+      <Suspense fallback={<div className="page-loading" role="status" aria-label="Loading"><span /></div>}>
+        <Lazy {...props} />
+      </Suspense>
+    );
+  };
+}
+
+const loadHome = () => import("./pages/Home.jsx");
+const Home = page(loadHome);
+// Someone who was logged in last time almost always opens Home: start fetching it now.
+try { if (localStorage.getItem("deenhub_me")) loadHome(); } catch { /* ignore */ }
+const ComingSoon = page(() => import("./pages/ComingSoon.jsx"));
+const Admin = page(() => import("./pages/Admin.jsx"));
+const NotFound = page(() => import("./pages/NotFound.jsx"));
+const QuranTab = page(() => import("./quran/QuranTab.jsx"));
+const Hadith = page(() => import("./hadith/Hadith.jsx"));
+const Duas = page(() => import("./worship/Duas.jsx"));
+const Sunnah = page(() => import("./worship/Sunnah.jsx"));
+const Arena = page(() => import("./compete/Arena.jsx"));
+const Certificates = page(() => import("./compete/Certificates.jsx"));
+const Rewards = page(() => import("./pages/Rewards.jsx"));
+const Help = page(() => import("./desk/Help.jsx"));
+const Bookmarks = page(() => import("./pages/Bookmarks.jsx"));
+const Community = page(() => import("./community/Community.jsx"));
+const Profile = page(() => import("./community/Profile.jsx"));
+const Academy = page(() => import("./academy/Academy.jsx"));
+const Calendar = page(() => import("./tools/Calendar.jsx"));
+const Qibla = page(() => import("./tools/Qibla.jsx"));
+const Mosques = page(() => import("./tools/Mosques.jsx"));
+const Reminders = page(() => import("./tools/Reminders.jsx"));
+const Ramadan = page(() => import("./tools/Ramadan.jsx"));
+const Khatm = page(() => import("./tools/Khatm.jsx"));
+const Zakat = page(() => import("./tools/Zakat.jsx"));
+const Names = page(() => import("./tools/Names.jsx"));
+const ToolsHub = page(() => import("./tools/ToolsHub.jsx"));
+const Qada = page(() => import("./tools/Qada.jsx"));
+const Fasts = page(() => import("./tools/Fasts.jsx"));
+const Halal = page(() => import("./tools/Halal.jsx"));
+const Stories = page(() => import("./stories/Stories.jsx"));
+const SurprisePage = page(() => import("./surprise/Surprise.jsx"));
+const Section = page(() => import("./pages/Section.jsx"));
+const Settings = page(() => import("./pages/Settings.jsx"));
+const InstallPage = page(() => import("./install/Install.jsx"));
 
 export default function App() {
   return (
@@ -45,6 +65,8 @@ export default function App() {
       <Route path="/" element={<GuestOnly><Landing /></GuestOnly>} />
       <Route path="/login" element={<GuestOnly><Join mode="login" /></GuestOnly>} />
       <Route path="/signup" element={<GuestOnly><Join mode="signup" /></GuestOnly>} />
+      <Route path="/forgot" element={<GuestOnly><ForgotPage /></GuestOnly>} />
+      <Route path="/reset" element={<ResetPage />} />
       {/* Old addresses of the sign-up page */}
       <Route path="/join" element={<Navigate to="/signup" replace />} />
       <Route path="/auth.html" element={<Navigate to="/signup" replace />} />

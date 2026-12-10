@@ -62,6 +62,7 @@ export default function Join({ mode }) {
             )}
             <label className="field"><span>Email</span><input type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={set("email")} maxLength={200} /></label>
             <label className="field"><span>Password</span><input type="password" autoComplete={isLogin ? "current-password" : "new-password"} placeholder={isLogin ? "••••••••" : "At least 8 characters"} value={form.password} onChange={set("password")} maxLength={200} /></label>
+            {isLogin && <p className="small forgot-link"><Link className="accent" to="/forgot">Forgot password?</Link></p>}
             <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
               {busy ? "Please wait…" : isLogin ? "Log in" : "Sign up"}
             </button>

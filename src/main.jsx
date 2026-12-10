@@ -1,6 +1,25 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+// Every page's styles load up front, in this exact order, so pages that are
+// downloaded later (see App.jsx) still look the same. Keep polish/premium last.
+import "./tools/tools.css";
+import "./install/install.css";
+import "./components/levels.css";
+import "./pages/landing.css";
+import "./desk/desk.css";
+import "./stories/stories.css";
+import "./stories/extras.css";
+import "./stories/cinema.css";
+import "./surprise/surprise.css";
+import "./daily/daily.css";
+import "./pages/home.css";
+import "./academy/academy.css";
+import "./quran/quran.css";
+import "./hadith/hadith.css";
+import "./worship/worship.css";
+import "./compete/arena.css";
+import "./community/community.css";
 import App from "./App.jsx";
 import { UserStateProvider } from "./state/userState.jsx";
 import { AuthProvider } from "./state/auth.jsx";
