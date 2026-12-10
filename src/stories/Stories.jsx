@@ -51,9 +51,12 @@ function WithProgress({ page: Page }) {
 
 export function useStoryProgress() {
   const [progress, setProgress] = useState(null);
-  const reload = useCallback(() => { api("/api/stories/progress").then((d) => setProgress(d.progress || {})).catch(() => setProgress({})); }, []);
+  const [open, setOpen] = useState([]); // stories opened for a running competition
+  const reload = useCallback(() => {
+    api("/api/stories/progress").then((d) => { setProgress(d.progress || {}); setOpen(d.open || []); }).catch(() => setProgress({}));
+  }, []);
   useEffect(reload, [reload]);
-  return { progress, reload };
+  return { progress, reload, open };
 }
 
 const isDone = (progress, story) => !!story && story.chapters.every((c) => progress?.[story.id]?.[c.n]);
@@ -67,7 +70,7 @@ function currentIndex(progress) {
 
 /* ---------------- Journey map ---------------- */
 function Journey() {
-  const { progress } = useStoryProgress();
+  const { progress, open: compOpen } = useStoryProgress();
   const { badges } = useBadges();
   const cur = currentIndex(progress);
   return (
@@ -81,7 +84,7 @@ function Journey() {
         {PROPHETS.map((p, i) => {
           const story = STORIES[p.id];
           const done = isDone(progress, story);
-          const open = (UNLOCK_ALL || i <= cur) && p.live;
+          const open = (UNLOCK_ALL || i <= cur || compOpen.includes(p.id)) && p.live;
           const state = done ? "done" : open ? "open" : "locked";
           const inner = (
             <>
@@ -110,14 +113,25 @@ function StoryIntro() {
   const { id } = useParams();
   const p = findProphet(id);
   const story = STORIES[id];
-  const { progress } = useStoryProgress();
+  const { progress, open: compOpen } = useStoryProgress();
   const { badges } = useBadges();
+  const free = UNLOCK_ALL || compOpen.includes(id);
   const [qOpen, setQOpen] = useState(0);
   if (!p || !story) {
     return (
       <div className="card sj-soon">
         <h2>{p ? `The story of ${p.name} is coming soon` : "Story not found"}</h2>
         <p className="muted">Finish the stories before it, in shaa Allah it will be here soon.</p>
+        <Link to="/stories" className="btn btn-primary">Back to the journey</Link>
+      </div>
+    );
+  }
+  const pi = PROPHETS.indexOf(p);
+  if (!free && progress && pi > 0 && !isDone(progress, STORIES[PROPHETS[pi - 1].id])) {
+    return (
+      <div className="card sj-soon">
+        <h2>🔒 The story of {p.name} is still locked</h2>
+        <p className="muted">The journey goes in order. Finish the story of {PROPHETS[pi - 1].name} first to open this one.</p>
         <Link to="/stories" className="btn btn-primary">Back to the journey</Link>
       </div>
     );
@@ -134,7 +148,7 @@ function StoryIntro() {
           <p>{story.subtitle}</p>
           <Link to={`/stories/${id}/play/${all ? "end" : next?.n || 1}`} className="btn btn-gold">{all ? "Watch the ending again" : next?.n > 1 ? `Continue: Chapter ${next.n}` : "Begin the story"}</Link>
           <div className="sx-intro-tools">
-            {all || UNLOCK_ALL ? <Link to={`/stories/${id}/boss`} className="btn btn-sm btn-primary">{badges.includes(id) ? "🏅 Boss quiz (badge earned)" : "⚔️ Boss quiz"}</Link>
+            {all || free ? <Link to={`/stories/${id}/boss`} className="btn btn-sm btn-primary">{badges.includes(id) ? "🏅 Boss quiz (badge earned)" : "⚔️ Boss quiz"}</Link>
               : <span className="btn btn-sm btn-ghost sx-dis" title="Finish every chapter first">🔒 Boss quiz</span>}
             <Link to={`/stories/${id}/clip`} className="btn btn-sm btn-ghost">🎬 Make a clip</Link>
             <Link to="/stories/family" className="btn btn-sm btn-ghost">👨‍👩‍👧 Family mode</Link>
@@ -145,7 +159,7 @@ function StoryIntro() {
       <ol className="sj-chapters">
         {story.chapters.map((c) => {
           const done = !!progress?.[id]?.[c.n];
-          const open = UNLOCK_ALL || c.n === 1 || !!progress?.[id]?.[c.n - 1];
+          const open = free || c.n === 1 || !!progress?.[id]?.[c.n - 1];
           return (
             <li key={c.n}>
               {open ? (
@@ -164,7 +178,7 @@ function StoryIntro() {
           );
         })}
         <li>
-          {all || UNLOCK_ALL ? <Link to={`/stories/${id}/play/end`} className="card sj-ch done"><span className="sj-ch-n">★</span><span><b>The ending</b><small className="muted">And what comes next…</small></span></Link>
+          {all || free ? <Link to={`/stories/${id}/play/end`} className="card sj-ch done"><span className="sj-ch-n">★</span><span><b>The ending</b><small className="muted">And what comes next…</small></span></Link>
             : <div className="card sj-ch locked"><span className="sj-ch-n">★</span><span><b>The ending</b><small className="muted">Unlocks after chapter {story.chapters.length}</small></span></div>}
         </li>
       </ol>
@@ -270,7 +284,7 @@ function Player() {
   const p = findProphet(id);
   const navigate = useNavigate();
   const { refresh } = useAuth();
-  const { progress, reload } = useStoryProgress();
+  const { progress, reload, open: compOpen } = useStoryProgress();
   const isEnd = chParam === "end";
   const chapter = isEnd ? null : story?.chapters.find((c) => c.n === Number(chParam));
   const scenes = useMemo(() => (isEnd ? (story ? [...story.ending, story.next] : []) : chapter?.scenes || []), [isEnd, story, chapter]);
@@ -293,7 +307,7 @@ function Player() {
     return () => { document.body.classList.remove("pl-open"); stopAll(); };
   }, []);
 
-  const locked = !UNLOCK_ALL && progress && story && (isEnd ? !isDone(progress, story) : chapter && chapter.n > 1 && !progress[id]?.[chapter.n - 1]);
+  const locked = !UNLOCK_ALL && !compOpen.includes(id) && progress && story && (isEnd ? !isDone(progress, story) : chapter && chapter.n > 1 && !progress[id]?.[chapter.n - 1]);
   const advance = useCallback(() => {
     if (phase === "title") { setPhase("scene"); setIdx(0); return; }
     if (phase !== "scene") return;

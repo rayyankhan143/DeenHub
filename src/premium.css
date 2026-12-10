@@ -208,3 +208,19 @@ body { font-feature-settings: "ss01", "cv11"; }
   .hm-hero-side { grid-template-columns: 1fr !important; }
 }
 input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+
+/* Line icons instead of emojis on Zakat and Ramadan */
+.zk-icon { color: var(--accent); }
+.zk-icon.gold, .zk-mini.gold { color: #c9a23a; }
+.zk-icon.silver, .zk-mini.silver { color: #8f9aa6; }
+.zk-mini { vertical-align: -2px; }
+.rd-stat > span { color: var(--accent); display: grid; place-items: center; }
+.rd-ch-btn svg { color: var(--accent); flex: none; }
+.rd-ch-btn.on svg { color: inherit; }
+.rd-h-ic { vertical-align: -3px; color: var(--amber, #c9a23a); }
+.rd-dua-kicker { display: flex; align-items: center; gap: 6px; }
+.rd-bar i { display: grid; place-items: center; color: var(--amber, #c9a23a); }
+.rd-odd { color: var(--amber, #c9a23a); display: inline-grid; }
+.rd-ticks button svg { display: block; margin: auto; }
+.rd-legend svg { vertical-align: -3px; }
+.hm-ramadan-moon { color: var(--amber, #e8c36a); display: grid; place-items: center; }

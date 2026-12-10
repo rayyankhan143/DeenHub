@@ -4,7 +4,7 @@
 // TESTING SWITCH: true opens every built prophet and chapter, so the owner can
 // test them all. Set back to false to lock them in order again (also used by
 // the server in worker/stories.js).
-export const UNLOCK_ALL = true;
+export const UNLOCK_ALL = false;
 
 export const PROPHETS = [
   { id: "adam", name: "Adam", ar: "آدم", live: true, tagline: "The first human, and the first prophet" },

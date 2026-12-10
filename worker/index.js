@@ -20,6 +20,7 @@ import { ACADEMY_TABLES, academyRoutes } from "./academy.js";
 import { PUSH_TABLES, pushRoutes, runPushCron } from "./push.js";
 import { STORY_TABLES, storyRoutes } from "./stories.js";
 import { LEVEL_TABLES, levelRoutes } from "./levels.js";
+import { TRACKER_TABLES, trackerRoutes } from "./trackers.js";
 
 const SESSION_COOKIE = "dh_session";
 const SESSION_DAYS = 30;
@@ -52,7 +53,7 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES].map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES].map((sql) => env.DB.prepare(sql)));
   // Columns added after launch. ALTER fails harmlessly if the column already exists.
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
@@ -308,7 +309,8 @@ Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex
   academyRoutes({ json, readJson, currentUser, randomHex }),
   pushRoutes({ json, readJson, currentUser }),
   storyRoutes({ json, readJson, currentUser }),
-  levelRoutes({ json, readJson, currentUser, randomHex }));
+  levelRoutes({ json, readJson, currentUser, randomHex }),
+  trackerRoutes({ json, readJson, currentUser }));
 
 export default {
   async fetch(request, env, ctx) {

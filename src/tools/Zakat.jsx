@@ -2,6 +2,7 @@
 // when possible (free, no key), and can always be typed in by hand.
 import { useEffect, useMemo, useState } from "react";
 import PageHero from "../components/PageHero.jsx";
+import { BarsIcon, BoxIcon, CashIcon, ChartIcon, HandshakeIcon, ReceiptIcon } from "../components/Icons.jsx";
 import { CountUp } from "../components/Motion.jsx";
 import "./tools.css";
 
@@ -12,14 +13,14 @@ const NISAB_SILVER_G = 595;
 const CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD", "PKR", "INR", "BDT", "SAR", "AED", "QAR", "KWD", "MYR", "IDR", "TRY", "EGP", "NGN", "ZAR"];
 
 const ASSETS = [
-  ["cash", "Cash at home and in bank accounts", "💵"],
-  ["gold_g", "Gold you own (grams)", "🥇", "g"],
-  ["silver_g", "Silver you own (grams)", "🥈", "g"],
-  ["invest", "Shares, funds and crypto (today's value)", "📈"],
-  ["business", "Business stock and goods for sale", "📦"],
-  ["owed", "Money people owe you (that you expect back)", "🤝"],
+  ["cash", "Cash at home and in bank accounts", CashIcon],
+  ["gold_g", "Gold you own (grams)", BarsIcon, "g"],
+  ["silver_g", "Silver you own (grams)", BarsIcon, "g"],
+  ["invest", "Shares, funds and crypto (today's value)", ChartIcon],
+  ["business", "Business stock and goods for sale", BoxIcon],
+  ["owed", "Money people owe you (that you expect back)", HandshakeIcon],
 ];
-const LESS = [["debts", "Debts and bills due now", "🧾"]];
+const LESS = [["debts", "Debts and bills due now", ReceiptIcon]];
 
 // A first guess at the visitor's currency from their browser's region.
 const REGION_CCY = { GB: "GBP", US: "USD", PK: "PKR", IN: "INR", BD: "BDT", SA: "SAR", AE: "AED", CA: "CAD", AU: "AUD", MY: "MYR", ID: "IDR", TR: "TRY", EG: "EGP", NG: "NGN", ZA: "ZAR", QA: "QAR", KW: "KWD",
@@ -78,7 +79,7 @@ export default function Zakat() {
 
   const field = ([k, label, icon, unit]) => (
     <label key={k} className="zk-field">
-      <span className="zk-icon" aria-hidden="true">{icon}</span>
+      <span className={"zk-icon" + (k === "gold_g" ? " gold" : k === "silver_g" ? " silver" : "")} aria-hidden="true">{(() => { const I = icon; return <I width={20} height={20} />; })()}</span>
       <span className="zk-label">{label}</span>
       <span className="zk-input">
         <input type="number" inputMode="decimal" min="0" step="any" placeholder="0" value={v[k] ?? ""} onChange={(e) => set(k, e.target.value)} />
@@ -126,10 +127,10 @@ export default function Zakat() {
             </div>
             <div className="zk-nisab-grid">
               <button type="button" className={"zk-nisab-opt" + (v.basis === "silver" ? " on" : "")} onClick={() => set("basis", "silver")}>
-                <small>🥈 Silver · 595 g</small><b>{num("silver_price") ? money(NISAB_SILVER_G * num("silver_price")) : "Add price"}</b>
+                <small><BarsIcon width={14} height={14} className="zk-mini silver" /> Silver · 595 g</small><b>{num("silver_price") ? money(NISAB_SILVER_G * num("silver_price")) : "Add price"}</b>
               </button>
               <button type="button" className={"zk-nisab-opt" + (v.basis === "gold" ? " on" : "")} onClick={() => set("basis", "gold")}>
-                <small>🥇 Gold · 85 g</small><b>{num("gold_price") ? money(NISAB_GOLD_G * num("gold_price")) : "Add price"}</b>
+                <small><BarsIcon width={14} height={14} className="zk-mini gold" /> Gold · 85 g</small><b>{num("gold_price") ? money(NISAB_GOLD_G * num("gold_price")) : "Add price"}</b>
               </button>
             </div>
             <p className="small muted">If your savings stay above the nisab for a lunar year, zakat is due. Tap one to use it. Prices from gold-api.com.</p>

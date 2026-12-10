@@ -1,0 +1,17 @@
+.in-banner { background: var(--bg, #f7f5ef); backdrop-filter: none; border: 1px solid var(--line); position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; box-shadow: 0 14px 40px rgba(0,0,0,.22); animation: in-up .4s var(--ease, ease) both; }
+.in-banner img { border-radius: 12px; flex: none; }
+.in-banner-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.in-banner-text small { color: var(--muted); line-height: 1.35; }
+.in-x { background: none; border: 0; color: var(--muted); font-size: 1.5rem; line-height: 1; padding: 4px 6px; cursor: pointer; }
+@media (min-width: 769px) { .in-banner { left: auto; right: 24px; bottom: 24px; max-width: 420px; } }
+@keyframes in-up { from { opacity: 0; transform: translateY(16px); } }
+.in-glyph { display: inline-block; vertical-align: -3px; color: var(--accent); }
+.in-now { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.in-now img { border-radius: 16px; }
+.in-now > div { flex: 1; min-width: 200px; }
+.in-done { margin-bottom: 16px; }
+.in-tabs { display: flex; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
+.in-tab { border: 1.5px solid var(--line); background: var(--card); color: inherit; font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.in-tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.in-steps { display: grid; gap: 10px; padding: 18px 18px 18px 38px; margin: 0 0 16px; line-height: 1.5; }
+.in-why { margin-bottom: 24px; }

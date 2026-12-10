@@ -1,22 +1,22 @@
 // /fasts: missed Ramadan fasts to make up, and fidya for days that can never
-// be fasted. Kept on this device (localStorage "deenhub_fasts").
+// be fasted. Saved to the account (table user_trackers, kind "fasts"), with a
+// copy on the device in localStorage "deenhub_fasts".
 import { useState } from "react";
 import PageHero from "../components/PageHero.jsx";
 import { CountUp, Ring, pop } from "../components/Motion.jsx";
+import { syncLabel, useSyncedTracker } from "../state/synced.js";
 import "./tools.css";
 
 const KEY = "deenhub_fasts";
 const CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD", "PKR", "INR", "BDT", "SAR", "AED", "QAR", "KWD", "MYR", "IDR", "TRY", "EGP", "NGN", "ZAR"];
 
-function load() {
-  try { return { owed: 0, made: 0, fidya_days: 0, paid_days: 0, price: "", currency: "USD", ...JSON.parse(localStorage.getItem(KEY)) }; }
-  catch { return { owed: 0, made: 0, fidya_days: 0, paid_days: 0, price: "", currency: "USD" }; }
-}
+const EMPTY = { owed: 0, made: 0, fidya_days: 0, paid_days: 0, price: "", currency: "USD" };
+const hasData = (d) => d.owed > 0 || d.made > 0 || d.fidya_days > 0 || d.paid_days > 0 || !!d.price;
 
 export default function Fasts() {
-  const [d, setD] = useState(load);
+  const [d, setD, sync] = useSyncedTracker("fasts", KEY, EMPTY, hasData);
   const [add, setAdd] = useState("");
-  const save = (patch) => setD((o) => { const n = { ...o, ...(typeof patch === "function" ? patch(o) : patch) }; try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* ignore */ } return n; });
+  const save = (patch) => setD((o) => ({ ...o, ...(typeof patch === "function" ? patch(o) : patch) }));
 
   const money = (n) => {
     try { return new Intl.NumberFormat(undefined, { style: "currency", currency: d.currency, maximumFractionDigits: 2 }).format(n); }
@@ -92,7 +92,7 @@ export default function Fasts() {
               <li>Breaking a Ramadan fast on purpose is far more serious. Scholars say it needs repentance and making up the day, and for some acts a kaffarah (60 days in a row, or feeding 60 poor people). Please ask a scholar.</li>
               <li>Fidya goes to poor Muslims, as food or its value. One payment can cover many days.</li>
             </ul>
-            <p className="small muted">Saved on this device only. This is a helper, not a fatwa.</p>
+            <p className="small muted">{syncLabel(sync)} This is a helper, not a fatwa.</p>
           </section>
         </aside>
       </div>

@@ -11,7 +11,7 @@ import { levelOf } from "../state/levels.js";
 import { ALL_SUNNAH_IDS } from "../worship/sunnah.js";
 import { BRAND, BRAND_YEAR } from "../brand.js";
 import { CountUp, Ring as MoRing, spotlight } from "../components/Motion.jsx";
-import { DuasIcon, MoonIcon, PeopleIcon, QuranIcon, SunIcon, SunnahIcon } from "../components/Icons.jsx";
+import { CrescentIcon, DuasIcon, MoonIcon, PeopleIcon, QuranIcon, SunIcon, SunnahIcon } from "../components/Icons.jsx";
 import "./home.css";
 
 function greeting(h) {
@@ -151,7 +151,7 @@ function RamadanBanner() {
   if (!info || (!info.now && info.inDays > 90)) return null;
   return (
     <Link to="/ramadan" className="hm-ramadan anim-up">
-      <span className="hm-ramadan-moon" aria-hidden="true">🌙</span>
+      <span className="hm-ramadan-moon" aria-hidden="true"><CrescentIcon width={30} height={30} /></span>
       <span className="hm-ramadan-text">
         <b>{info.now ? `Ramadan Mubarak · day ${info.today}` : `Ramadan is ${info.inDays} days away`}</b>
         <small>{info.now ? "Suhoor and iftar countdown, and your 30-day tracker" : "See Ramadan mode and get ready"}</small>
