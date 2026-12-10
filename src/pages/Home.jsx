@@ -1,6 +1,25 @@
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ContinueStory } from "../stories/Stories.jsx";
-import { SurpriseCard } from "../surprise/Surprise.jsx";
+
+// The story card and the daily video are big; Home shows first, they arrive right after.
+const ContinueStoryLazy = lazy(() => import("../stories/Stories.jsx").then((m) => ({ default: m.ContinueStory })));
+const SurpriseCardLazy = lazy(() => import("../surprise/Surprise.jsx").then((m) => ({ default: m.SurpriseCard })));
+// The story card needs all the stories (about 200 KB), so it waits until the
+// phone is idle and Home's own content has loaded.
+function ContinueStory() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const go = () => setReady(true);
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(go, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(go, 1200);
+    return () => clearTimeout(t);
+  }, []);
+  return ready ? <Suspense fallback={null}><ContinueStoryLazy /></Suspense> : null;
+}
+const SurpriseCard = () => <Suspense fallback={<div className="sv-card-wait" aria-hidden="true" />}><SurpriseCardLazy /></Suspense>;
 import DailyCards from "../daily/DailyCards.jsx";
 import { ramadanInfo } from "../tools/hijri.js";
 import { useUserState } from "../state/userState.jsx";
