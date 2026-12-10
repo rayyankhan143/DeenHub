@@ -10,6 +10,8 @@ import { PRAYERS, currentPrayer, fmtTime, statusOf, useClock, usePrayerTimes } f
 import { levelOf } from "../state/levels.js";
 import { ALL_SUNNAH_IDS } from "../worship/sunnah.js";
 import { BRAND, BRAND_YEAR } from "../brand.js";
+import { CountUp, Ring as MoRing, spotlight } from "../components/Motion.jsx";
+import { DuasIcon, MoonIcon, PeopleIcon, QuranIcon, SunIcon, SunnahIcon } from "../components/Icons.jsx";
 import "./home.css";
 
 function greeting(h) {
@@ -48,20 +50,39 @@ function prayerLine(windows, now) {
 
 // The three things DeenHub is for, matching the three main tabs.
 const PURPOSE = [
-  { to: "/learn", icon: "📖", label: "Learn", sub: "Quran & stories" },
-  { to: "/worship", icon: "🤲", label: "Worship", sub: "Prayer & adhkar" },
-  { to: "/together", icon: "🤝", label: "Together", sub: "Friends & quizzes" },
+  { to: "/learn", icon: QuranIcon, label: "Learn", sub: "Quran & stories" },
+  { to: "/worship", icon: DuasIcon, label: "Worship", sub: "Prayer & adhkar" },
+  { to: "/together", icon: PeopleIcon, label: "Together", sub: "Friends & quizzes" },
 ];
+
+// Live countdown to the end of this prayer (or the start of the next), ticking each second.
+function Countdown({ windows }) {
+  const now = useClock(1000);
+  const line = prayerLine(windows, now);
+  if (!line) return null;
+  const cur = currentPrayer(windows, now);
+  const target = cur ? windows[cur].end : windows[line.key]?.start;
+  const ms = target && target > now ? target - now : 0;
+  const s = Math.floor(ms / 1000);
+  const hh = String(Math.floor(s / 3600)).padStart(2, "0"), mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0"), ss = String(s % 60).padStart(2, "0");
+  return (
+    <a href="#today-title" className="hm-next">
+      <span className="hm-next-dot" />
+      <span className="hm-next-text"><b>{line.title}</b><small>{line.sub}</small></span>
+      {ms > 0 && <span className="hm-clock" aria-label={`${hh} hours ${mm} minutes left`}>{hh}<i>:</i>{mm}<i>:</i><em>{ss}</em></span>}
+    </a>
+  );
+}
 
 function Hero() {
   const { user } = useAuth();
   const now = useClock(30000);
   const { windows } = usePrayerTimes();
   const first = (user?.name || "").trim().split(/\s+/)[0];
-  const line = prayerLine(windows, now);
   const lv = levelOf(user?.xp || 0);
+  const pct = lv.max ? 100 : Math.round((lv.into / lv.need) * 100);
   return (
-    <section className="hm-hero" aria-label="Welcome">
+    <section className="hm-hero spot" aria-label="Welcome" onPointerMove={spotlight}>
       <div className="hm-hero-bg" aria-hidden="true"><span className="hm-moon" /><span className="hm-stars" /></div>
       <div className="hm-hero-main">
         <p className="hm-greet">Assalamu alaikum{first ? `, ${first}` : ""} · {greeting(now.getHours())}</p>
@@ -70,7 +91,7 @@ function Hero() {
         <nav className="hm-pillars" aria-label="What DeenHub is for">
           {PURPOSE.map((p) => (
             <Link key={p.to} to={p.to} className="hm-pillar">
-              <span aria-hidden="true">{p.icon}</span>
+              <span className="hm-pillar-icon" aria-hidden="true"><p.icon width={20} height={20} /></span>
               <span><b>{p.label}</b><small>{p.sub}</small></span>
             </Link>
           ))}
@@ -78,29 +99,18 @@ function Hero() {
       </div>
       <div className="hm-hero-side">
         <p className="hm-date">{now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })} · <Link to="/calendar" className="hm-hijri">{hijri(now)}</Link></p>
-        {line ? (
-          <a href="#today-title" className="hm-next">
-            <span className="hm-next-dot" />
-            <span><b>{line.title}</b><small>{line.sub}</small></span>
-          </a>
-        ) : (
+        {windows ? <Countdown windows={windows} /> : (
           <a href="#today-title" className="hm-next"><span className="hm-next-dot" /><span><b>Set your city</b><small>for prayer times and reminders</small></span></a>
         )}
         <Link to="/rewards" className="hm-level" style={{ color: "inherit", textDecoration: "none" }}>
-          <div className="hm-level-top"><span>{lv.icon} {lv.level ? `Level ${lv.level} · ${lv.name}` : "Newcomer"}</span><span>{(user?.xp || 0).toLocaleString("en")} XP</span></div>
-          <div className="hm-level-bar"><span style={{ width: `${lv.max ? 100 : Math.round((lv.into / lv.need) * 100)}%` }} /></div>
-          <small>{lv.max ? "Legend, the top level. MashaAllah!" : `${lv.toNext.toLocaleString("en")} XP to unlock: ${lv.next.reward.toLowerCase()}`}</small>
+          <MoRing value={pct} max={100} size={58} stroke={5} className="hm-level-ring">{lv.icon}</MoRing>
+          <span className="hm-level-text">
+            <span className="hm-level-top"><span>{lv.level ? `Level ${lv.level} · ${lv.name}` : "Newcomer"}</span><span><CountUp value={user?.xp || 0} /> XP</span></span>
+            <small>{lv.max ? "Legend, the top level. MashaAllah!" : `${lv.toNext.toLocaleString("en")} XP to unlock: ${lv.next.reward.toLowerCase()}`}</small>
+          </span>
         </Link>
       </div>
     </section>
-  );
-}
-
-function Ring({ value, max, children }) {
-  return (
-    <span className="hm-ring" style={{ "--p": max ? Math.min(1, value / max) : 0 }}>
-      <span>{children}</span>
-    </span>
   );
 }
 
@@ -109,19 +119,25 @@ function TodayTiles() {
   const dc = state.progress_tracking.dhikr_daily_counters;
   const sunnahDone = state.progress_tracking.completed_sunnah_ids.length;
   const tiles = [
-    { to: "/duas/morning", title: "Morning adhkar", sub: dc.morning_completed ? "Done today" : "After Fajr", done: dc.morning_completed, icon: "🌅" },
-    { to: "/duas/evening", title: "Evening adhkar", sub: dc.evening_completed ? "Done today" : "After Asr", done: dc.evening_completed, icon: "🌙" },
+    { to: "/duas/morning", title: "Morning adhkar", sub: dc.morning_completed ? "Done today" : "After Fajr", done: dc.morning_completed, icon: SunIcon },
+    { to: "/duas/evening", title: "Evening adhkar", sub: dc.evening_completed ? "Done today" : "After Asr", done: dc.evening_completed, icon: MoonIcon },
     { to: "/sunnah", title: "Sunnah habits", sub: `${sunnahDone} of ${ALL_SUNNAH_IDS.length} today`, ring: [sunnahDone, ALL_SUNNAH_IDS.length] },
-    { to: "/duas/tasbih", title: "Tasbih", sub: "Count your dhikr", icon: "📿" },
+    { to: "/duas/tasbih", title: "Tasbih", sub: "Count your dhikr", icon: SunnahIcon },
   ];
+  const doneCount = [dc.morning_completed, dc.evening_completed].filter(Boolean).length;
   return (
     <section aria-labelledby="tiles-title">
-      <h2 id="tiles-title" className="hm-h2">Today’s worship</h2>
+      <div className="hm-sec-head">
+        <div><p className="hm-eyebrow">Today</p><h2 id="tiles-title" className="hm-h2">Your worship</h2></div>
+        <span className="hm-sec-meta">{doneCount}/2 adhkar · {sunnahDone} sunnah</span>
+      </div>
       <div className="hm-tiles">
         {tiles.map((t, i) => (
-          <Link key={t.to} to={t.to} className={"card hm-tile anim-up" + (t.done ? " done" : "")} style={{ "--d": `${i * 60}ms` }}>
-            {t.ring ? <Ring value={t.ring[0]} max={t.ring[1]}>{t.ring[0]}</Ring> : <span className="hm-tile-icon">{t.done ? "✓" : t.icon}</span>}
+          <Link key={t.to} to={t.to} onPointerMove={spotlight} className={"card spot hm-tile anim-up" + (t.done ? " done" : "")} style={{ "--d": `${i * 60}ms` }}>
+            {t.ring ? <MoRing value={t.ring[0]} max={t.ring[1]} size={48} stroke={5} className="hm-ring"><CountUp value={t.ring[0]} /></MoRing>
+              : <span className="hm-tile-icon">{t.done ? "✓" : <t.icon width={22} height={22} />}</span>}
             <span className="hm-tile-text"><b>{t.title}</b><small>{t.sub}</small></span>
+            <span className="hm-tile-go" aria-hidden="true">→</span>
           </Link>
         ))}
       </div>

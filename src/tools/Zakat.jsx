@@ -2,6 +2,7 @@
 // when possible (free, no key), and can always be typed in by hand.
 import { useEffect, useMemo, useState } from "react";
 import PageHero from "../components/PageHero.jsx";
+import { CountUp } from "../components/Motion.jsx";
 import "./tools.css";
 
 const KEY = "deenhub_zakat";
@@ -135,7 +136,13 @@ export default function Zakat() {
           </section>
           <section className={"zk-result" + (r.due > 0 ? " due" : "")} aria-live="polite">
             <p className="rd-fast-label">Zakat to pay</p>
-            <p className="zk-big">{money(r.due)}</p>
+            <p className="zk-big"><CountUp value={r.due} format={money} duration={600} /></p>
+            {r.ready && (
+              <div className="zk-meter" aria-label={`${Math.round((r.net / r.nisab) * 100)}% of the nisab`}>
+                <div className="zk-meter-bar"><span style={{ width: `${Math.min(100, (r.net / r.nisab) * 100)}%` }} /><i style={{ left: `${Math.min(100, 100 / Math.max(1, r.net / r.nisab))}%` }} title="Nisab" /></div>
+                <div className="zk-meter-legend"><span>{r.net >= r.nisab ? "Above the nisab" : `${Math.round((r.net / r.nisab) * 100)}% of the nisab`}</span><span>Nisab {money(r.nisab)}</span></div>
+              </div>
+            )}
             <div className="zk-lines">
               <span>Total assets<b>{money(r.total)}</b></span>
               <span>After debts<b>{money(r.net)}</b></span>
