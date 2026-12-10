@@ -1,6 +1,6 @@
 // "Save the Quran for offline": reads every surah and juz once (Arabic +
 // the chosen translation) so the service worker keeps a copy (public/sw.js,
-// cache "deenhub-quran-v1"). After that the Quran tab reads without internet.
+// cache "deenhub-data-v1"). After that the Quran tab reads without internet.
 // Recitation audio is not saved (it would be hundreds of MB).
 import { useState } from "react";
 import { useUserState } from "../state/userState.jsx";
