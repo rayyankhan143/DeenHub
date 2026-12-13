@@ -1,0 +1,65 @@
+/* First-run welcome (src/welcome/Welcome.jsx): a night-sky backdrop like the landing hero. */
+.wl { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; overflow-y: auto;
+  background: radial-gradient(120% 90% at 50% 0%, #17533d 0%, #0d2f23 45%, #08160f 100%); animation: wl-fade .35s ease both; }
+.wl-sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.wl-stars { position: absolute; inset: -50%; background-image:
+  radial-gradient(1.5px 1.5px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 20%, #fff9, transparent),
+  radial-gradient(1.5px 1.5px at 40% 80%, #fff6, transparent), radial-gradient(1px 1px at 85% 60%, #fff8, transparent),
+  radial-gradient(1px 1px at 10% 70%, #fff7, transparent), radial-gradient(1.5px 1.5px at 55% 45%, #fff5, transparent);
+  background-size: 320px 320px; animation: wl-drift 90s linear infinite; }
+.wl-glow { position: absolute; width: 520px; height: 520px; left: 50%; top: -180px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 213, 142, .28), transparent 65%); filter: blur(10px); }
+.wl-card { position: relative; width: min(520px, 100%); background: var(--bg, #f7f5ef); color: var(--text, inherit); border-radius: 26px;
+  padding: 22px 22px 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 0 1px rgba(243, 213, 142, .22); animation: wl-rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+.wl-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.wl-dots { display: flex; gap: 6px; }
+.wl-dots span { width: 8px; height: 8px; border-radius: 99px; background: var(--line, #ddd); transition: all .3s ease; }
+.wl-dots span.past { background: color-mix(in srgb, var(--gold) 60%, transparent); }
+.wl-dots span.on { width: 26px; background: var(--gold); }
+.wl-skip { background: none; border: 0; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; padding: 6px 4px; }
+.wl-skip:hover { color: var(--accent); }
+.wl-ar { font-size: 1.9rem; color: var(--gold); margin: 0 0 2px; line-height: 1.6; }
+.wl-card h2 { font-size: clamp(1.6rem, 5vw, 2rem); margin: 0 0 8px; }
+.wl-lead { color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
+.wl-what { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 10px; }
+.wl-what li { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+  animation: wl-in .45s ease both; animation-delay: var(--d, 0ms); }
+.wl-what b { display: block; }
+.wl-what small { color: var(--muted); line-height: 1.4; }
+.wl-emoji { font-size: 1.5rem; width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 12px;
+  background: color-mix(in srgb, var(--gold) 16%, transparent); }
+.wl-goals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.wl-goal { position: relative; display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; font-weight: 600; font-size: .92rem; color: inherit;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 30px 12px 12px; cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s; animation: wl-in .4s ease both; animation-delay: var(--d, 0ms); }
+.wl-goal:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.wl-goal.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.wl-goal > span:first-child { font-size: 1.2rem; }
+.wl-tick { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-size: .72rem; animation: wl-pop .25s ease both; }
+.wl-row { display: flex; gap: 10px; }
+.wl-grow { flex: 1; }
+.wl-next { margin-top: 4px; }
+.wl-loc { margin: 0 0 8px; }
+.wl-locbox { border: 1px solid var(--line); border-radius: 16px; padding: 12px; background: var(--card); margin-bottom: 16px; }
+.wl-locbox .loc-row { flex-wrap: wrap; }
+.wl-start { margin-bottom: 16px; }
+.wl-start p { margin: 0 0 8px; }
+.wl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 600; font-size: .88rem; cursor: pointer; color: inherit;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, var(--card)); border-radius: 999px; padding: 8px 14px; }
+.wl-chip:hover { border-color: var(--gold); }
+@media (max-width: 480px) {
+  .wl { place-items: end center; padding: 0; }
+  .wl-card { border-radius: 26px 26px 0 0; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 100dvh; overflow-y: auto; }
+  .wl-goals { grid-template-columns: 1fr; }
+}
+@keyframes wl-fade { from { opacity: 0; } }
+@keyframes wl-rise { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+@keyframes wl-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes wl-pop { from { transform: translateY(-50%) scale(0); } }
+@keyframes wl-drift { to { transform: translate(320px, 160px); } }
+@media (prefers-reduced-motion: reduce) { .wl, .wl-card, .wl-what li, .wl-goal, .wl-stars { animation: none !important; } }
+/* "Intro" in the profile menu is a button that looks like the other links. */
+.pm-link.pm-intro { background: none; border: 0; width: 100%; text-align: left; cursor: pointer; font-family: inherit; }
+.pm-link.pm-intro:hover { background: var(--accent-soft); color: var(--accent); }

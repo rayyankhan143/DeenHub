@@ -15,7 +15,7 @@ export const TRACKER_TABLES = [
   )`,
 ];
 
-const KINDS = new Set(["qada", "fasts"]);
+const KINDS = new Set(["qada", "fasts", "intro"]); // intro = first-run welcome (done + goals)
 const MAX_BYTES = 20000;
 
 export function trackerRoutes({ json, readJson, currentUser }) {

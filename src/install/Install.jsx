@@ -13,7 +13,7 @@ const ShareGlyph = () => (
 );
 const DotsGlyph = () => <b className="in-glyph" aria-label="menu">⋮</b>;
 
-export function InstallBanner() {
+export function InstallBanner({ landing = false }) {
   const ins = useInstall();
   const { pathname } = useLocation();
   const [gone, setGone] = useState(bannerHidden);
@@ -23,7 +23,7 @@ export function InstallBanner() {
   if (ins.platform === "android" && !ins.canPrompt) return null; // browser not ready to install (or can't)
   const close = () => { hideBanner(); setGone(true); };
   return (
-    <aside className="in-banner card" aria-label="Install the DeenHub app">
+    <aside className={"in-banner card" + (landing ? " in-banner-lp" : "")} aria-label="Install the DeenHub app">
       <img src="/icon-192.png" alt="" width="44" height="44" />
       <div className="in-banner-text">
         <b>Get the app</b>
@@ -31,31 +31,19 @@ export function InstallBanner() {
       </div>
       {ins.canPrompt
         ? <button type="button" className="btn btn-primary btn-sm" onClick={() => ins.prompt()}>Install</button>
-        : <Link to="/install" className="btn btn-primary btn-sm">How</Link>}
+        : landing
+          ? <a href="#install" className="btn btn-primary btn-sm" onClick={close}>How</a>
+          : <Link to="/install" className="btn btn-primary btn-sm">How</Link>}
       <button type="button" className="in-x" aria-label="Not now" onClick={close}>×</button>
     </aside>
   );
 }
 
-export default function InstallPage() {
-  const ins = useInstall();
-  const [tab, setTab] = useState(ins.platform.startsWith("ios") ? "ios" : ins.platform === "android" ? "android" : "desktop");
+// Step-by-step help for each kind of device (also used on the landing page).
+export function InstallSteps({ platform }) {
+  const [tab, setTab] = useState(platform.startsWith("ios") ? "ios" : platform === "android" ? "android" : "desktop");
   return (
     <>
-      <PageHero kicker="Get the app" title="Install DeenHub" arabic="التطبيق">
-        DeenHub installs straight from the browser, like an app from the store: its own icon on your home screen, full screen with no address bar, and it opens even without internet.
-      </PageHero>
-
-      {ins.installed ? (
-        <section className="card in-done"><b>✓ You're using the installed app.</b><p className="muted small">Nothing else to do. Open DeenHub from its icon on your home screen.</p></section>
-      ) : ins.canPrompt ? (
-        <section className="card in-now">
-          <img src="/icon-192.png" alt="" width="64" height="64" />
-          <div><b>Your phone can install DeenHub right now.</b><p className="muted small">One tap, then confirm. It takes about 2 seconds and uses very little space.</p></div>
-          <button type="button" className="btn btn-gold" onClick={() => ins.prompt()}>Install the app</button>
-        </section>
-      ) : null}
-
       <div className="in-tabs" role="tablist">
         {[["ios", "iPhone / iPad"], ["android", "Android"], ["desktop", "Computer"]].map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={"in-tab" + (tab === k ? " on" : "")} onClick={() => setTab(k)}>{l}</button>
@@ -86,6 +74,30 @@ export default function InstallPage() {
           <li>DeenHub opens in its own window and gets a shortcut like any other program.</li>
         </ol>
       )}
+
+    </>
+  );
+}
+
+export default function InstallPage() {
+  const ins = useInstall();
+  return (
+    <>
+      <PageHero kicker="Get the app" title="Install DeenHub" arabic="التطبيق">
+        DeenHub installs straight from the browser, like an app from the store: its own icon on your home screen, full screen with no address bar, and it opens even without internet.
+      </PageHero>
+
+      {ins.installed ? (
+        <section className="card in-done"><b>✓ You're using the installed app.</b><p className="muted small">Nothing else to do. Open DeenHub from its icon on your home screen.</p></section>
+      ) : ins.canPrompt ? (
+        <section className="card in-now">
+          <img src="/icon-192.png" alt="" width="64" height="64" />
+          <div><b>Your phone can install DeenHub right now.</b><p className="muted small">One tap, then confirm. It takes about 2 seconds and uses very little space.</p></div>
+          <button type="button" className="btn btn-gold" onClick={() => ins.prompt()}>Install the app</button>
+        </section>
+      ) : null}
+
+      <InstallSteps platform={ins.platform} />
 
       <section className="card in-why">
         <h2 className="rm-h">Why not the App Store or Play Store?</h2>

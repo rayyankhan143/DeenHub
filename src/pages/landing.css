@@ -429,3 +429,18 @@
 }
 .sc-glow { filter: blur(10px); opacity: 0.75; transform-box: fill-box; transform-origin: center; animation: lp-glow 3s ease-in-out infinite alternate; }
 @keyframes lp-glow { to { opacity: 1; transform: scale(1.25); } }
+
+/* Get the app (install without an account) */
+.lp-install-btn { display: inline-flex; align-items: center; gap: 6px; }
+.lp-install-card { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; align-items: start; padding: 34px; border-radius: 28px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 12%, var(--card)), var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line));
+  box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--accent) 60%, transparent); }
+.lp-install-text h2 { margin: 4px 0 10px; }
+.lp-install-text .btn { margin: 8px 0 4px; }
+.lp-install-done { font-weight: 700; color: var(--accent); }
+.lp-install-perks { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-weight: 600; font-size: .9rem; color: var(--muted); }
+.lp-install-steps .in-steps { margin: 0; box-shadow: none; }
+@media (max-width: 860px) { .lp-install-card { grid-template-columns: 1fr; padding: 22px 18px; gap: 16px; } }
+@media (max-width: 520px) { .lp-actions .lp-install-btn { display: none; } }
+#install { scroll-margin-top: 90px; }
+.lp-trust a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

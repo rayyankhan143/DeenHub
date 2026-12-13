@@ -7,6 +7,9 @@ import ContactForm from "../desk/ContactForm.jsx";
 import { BRAND, BRAND_YEAR } from "../brand.js";
 import { StoriesShowcase, SurpriseShowcase, WorshipShowcase } from "./LandingShowcase.jsx";
 import { PROPHETS } from "../stories/prophets.js";
+import { InstallBanner, InstallSteps } from "../install/Install.jsx";
+import { useInstall } from "../install/install.js";
+import "../install/install.css";
 
 const LIVE_STORIES = PROPHETS.filter((p) => p.live).length;
 
@@ -237,6 +240,45 @@ const FAQ = [
 ];
 
 // The public front page. Visitors see only this until they log in or sign up.
+// "Get the app" in the top bar: installs straight away where the browser
+// allows it (Android, Chrome/Edge on computers), otherwise jumps to the steps.
+function InstallNavButton() {
+  const ins = useInstall();
+  if (ins.installed) return null;
+  if (ins.canPrompt) {
+    return <button type="button" className="btn btn-ghost lp-install-btn" onClick={() => ins.prompt()}><span aria-hidden="true">📲</span><span className="lp-hide-xs">Get the app</span></button>;
+  }
+  return <a href="#install" className="btn btn-ghost lp-install-btn" aria-label="Get the app"><span aria-hidden="true">📲</span><span className="lp-hide-xs">Get the app</span></a>;
+}
+
+// Install DeenHub without an account: one-tap install where possible, plus
+// the steps for iPhone, Android and computers.
+function InstallSection() {
+  const ins = useInstall();
+  return (
+    <section id="install" className="lp-section lp-install" aria-labelledby="install-title">
+      <div className="lp-install-card reveal">
+        <div className="lp-install-text">
+          <p className="kicker">Get the app</p>
+          <h2 id="install-title">Put {BRAND} on your <em>home screen</em></h2>
+          <p className="muted">No app store and no account needed to install. Its own icon, full screen, quick to open, and the Quran keeps working without internet.</p>
+          {ins.installed ? (
+            <p className="lp-install-done">✓ {BRAND} is installed on this device.</p>
+          ) : ins.canPrompt ? (
+            <button type="button" className="btn btn-gold lp-btn-lg" onClick={() => ins.prompt()}>📲 Install the app</button>
+          ) : (
+            <p className="small muted">Follow the steps for your device. It takes about 10 seconds.</p>
+          )}
+          <ul className="lp-install-perks">
+            <li>✓ Free, no sign-up to install</li><li>✓ Updates by itself</li><li>✓ Prayer alerts on your phone</li>
+          </ul>
+        </div>
+        {!ins.installed && <div className="lp-install-steps"><InstallSteps platform={ins.platform} /></div>}
+      </div>
+    </section>
+  );
+}
+
 export default function Landing() {
   useReveal();
   const [scrolled, setScrolled] = useState(false);
@@ -261,6 +303,7 @@ export default function Landing() {
           </nav>
           <div className="lp-actions">
             <ThemeToggle />
+            <InstallNavButton />
             <Link to="/login" className="btn btn-ghost lp-hide-sm">Log in</Link>
             <Link to="/signup" className="btn btn-primary">Get started</Link>
           </div>
@@ -294,7 +337,7 @@ export default function Landing() {
               <li>✓ 114 surahs with audio</li>
               <li>✓ 6 hadith collections</li>
               <li>✓ {LIVE_STORIES} prophets’ stories</li>
-              <li>✓ Install on your phone</li>
+              <li><a href="#install">✓ Install on your phone</a></li>
             </ul>
           </div>
           <HeroDevice />
@@ -409,6 +452,8 @@ export default function Landing() {
           </ol>
         </section>
 
+        <InstallSection />
+
         <section id="faq" className="lp-section lp-faq" aria-labelledby="faq-title">
           <div className="lp-head reveal">
             <p className="kicker">Questions</p>
@@ -444,11 +489,13 @@ export default function Landing() {
         </div>
       </section>
 
+      <InstallBanner landing />
+
       <footer className="lp-foot">
         <div className="lp-foot-inner">
           <div><Logo /><p className="muted small">Everything for your Deen, in one place.</p></div>
           <nav aria-label="Footer">
-            <a href="#features">Features</a><a href="#stories">Stories</a><a href="#surprise">Daily video</a><a href="#academy">Academy</a><a href="#schools">For schools</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+            <a href="#features">Features</a><a href="#stories">Stories</a><a href="#surprise">Daily video</a><a href="#academy">Academy</a><a href="#schools">For schools</a><a href="#install">Get the app</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
           </nav>
           <p className="muted small">© {BRAND_YEAR} {BRAND} · Quran data from quran.com</p>
         </div>
