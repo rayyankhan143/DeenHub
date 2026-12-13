@@ -36,17 +36,43 @@ export default function AdminUsers({ me, reloadKey }) {
     } catch (err) { setMsg({ ok: false, text: err.message }); }
   }
 
+  // A one-hour link to send someone who forgot their password (works without email set up).
+  const [link, setLink] = useState(null);
+  async function makeLink(u) {
+    try {
+      const d = await api("/api/admin/users/reset-link", { id: u.id });
+      setLink({ name: u.name, email: u.email, url: d.link, minutes: d.minutes, copied: false });
+      setMsg(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) { setMsg({ ok: false, text: e.message }); }
+  }
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(link.url); setLink((l) => ({ ...l, copied: true })); } catch { /* select it by hand */ }
+  }
+
   const list = (users || []).filter((u) => !q || `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <section className="card" aria-labelledby="users-title">
       <div className="section-head admin-comp-head">
         <div>
           <h2 id="users-title">👥 Accounts</h2>
-          <p className="muted">Freeze or unfreeze an account, or set a new password for someone.</p>
+          <p className="muted">Freeze or unfreeze an account, set a new password, or make a reset link for someone who forgot theirs.</p>
         </div>
         <input className="filter-select" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       {msg && <div className={"notice" + (msg.ok ? " ok" : "")} role="status">{msg.text}</div>}
+      {link && (
+        <div className="notice ok reset-link-box" role="status">
+          <strong>Reset link for {link.name}</strong>
+          <p className="small">Send this to {link.email} by email or message. It works once, for {link.minutes} minutes.</p>
+          <input type="text" readOnly value={link.url} onFocus={(e) => e.target.select()} />
+          <div className="reset-link-actions">
+            <button type="button" className="btn btn-primary btn-sm" onClick={copyLink}>{link.copied ? "Copied ✓" : "Copy link"}</button>
+            <a className="btn btn-ghost btn-sm" href={`mailto:${link.email}?subject=${encodeURIComponent("Reset your DeenHub password")}&body=${encodeURIComponent(`Assalamu alaikum ${link.name},\n\nHere is your link to choose a new DeenHub password. It works once, for ${link.minutes} minutes:\n\n${link.url}\n`)}`}>Open email</a>
+            <button type="button" className="link-btn" onClick={() => setLink(null)}>Close</button>
+          </div>
+        </div>
+      )}
       {editing && (
         <form className="pw-form" onSubmit={savePw}>
           <strong>New password for {editing.name}</strong>
@@ -75,7 +101,7 @@ export default function AdminUsers({ me, reloadKey }) {
                     </button>
                   )}
                 </td>
-                <td><button type="button" className="link-btn" onClick={() => { setEditing(u); setPw(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Set password</button></td>
+                <td><button type="button" className="link-btn" onClick={() => { setEditing(u); setPw(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Set password</button> <button type="button" className="link-btn" onClick={() => makeLink(u)}>Reset link</button></td>
               </tr>
             ))}
           </tbody>

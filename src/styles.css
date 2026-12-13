@@ -781,3 +781,23 @@ html { scroll-behavior: smooth; }
 .tools-btn-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; flex: none; }
 .tools-btn-text { display: grid; flex: 1; min-width: 0; line-height: 1.2; }
 .tools-btn-text small { color: var(--muted); font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Forgot / reset password ---------- */
+.forgot-link { margin: -6px 0 14px; text-align: right; }
+.pw-done { text-align: center; }
+.pw-done .big { font-size: 2.4rem; margin: 4px 0 8px; }
+.reset-link-box { display: grid; gap: 8px; }
+.reset-link-box p { margin: 0; }
+.reset-link-box input { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 0.85rem; }
+.reset-link-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.set-pw { max-width: 420px; }
+.set-others { margin-top: 18px; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- While a page downloads (see page() in App.jsx) ---------- */
+.page-loading { display: grid; place-items: center; min-height: 40vh; }
+.page-loading span { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--accent-soft); border-top-color: var(--accent); animation: page-spin .8s linear infinite; opacity: 0; animation-delay: .25s; animation-fill-mode: forwards; }
+@keyframes page-spin { from { opacity: 1; transform: rotate(0); } to { opacity: 1; transform: rotate(360deg); } }
+.sv-card-wait { height: 150px; border-radius: 24px; margin: 0 0 18px; background: linear-gradient(135deg, #1a1030, #0b1a2a 60%, #06140f); opacity: .5; }
+/* Settings on phones: long menu options (salah method) used to make the whole page wider than the screen. */
+.set-card { min-width: 0; }
+.set-card select { max-width: 100%; min-width: 0; }

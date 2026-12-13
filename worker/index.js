@@ -5,6 +5,7 @@
 //   POST /api/login    {email, password}        -> logs in
 //   POST /api/logout                            -> logs out
 //   GET  /api/me                                -> who is logged in (or null)
+//   /api/password/... and /api/logout-others    -> forgot / reset / change password (worker/safety.js)
 //   GET  /api/admin/stats                       -> numbers for the admin page (admins only)
 //   POST /api/admin/users {name, email, password, role} -> admin adds an account
 //   POST /api/names, GET /api/names             -> old name-only sign-up (kept for links that still use it)
@@ -21,6 +22,7 @@ import { PUSH_TABLES, pushRoutes, runPushCron } from "./push.js";
 import { STORY_TABLES, storyRoutes } from "./stories.js";
 import { LEVEL_TABLES, levelRoutes } from "./levels.js";
 import { TRACKER_TABLES, trackerRoutes } from "./trackers.js";
+import { SAFETY_TABLES, safetyRoutes, blocked, record, clearAttempts, clientIp, TOO_MANY_LOGINS, TOO_MANY_TRIES } from "./safety.js";
 
 const SESSION_COOKIE = "dh_session";
 const SESSION_DAYS = 30;
@@ -53,7 +55,7 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES].map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES].map((sql) => env.DB.prepare(sql)));
   // Columns added after launch. ALTER fails harmlessly if the column already exists.
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
@@ -162,6 +164,9 @@ async function signup(request, env) {
   if (!name || name.length > 100) return json({ error: "Please enter your name (up to 100 letters)." }, 400);
   if (!EMAIL_RE.test(email) || email.length > 200) return json({ error: "Please enter a valid email address." }, 400);
   if (password.length < 8 || password.length > 200) return json({ error: "Your password needs at least 8 characters." }, 400);
+  const ip = clientIp(request);
+  if (await blocked(env, "signup_ip", ip)) return json({ error: "Too many new accounts from your connection. Please try again in an hour." }, 429);
+  await record(env, "signup_ip", ip);
 
   const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   if (exists) return json({ error: "An account with this email already exists. Try logging in." }, 409);
@@ -193,13 +198,24 @@ async function login(request, env) {
   const wrong = json({ error: "That email and password don’t match. Please try again." }, 401);
   if (!email || !password || password.length > 200) return wrong;
 
+  // Stop password guessing: a few wrong tries per account, a few more per connection.
+  const ip = clientIp(request);
+  if (await blocked(env, "login_ip", ip)) return json({ error: TOO_MANY_TRIES, code: "too_many" }, 429);
+  if (await blocked(env, "login_email", email)) return json({ error: TOO_MANY_LOGINS, code: "too_many" }, 429);
+  const failed = async () => {
+    await record(env, "login_email", email);
+    await record(env, "login_ip", ip);
+    return wrong;
+  };
+
   const user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
   if (!user) {
     await hashPassword(password, randomHex(16)); // same timing whether or not the email exists
-    return wrong;
+    return failed();
   }
   const hash = await hashPassword(password, user.password_salt);
-  if (!safeEqual(hash, user.password_hash)) return wrong;
+  if (!safeEqual(hash, user.password_hash)) return failed();
+  await clearAttempts(env, "login_email", email);
   if (user.is_locked) return json({ error: "This account has been frozen. Please contact DeenHub support." }, 403);
 
   const cookie = await startSession(env, user.id);
@@ -310,7 +326,8 @@ Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex
   pushRoutes({ json, readJson, currentUser }),
   storyRoutes({ json, readJson, currentUser }),
   levelRoutes({ json, readJson, currentUser, randomHex }),
-  trackerRoutes({ json, readJson, currentUser }));
+  trackerRoutes({ json, readJson, currentUser }),
+  safetyRoutes({ json, readJson, currentUser, hashPassword, randomHex, sha256, safeEqual, startSession, publicUser, readCookie, SESSION_COOKIE }));
 
 export default {
   async fetch(request, env, ctx) {
