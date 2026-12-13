@@ -79,7 +79,10 @@ export function AuthProvider({ children }) {
     try { if (user) localStorage.setItem(ME_KEY, JSON.stringify(user)); else localStorage.removeItem(ME_KEY); } catch { /* ignore */ }
   }, [user, status]);
 
-  const value = useMemo(() => ({ user, status, login, signup, logout, refresh }), [user, status, login, signup, logout, refresh]);
+  // Logged in some other way (for example a password reset link).
+  const adopt = useCallback((u) => { setUser(u); setStatus("in"); }, []);
+
+  const value = useMemo(() => ({ user, status, login, signup, logout, refresh, adopt }), [user, status, login, signup, logout, refresh, adopt]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
