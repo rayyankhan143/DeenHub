@@ -62,6 +62,7 @@ function kindOf(c) {
     return { head: "Certificate of Excellence", sub: place, seal: ["1st", "2nd", "3rd"][c.rank - 1] || "★", line: "for outstanding achievement in" };
   }
   if (c.kind === "level") return { head: "Certificate of Dedication", sub: "Master · 25,000 XP", seal: "★", line: "for steadfast dedication on the path of knowledge, reaching" };
+  if (c.kind === "course") return { head: "Certificate of Completion", sub: "Course", seal: "✓", line: "for successfully completing" };
   if (c.kind === "academy") return { head: "Certificate of Completion", sub: "Academy", seal: "✓", line: "for successfully completing" };
   return { head: "Certificate of Participation", sub: "Arena", seal: "★", line: "for taking part with honesty in" };
 }

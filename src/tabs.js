@@ -1,4 +1,4 @@
-import { LeafCheckIcon, PlateIcon, PrayerMatIcon, LanternIcon, BellIcon, CoinIcon, CrescentIcon, KhatmIcon, StarIcon, CalendarIcon, CompassIcon, MosqueIcon, CapIcon, PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, GridIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
+import { CertIcon, HandshakeIcon, SparkleIcon, LeafCheckIcon, PlateIcon, PrayerMatIcon, LanternIcon, BellIcon, CoinIcon, CrescentIcon, KhatmIcon, StarIcon, CalendarIcon, CompassIcon, MosqueIcon, CapIcon, PeopleIcon, TrophyIcon, BuddyIcon, DuasIcon, GridIcon, HadithIcon, HomeIcon, QuranIcon, SunnahIcon } from "./components/Icons.jsx";
 
 // The five pillars of the app. "piece" is the build step each one arrives in.
 export const PILLARS = [
@@ -111,7 +111,7 @@ export const SECTIONS = [
     arabic: "تعلّم",
     icon: QuranIcon,
     blurb: "Read the Quran and hadith, follow the stories of the Prophets, and take courses.",
-    match: ["/learn", "/quran", "/hadith", "/stories", "/academy", "/surprise"],
+    match: ["/learn", "/quran", "/hadith", "/stories", "/academy", "/surprise", "/courses", "/programs"],
     groups: [
       {
         items: [
@@ -119,6 +119,15 @@ export const SECTIONS = [
           sub("/hadith", "Hadith", "The six major collections, each hadith graded", HadithIcon),
           sub("/stories", "Stories of the Prophets", "Animated journey from Adam onwards", LanternIcon),
           sub("/academy", "Academy", "Tajweed, Fiqh, Seerah and more, with quizzes", CapIcon),
+          sub("/courses", "Courses", "Courses from teachers, with a certificate", CertIcon),
+        ],
+      },
+      {
+        title: "Guided programs",
+        items: [
+          sub("/programs/ramadan", "Ramadan in 30 days", "A lesson and three tasks for each day", CrescentIcon),
+          sub("/programs/hajj", "Hajj & Umrah", "30 days to get ready for the journey", MosqueIcon),
+          sub("/programs/newmuslim", "New Muslim journey", "90 gentle days, with a mentor", SparkleIcon),
         ],
       },
     ],
@@ -148,7 +157,7 @@ export const SECTIONS = [
     arabic: "مجتمع",
     icon: PeopleIcon,
     blurb: "Compete, climb the leaderboards and learn with friends.",
-    match: ["/together", "/arena", "/community", "/stories/leaderboard"],
+    match: ["/together", "/arena", "/community", "/stories/leaderboard", "/family", "/classes"],
     groups: [
       {
         title: "Compete",
@@ -161,6 +170,8 @@ export const SECTIONS = [
       {
         title: "Together",
         items: [
+          sub("/family", "Family", "See your children's prayers and Quran, set goals", HandshakeIcon),
+          sub("/classes", "Classes", "For teachers: set tasks and follow your students", CapIcon),
           sub("/community/friends", "Friends", "Find people by name or Deen ID", PeopleIcon),
           sub("/community/groups", "Groups", "Study circles and family groups", PeopleIcon),
           sub("/community/chat", "Chat", "Messages with friends and groups", BuddyIcon),
