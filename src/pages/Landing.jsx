@@ -7,7 +7,7 @@ import ContactForm from "../desk/ContactForm.jsx";
 import { BRAND, BRAND_YEAR } from "../brand.js";
 import { StoriesShowcase, SurpriseShowcase, WorshipShowcase } from "./LandingShowcase.jsx";
 import { PROPHETS } from "../stories/prophets.js";
-import { InstallBanner, InstallSteps } from "../install/Install.jsx";
+import { InAppNotice, InstallBanner, InstallSteps, ShareAppButton } from "../install/Install.jsx";
 import { useInstall } from "../install/install.js";
 import "../install/install.css";
 
@@ -272,6 +272,8 @@ function InstallSection() {
           <ul className="lp-install-perks">
             <li>✓ Free, no sign-up to install</li><li>✓ Updates by itself</li><li>✓ Prayer alerts on your phone</li>
           </ul>
+          <InAppNotice />
+          <div className="lp-install-share"><ShareAppButton label="Send to family on WhatsApp" /></div>
         </div>
         {!ins.installed && <div className="lp-install-steps"><InstallSteps platform={ins.platform} /></div>}
       </div>

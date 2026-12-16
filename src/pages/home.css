@@ -142,3 +142,4 @@
   .hm-next small, .hm-level small { font-size: 0.72rem; }
   .hm-level-top { font-size: 0.78rem; flex-wrap: wrap; gap: 2px 6px; }
 }
+.hm-share { margin: 18px 0 8px; }

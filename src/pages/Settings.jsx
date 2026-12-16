@@ -89,7 +89,7 @@ export default function Settings() {
           <input type="range" min="14" max="48" value={s.quran_font_size} onChange={(e) => updateSettings({ quran_font_size: Number(e.target.value) })} />
         </label>
         <label className="set-row">
-          <span>Show the English translation</span>
+          <span>Show the translation (English or Urdu)</span>
           <input type="checkbox" checked={s.quran_show_translation} onChange={(e) => updateSettings({ quran_show_translation: e.target.checked })} />
         </label>
       </div>

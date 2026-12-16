@@ -15,6 +15,17 @@ const COUNTRY_METHOD = {
 };
 export const methodForCountry = (code) => COUNTRY_METHOD[String(code || "").toLowerCase()];
 
+// Countries where most mosques follow the Hanafi (later) Asr time.
+const HANAFI_COUNTRIES = new Set(["pk", "in", "bd", "af"]);
+export const schoolForCountry = (code) => (HANAFI_COUNTRIES.has(String(code || "").toLowerCase()) ? 1 : 0);
+
+// Typed country names (and common spellings) to a country code, so a typed
+// "Pakistan" still gets the right method even if the city lookup fails.
+const COUNTRY_NAMES = { pakistan: "pk", pak: "pk", "پاکستان": "pk", india: "in", bangladesh: "bd", afghanistan: "af",
+  "united kingdom": "gb", uk: "gb", england: "gb", "saudi arabia": "sa", ksa: "sa", uae: "ae", "united arab emirates": "ae",
+  usa: "us", "united states": "us", canada: "ca", qatar: "qa", kuwait: "kw", oman: "om", bahrain: "bh" };
+export const ccFromName = (name) => COUNTRY_NAMES[String(name || "").trim().toLowerCase()] || "";
+
 const NOM = "https://nominatim.openstreetmap.org";
 
 export async function lookupCity(city, country) {
@@ -28,7 +39,7 @@ export async function lookupCity(city, country) {
     lon: +(+hit.lon).toFixed(4),
     city,
     country: country || a.country || "",
-    cc: a.country_code || "",
+    cc: a.country_code || ccFromName(country),
     label: [city, country || a.country].filter(Boolean).join(", "),
   };
 }
@@ -61,8 +72,10 @@ export function gpsSpot() {
 // The settings patch for a new location: also picks the country's usual
 // calculation method, unless the user already chose one by hand.
 export function locationPatch(settings, spot) {
-  const patch = { prayer_location: spot };
-  const m = methodForCountry(spot.cc);
+  const cc = spot.cc || ccFromName(spot.country);
+  const patch = { prayer_location: cc && !spot.cc ? { ...spot, cc } : spot };
+  const m = methodForCountry(cc);
   if (!settings.prayer_method_chosen && m != null) patch.prayer_method = m;
+  if (!settings.prayer_school_chosen && cc) patch.prayer_school = schoolForCountry(cc);
   return patch;
 }

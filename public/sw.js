@@ -10,10 +10,23 @@ const PRECACHE = [] /* __PRECACHE__ */;
 const SHELL = `deenhub-shell-${BUILD}`;
 const DATA = "deenhub-data-v1"; // kept across updates
 
+// Files in /assets/ have their contents in their name, so one already saved by
+// an older version is the same file: reuse it instead of downloading it again
+// (saves mobile data on every update).
+async function copyOrFetch(cache, u) {
+  try {
+    if (u.startsWith("/assets/")) {
+      const old = await caches.match(u);
+      if (old) return cache.put(u, old);
+    }
+    await cache.add(new Request(u, { cache: "reload" }));
+  } catch { /* ignore */ }
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(SHELL)
-      .then((c) => Promise.all(PRECACHE.map((u) => c.add(new Request(u, { cache: "reload" })).catch(() => {}))))
+      .then((c) => Promise.all(PRECACHE.map((u) => copyOrFetch(c, u))))
       .then(() => self.skipWaiting())
   );
 });
