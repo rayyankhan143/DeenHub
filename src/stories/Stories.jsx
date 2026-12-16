@@ -12,6 +12,8 @@ import Scene from "./Scenes.jsx";
 import { GatherGame, MemoryGame, OrderGame, SortGame, SteadyGame, WhispersGame } from "./Games.jsx";
 import { GranaryGame, LocustsGame } from "./ArcadeMore.jsx";
 import { RiverGame, ScalesGame } from "./GamesMusa.jsx";
+import { AntsGame, SlingGame } from "./GamesKings.jsx";
+import { TracksGame } from "./GamesMuhammad.jsx";
 import { ChoiceGame, LessonCard, ReasonGame, SaiGame, TurnsGame, WordsGame } from "./GamesLesson.jsx";
 import { ayahAudio, loadSource, narrateScene, newRun, stopAll, unlock, wait } from "./narrator.js";
 import { introFor } from "./script.js";
@@ -419,7 +421,7 @@ function Player() {
             <div className="cx-grade" />
             <div className="cx-flare" />
             <div className="cx-bars"><i /><i /></div>
-            {isNextTeaser && <p className="pl-next-name">Next: Prophet {findProphet(story.next.id).name} <span className="arabic" lang="ar">{findProphet(story.next.id).ar}</span> 🔒</p>}
+            {isNextTeaser && story.next.id && <p className="pl-next-name">Next: Prophet {findProphet(story.next.id).name} <span className="arabic" lang="ar">{findProphet(story.next.id).ar}</span> 🔒</p>}
           </div>
         </section>
         <section className="pl-side">
@@ -471,6 +473,9 @@ function Player() {
           {chapter.game === "sort" && <SortGame {...story.sorts[chapter.n]} onDone={afterGame} />}
           {chapter.game === "match" && <MemoryGame {...story.match[chapter.n]} onDone={afterGame} />}
           {chapter.game === "scales" && <ScalesGame onDone={afterGame} />}
+          {chapter.game === "sling" && <SlingGame onDone={afterGame} />}
+          {chapter.game === "ants" && <AntsGame onDone={afterGame} />}
+          {chapter.game === "tracks" && <TracksGame onDone={afterGame} />}
           {(chapter.game === "nile" || chapter.game === "sea") && <RiverGame mode={chapter.game} onDone={afterGame} />}
           <button type="button" className="pl-skip" onClick={afterGame}>Skip game</button>
         </div>
@@ -512,10 +517,11 @@ function Player() {
             <span className="pl-seal big" aria-hidden="true">✦</span>
             <p className="gm-title">Story complete</p>
             <h2 className="qz-q">Prophet {p.name} <span className="arabic" lang="ar">{honorific(p)}</span></h2>
-            {STORIES[story.next.id] ? <p className="muted">The story of Prophet {findProphet(story.next.id).name} is now open.</p>
+            {!story.next.id ? <p className="muted">You have finished the whole journey of the prophets, from Adam to Muhammad ﷺ. MashaAllah! Go back to any story to earn its cards and boss badge.</p>
+              : STORIES[story.next.id] ? <p className="muted">The story of Prophet {findProphet(story.next.id).name} is now open.</p>
               : <p className="muted">The story of Prophet {findProphet(story.next.id).name} is being prepared. It will unlock here, in shaa Allah.</p>}
             <div className="gm-row">
-              {STORIES[story.next.id] ? <Link to={`/stories/${story.next.id}`} className="btn btn-gold">Begin Prophet {findProphet(story.next.id).name} →</Link>
+              {story.next.id && STORIES[story.next.id] ? <Link to={`/stories/${story.next.id}`} className="btn btn-gold">Begin Prophet {findProphet(story.next.id).name} →</Link>
                 : <Link to="/stories" className="btn btn-gold">Back to the journey</Link>}
               <Link to={`/stories/${id}`} className="btn btn-ghost">Chapters</Link>
             </div>
@@ -547,7 +553,7 @@ export function ContinueStory() {
       <span className="sj-home-text">
         <small>Stories of the Prophets</small>
         <b>{next ? (started ? `Continue: ${next.title}` : `Begin with Prophet ${p.name}`) : `Prophet ${p.name}: story complete ✓`}</b>
-        <span>{next ? `Chapter ${next.n} of ${story.chapters.length} · Prophet ${p.name}` : `Next: Prophet ${PROPHETS[i + 1]?.name}, coming soon`}</span>
+        <span>{next ? `Chapter ${next.n} of ${story.chapters.length} · Prophet ${p.name}` : (PROPHETS[i + 1] ? `Next: Prophet ${PROPHETS[i + 1].name}` : "The whole journey is complete, mashaAllah")}</span>
       </span>
       <span className="sj-home-go" aria-hidden="true">▶</span>
     </Link>
