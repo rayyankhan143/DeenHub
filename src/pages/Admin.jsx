@@ -3,6 +3,7 @@ import AdminCompetitions from "../compete/AdminCompetitions.jsx";
 import AdminDesk from "../desk/AdminDesk.jsx";
 import AdminUsers from "../desk/AdminUsers.jsx";
 import AdminRetakes from "../academy/AdminRetakes.jsx";
+import AdminCourses from "../spaces/AdminCourses.jsx";
 import { useAuth } from "../state/auth.jsx";
 import "../desk/desk.css";
 import PageHero from "../components/PageHero.jsx";
@@ -134,6 +135,8 @@ export default function Admin() {
           <AdminCompetitions />
 
           <AdminRetakes />
+
+          <AdminCourses />
 
           <LevelCalls />
 

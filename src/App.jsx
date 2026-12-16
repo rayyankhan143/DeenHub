@@ -57,6 +57,10 @@ const SurprisePage = page(() => import("./surprise/Surprise.jsx"));
 const Section = page(() => import("./pages/Section.jsx"));
 const Settings = page(() => import("./pages/Settings.jsx"));
 const InstallPage = page(() => import("./install/Install.jsx"));
+const Family = page(() => import("./spaces/Family.jsx"));
+const Classes = page(() => import("./spaces/Classes.jsx"));
+const Programs = page(() => import("./spaces/Programs.jsx"));
+const Courses = page(() => import("./spaces/Courses.jsx"));
 
 export default function App() {
   return (
@@ -103,6 +107,10 @@ export default function App() {
         <Route path="/qada" element={<Qada />} />
         <Route path="/fasts" element={<Fasts />} />
         <Route path="/halal" element={<Halal />} />
+        <Route path="/family" element={<Family />} />
+        <Route path="/classes/*" element={<Classes />} />
+        <Route path="/programs/*" element={<Programs />} />
+        <Route path="/courses/*" element={<Courses />} />
         {PILLARS.filter((p) => !p.live).map((p) => (
           <Route key={p.path} path={p.path.slice(1) + "/*"} element={<ComingSoon pillar={p} />} />
         ))}

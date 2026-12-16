@@ -20,6 +20,7 @@ import "./hadith/hadith.css";
 import "./worship/worship.css";
 import "./compete/arena.css";
 import "./community/community.css";
+import "./spaces/spaces.css";
 import App from "./App.jsx";
 import { UserStateProvider } from "./state/userState.jsx";
 import { AuthProvider } from "./state/auth.jsx";
