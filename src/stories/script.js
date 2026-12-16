@@ -46,7 +46,7 @@ export function ayahAudio(key) {
 const SURAH_SAY = {
   2: "al-Baqarah", 3: "Aali Imraan", 4: "an-Nisaa", 5: "al-Maa-idah", 6: "al-An-aam", 7: "al-A-raaf", 9: "at-Tawbah",
   10: "Yoonus", 11: "Hood", 12: "Yoosuf", 14: "Ib-raheem", 15: "al-Hijr", 16: "an-Nahl", 17: "al-Israa", 18: "al-Kahf", 19: "Maryam",
-  20: "Taa Haa", 21: "al-Ambiyaa", 22: "al-Hajj", 26: "ash-Shu-araa", 27: "an-Naml", 28: "al-Qasas", 29: "al-Ankaboot", 37: "as-Saaffaat",
+  20: "Taa Haa", 21: "al-Ambiyaa", 22: "al-Hajj", 26: "ash-Shu-araa", 27: "an-Naml", 28: "al-Qasas", 29: "al-Ankaboot", 34: "Saba", 37: "as-Saaffaat",
   38: "Saad", 39: "az-Zumar", 40: "Ghaafir", 41: "Fussilat", 46: "al-Ahqaaf", 51: "ath-Thaariyaat", 54: "al-Qamar", 55: "ar-Rah-maan",
   58: "al-Mujaadilah", 61: "as-Saff", 66: "at-Tahreem", 69: "al-Haaqqah", 71: "Nooh", 79: "an-Naazi-aat", 83: "al-Mutaffifeen", 89: "al-Fajr", 91: "ash-Shams", 94: "ash-Sharh",
 };
@@ -166,6 +166,21 @@ const SAY = [
   [/\bIbn Hibban\b/g, "Ibn Hibbaan"],
   [/\bal-Albani\b/g, "al-Albaanee"],
   [/\bJami' at-Tirmidhi\b/g, "Jaami at-Tirmithee"],
+  [/\bTalut\b/g, "Taaloot"],
+  [/\bJalut\b/g, "Jaaloot"],
+  [/\bZabur\b/g, "Zaboor"],
+  [/\bSaba'/g, "Saba"],
+  [/\bBilqis\b/g, "Bilqees"],
+  [/'ifrit\b/g, "ifreet"],
+  [/\bMujahid\b/g, "Mujaahid"],
+  [/\bShamwil\b/g, "Shamweel"],
+  [/\bAsif\b/g, "Aasif"],
+  [/\bDhul-Qarnayn\b/g, "Thul-Qarnayn"],
+  [/\bBa'l\b/g, "Baal"],
+  [/\bal-Kahf\b/g, "al-Kahf"],
+  [/\bkhalifah\b/g, "khaleefah"],
+  [/\bsajdah\b/g, "sajdah"],
+  [/\bin shaa Allah\b/gi, "in shaa Allaah"],
 ];
 
 export function forSpeech(text = "") {

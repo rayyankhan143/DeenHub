@@ -14,5 +14,8 @@ import yusuf from "./yusuf.js";
 import ayyub from "./ayyub.js";
 import shuayb from "./shuayb.js";
 import musa from "./musa.js";
+import dhulkifl from "./dhulkifl.js";
+import dawud from "./dawud.js";
+import sulayman from "./sulayman.js";
 
-export const QUIZZES = { adam, idris, nuh, hud, salih, ibrahim, lut, ismail, ishaq, yaqub, yusuf, ayyub, shuayb, musa };
+export const QUIZZES = { adam, idris, nuh, hud, salih, ibrahim, lut, ismail, ishaq, yaqub, yusuf, ayyub, shuayb, musa, dhulkifl, dawud, sulayman };

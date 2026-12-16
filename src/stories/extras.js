@@ -148,6 +148,16 @@ export const CARDS = [
   { p: "musa", ch: 9, s: 4, kind: "miracle", title: "The Sea Split", text: "Each side like a huge mountain.", ref: "Quran 26:63" },
   { p: "musa", ch: 10, s: 2, kind: "miracle", title: "Twelve Springs", text: "Each tribe knew its own place to drink.", ref: "Quran 2:60" },
   { p: "musa", ch: 12, s: 3, kind: "place", title: "Where the Two Seas Meet", text: "A servant given knowledge from Allah Himself.", ref: "Quran 18:65" },
+  { p: "dhulkifl", ch: 1, s: 0, kind: "event", title: "Among the Patient", text: "Isma'il, Idris and Dhul-Kifl: each was among the patient.", ref: "Quran 21:85" },
+  { p: "dhulkifl", ch: 5, s: 0, kind: "event", title: "True Strength", text: "The strong one controls himself when angry.", ref: "Sahih al-Bukhari 6114" },
+  { p: "dawud", ch: 2, s: 3, kind: "miracle", title: "The Ark Returns", text: "Carried by the angels, with calm from your Lord.", ref: "Quran 2:248" },
+  { p: "dawud", ch: 3, s: 0, kind: "place", title: "The River", text: "Whoever drinks from it is not with me, except a handful.", ref: "Quran 2:249" },
+  { p: "dawud", ch: 5, s: 3, kind: "event", title: "Dawud and Jalut", text: "And Dawud killed Jalut.", ref: "Quran 2:251" },
+  { p: "dawud", ch: 7, s: 1, kind: "miracle", title: "The Mountains Praised", text: "O mountains, repeat praise with him, and you birds.", ref: "Quran 34:10" },
+  { p: "sulayman", ch: 3, s: 1, kind: "miracle", title: "The Wind", text: "A month's journey by morning, and a month by evening.", ref: "Quran 34:12" },
+  { p: "sulayman", ch: 5, s: 2, kind: "place", title: "The Valley of the Ants", text: "Ants, get into your homes!", ref: "Quran 27:18" },
+  { p: "sulayman", ch: 6, s: 2, kind: "event", title: "The Hoopoe", text: "I have come from Saba' with certain news.", ref: "Quran 27:22" },
+  { p: "sulayman", ch: 9, s: 2, kind: "place", title: "The Palace of Glass", text: "A palace floored smooth with glass.", ref: "Quran 27:44" },
 ].map((c, i) => ({ ...c, id: `${c.p}-${c.ch}-${c.s}`, no: i + 1 }));
 
 export const cardArt = (c) => STORIES[c.p]?.chapters.find((x) => x.n === c.ch)?.scenes[c.s]?.art || "cosmos";

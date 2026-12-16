@@ -14,6 +14,9 @@ import { YUSUF } from "./yusuf.js";
 import { AYYUB } from "./ayyub.js";
 import { SHUAYB } from "./shuayb.js";
 import { MUSA } from "./musa.js";
+import { DHULKIFL } from "./dhulkifl.js";
+import { DAWUD } from "./dawud.js";
+import { SULAYMAN } from "./sulayman.js";
 import { QUIZZES } from "./quiz/index.js";
 
 // The quizzes live in quiz/<id>.js with each correct answer written first;
@@ -34,6 +37,6 @@ function mixAnswers(story) {
   return story;
 }
 
-export const STORIES = { adam: mixAnswers(ADAM), idris: mixAnswers(IDRIS), nuh: mixAnswers(NUH), hud: mixAnswers(HUD), salih: mixAnswers(SALIH), ibrahim: mixAnswers(IBRAHIM), lut: mixAnswers(LUT), ismail: mixAnswers(ISMAIL), ishaq: mixAnswers(ISHAQ), yaqub: mixAnswers(YAQUB), yusuf: mixAnswers(YUSUF), ayyub: mixAnswers(AYYUB), shuayb: mixAnswers(SHUAYB), musa: mixAnswers(MUSA) };
+export const STORIES = { adam: mixAnswers(ADAM), idris: mixAnswers(IDRIS), nuh: mixAnswers(NUH), hud: mixAnswers(HUD), salih: mixAnswers(SALIH), ibrahim: mixAnswers(IBRAHIM), lut: mixAnswers(LUT), ismail: mixAnswers(ISMAIL), ishaq: mixAnswers(ISHAQ), yaqub: mixAnswers(YAQUB), yusuf: mixAnswers(YUSUF), ayyub: mixAnswers(AYYUB), shuayb: mixAnswers(SHUAYB), musa: mixAnswers(MUSA), dhulkifl: mixAnswers(DHULKIFL), dawud: mixAnswers(DAWUD), sulayman: mixAnswers(SULAYMAN) };
 export const CHAPTER_XP = 20;
 export const STORY_XP = 50;
