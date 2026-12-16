@@ -158,6 +158,13 @@ export const CARDS = [
   { p: "sulayman", ch: 5, s: 2, kind: "place", title: "The Valley of the Ants", text: "Ants, get into your homes!", ref: "Quran 27:18" },
   { p: "sulayman", ch: 6, s: 2, kind: "event", title: "The Hoopoe", text: "I have come from Saba' with certain news.", ref: "Quran 27:22" },
   { p: "sulayman", ch: 9, s: 2, kind: "place", title: "The Palace of Glass", text: "A palace floored smooth with glass.", ref: "Quran 27:44" },
+  { p: "ilyas", ch: 2, s: 2, kind: "event", title: "The Best of Creators", text: "Do you call on Ba'l, and leave the Best of creators?", ref: "Quran 37:125" },
+  { p: "ilyas", ch: 4, s: 1, kind: "event", title: "Peace upon Ilyas", text: "Peace be upon Il-Yasin.", ref: "Quran 37:130" },
+  { p: "alyasa", ch: 1, s: 2, kind: "event", title: "Among the Best", text: "Isma'il, al-Yasa' and Dhul-Kifl: each among the best.", ref: "Quran 38:48" },
+  { p: "yunus", ch: 3, s: 2, kind: "event", title: "The Storm", text: "He ran to the laden ship, and drew lots.", ref: "Quran 37:140-141" },
+  { p: "yunus", ch: 5, s: 0, kind: "miracle", title: "The Du'a in the Dark", text: "There is no god but You. Glory be to You.", ref: "Quran 21:87" },
+  { p: "yunus", ch: 6, s: 4, kind: "place", title: "The Gourd Plant", text: "We made a gourd plant grow over him.", ref: "Quran 37:146" },
+  { p: "yunus", ch: 7, s: 2, kind: "place", title: "Nineveh Believed", text: "Except the people of Yunus: when they believed…", ref: "Quran 10:98" },
 ].map((c, i) => ({ ...c, id: `${c.p}-${c.ch}-${c.s}`, no: i + 1 }));
 
 export const cardArt = (c) => STORIES[c.p]?.chapters.find((x) => x.n === c.ch)?.scenes[c.s]?.art || "cosmos";

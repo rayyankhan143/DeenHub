@@ -48,7 +48,7 @@ const SURAH_SAY = {
   10: "Yoonus", 11: "Hood", 12: "Yoosuf", 14: "Ib-raheem", 15: "al-Hijr", 16: "an-Nahl", 17: "al-Israa", 18: "al-Kahf", 19: "Maryam",
   20: "Taa Haa", 21: "al-Ambiyaa", 22: "al-Hajj", 26: "ash-Shu-araa", 27: "an-Naml", 28: "al-Qasas", 29: "al-Ankaboot", 34: "Saba", 37: "as-Saaffaat",
   38: "Saad", 39: "az-Zumar", 40: "Ghaafir", 41: "Fussilat", 46: "al-Ahqaaf", 51: "ath-Thaariyaat", 54: "al-Qamar", 55: "ar-Rah-maan",
-  58: "al-Mujaadilah", 61: "as-Saff", 66: "at-Tahreem", 69: "al-Haaqqah", 71: "Nooh", 79: "an-Naazi-aat", 83: "al-Mutaffifeen", 89: "al-Fajr", 91: "ash-Shams", 94: "ash-Sharh",
+  58: "al-Mujaadilah", 61: "as-Saff", 45: "al-Jaathiyah", 52: "at-Toor", 66: "at-Tahreem", 68: "al-Qalam", 69: "al-Haaqqah", 71: "Nooh", 79: "an-Naazi-aat", 83: "al-Mutaffifeen", 89: "al-Fajr", 91: "ash-Shams", 94: "ash-Sharh",
 };
 
 let surahNames = null;
@@ -177,6 +177,16 @@ const SAY = [
   [/\bAsif\b/g, "Aasif"],
   [/\bDhul-Qarnayn\b/g, "Thul-Qarnayn"],
   [/\bBa'l\b/g, "Baal"],
+  [/\bIlyas\b/g, "Ilyaas"],
+  [/\bIl-Yasin\b/g, "Il-Yaaseen"],
+  [/\bDhun-Nun\b/g, "Thun-Noon"],
+  [/\bMatta\b/g, "Mattaa"],
+  [/'Addas\b/g, "Addaas"],
+  [/\bTa'if\b/g, "Taa-if"],
+  [/\bNineveh\b/g, "Nineveh"],
+  [/\bal-fulk al-mashhun\b/g, "al-fulk al-mash-hoon"],
+  [/\bIbn Mas'ud\b/g, "Ibn Mas-ood"],
+  [/\bal-Khidr\b/g, "al-Khidr"],
   [/\bal-Kahf\b/g, "al-Kahf"],
   [/\bkhalifah\b/g, "khaleefah"],
   [/\bsajdah\b/g, "sajdah"],
