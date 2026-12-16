@@ -6,7 +6,7 @@ import { CheckIcon } from "../components/Icons.jsx";
 import { useUserState } from "../state/userState.jsx";
 import { useXp } from "../state/xp.jsx";
 import { gpsSpot, locationPatch, lookupCity } from "../state/location.js";
-import { ASR_SCHOOLS, METHODS, PRAYERS, currentPrayer, fmtTime, statusOf, useClock, usePrayerTimes } from "../state/prayer.jsx";
+import { ASR_SCHOOLS, METHODS, asrSchool, PRAYERS, currentPrayer, fmtTime, statusOf, useClock, usePrayerTimes } from "../state/prayer.jsx";
 
 // ---------- location setup ----------
 // Saving here sets the location for the whole app (see src/state/location.js).
@@ -76,7 +76,7 @@ export function MethodSetup() {
       {cur && <p className="muted small">Used in: {cur[2]}. Pick what your local mosque follows.</p>}
       <label className="set-field">
         <span>Asr time</span>
-        <select value={s.prayer_school === 1 ? 1 : 0} onChange={(e) => updateSettings({ prayer_school: Number(e.target.value) })}>
+        <select value={asrSchool(s)} onChange={(e) => updateSettings({ prayer_school: Number(e.target.value), prayer_school_chosen: true })}>
           {ASR_SCHOOLS.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
       </label>

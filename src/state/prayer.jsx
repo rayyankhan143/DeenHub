@@ -4,6 +4,7 @@
 // and Isha until midnight (when the day resets).
 import { useEffect, useState } from "react";
 import { todayStamp, useUserState } from "./userState.jsx";
+import { schoolForCountry } from "./location.js";
 
 export const PRAYERS = [
   ["fajr", "Fajr", "الفجر"],
@@ -48,9 +49,16 @@ export const ASR_SCHOOLS = [
 
 // The AlAdhan query for the saved settings, e.g. "3&school=1". Passed around
 // as "method" so every place that fetches times (Home, alerts, Ramadan) agrees.
+// Hanafi Asr for Pakistan, India, Bangladesh and Afghanistan unless the user
+// picked an Asr time by hand (also fixes locations saved before this rule).
+export function asrSchool(settings) {
+  if (!settings?.prayer_school_chosen && settings?.prayer_location?.cc) return schoolForCountry(settings.prayer_location.cc) || (settings.prayer_school === 1 ? 1 : 0);
+  return settings?.prayer_school === 1 ? 1 : 0;
+}
+
 export function methodParam(settings) {
   const m = settings?.prayer_method ?? 3;
-  const school = settings?.prayer_school === 1 ? 1 : 0;
+  const school = asrSchool(settings);
   return `${m}&school=${school}`;
 }
 

@@ -33,7 +33,13 @@ export function freshProgress() {
   };
 }
 
+// Phones set to Pakistan time start on the Karachi method with Hanafi Asr.
+function inPakistan() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Karachi"; } catch { return false; }
+}
+
 export function defaultState() {
+  const pk = inPakistan();
   return {
     settings: {
       theme: systemTheme(),
@@ -42,9 +48,10 @@ export function defaultState() {
       quran_show_translation: true,
       preferred_reciter_id: 7,
       prayer_location: null, // { lat, lon, label } or { city, country, label }
-      prayer_method: 3, // Muslim World League
-      prayer_school: 0, // Asr: 0 standard, 1 Hanafi
+      prayer_method: pk ? 1 : 3, // 1 Karachi, 3 Muslim World League
+      prayer_school: pk ? 1 : 0, // Asr: 0 standard, 1 Hanafi
       prayer_method_chosen: false, // true once the user picks a method by hand
+      prayer_school_chosen: false, // true once the user picks the Asr time by hand
     },
     progress_tracking: freshProgress(),
     bookmarks: {

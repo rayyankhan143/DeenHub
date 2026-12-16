@@ -21,6 +21,7 @@ function ContinueStory() {
 }
 const SurpriseCard = () => <Suspense fallback={<div className="sv-card-wait" aria-hidden="true" />}><SurpriseCardLazy /></Suspense>;
 import DailyCards from "../daily/DailyCards.jsx";
+import { ShareAppButton } from "../install/Install.jsx";
 import { ramadanInfo } from "../tools/hijri.js";
 import { useUserState } from "../state/userState.jsx";
 import { FastingReminder, JumuahCard, PrayerCard } from "./TodayWidgets.jsx";
@@ -196,6 +197,11 @@ export default function Home() {
         <ContinueStory />
       </section>
       <DailyCards />
+
+      <section className="card in-share hm-share" aria-label="Share DeenHub">
+        <div><b>Share the reward</b><p className="muted small">Send {BRAND} to your family WhatsApp group. Whoever is guided by it, you share in their good.</p></div>
+        <ShareAppButton className="btn btn-primary" label="Share on WhatsApp" />
+      </section>
 
       <footer className="foot">
         <span>© {BRAND_YEAR} {BRAND}</span>

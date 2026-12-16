@@ -16,3 +16,11 @@
 .in-steps { display: grid; gap: 10px; padding: 18px 18px 18px 38px; margin: 0 0 16px; line-height: 1.5; }
 .in-why { margin-bottom: 24px; }
 .in-banner.in-banner-lp { bottom: calc(12px + env(safe-area-inset-bottom)); }
+.in-inapp { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 16px; border: 1.5px solid var(--amber, #d9a441); }
+.in-inapp img { border-radius: 12px; flex: none; }
+.in-share { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.in-share > div { flex: 1; min-width: 200px; }
+.in-wa { display: inline-flex; align-items: center; gap: 8px; }
+.in-wa svg { color: #25d366; }
+.btn-primary.in-wa svg { color: #fff; }
+.lp-install-share { margin-top: 12px; }

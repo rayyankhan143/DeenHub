@@ -279,7 +279,7 @@ function ReaderInner({ kind, id }) {
                   <p className="arabic q-ar" lang="ar">
                     {v.text_uthmani} <span className="q-end" aria-label={`ayah ${n}`}>{n.toLocaleString("ar-EG")}</span>
                   </p>
-                  {showTranslation && translation ? <p className="q-tr">{cleanTranslation(translation)}</p> : null}
+                  {showTranslation && translation ? <p className="q-tr" dir="auto">{cleanTranslation(translation)}</p> : null}
                 </article>
               </div>
             );
