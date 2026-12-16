@@ -171,6 +171,12 @@ export const CARDS = [
   { p: "isa", ch: 3, s: 3, kind: "miracle", title: "The Baby Who Spoke", text: "I am the servant of Allah.", ref: "Quran 19:30" },
   { p: "isa", ch: 5, s: 1, kind: "miracle", title: "The Clay Bird", text: "It becomes a bird, by Allah's permission.", ref: "Quran 3:49" },
   { p: "isa", ch: 8, s: 4, kind: "event", title: "Raised Up", text: "Rather, Allah raised him up to Himself.", ref: "Quran 4:158" },
+  { p: "muhammad", ch: 3, s: 3, kind: "miracle", title: "Read!", text: "Read, in the name of your Lord who created.", ref: "Quran 96:1" },
+  { p: "muhammad", ch: 6, s: 5, kind: "event", title: "Mercy at Ta'if", text: "I hope Allah will bring from their children people who worship Him alone.", ref: "Sahih al-Bukhari 3231" },
+  { p: "muhammad", ch: 7, s: 0, kind: "miracle", title: "The Night Journey", text: "From al-Masjid al-Haram to al-Masjid al-Aqsa.", ref: "Quran 17:1" },
+  { p: "muhammad", ch: 8, s: 6, kind: "place", title: "The Cave of Thawr", text: "Don't be sad, Allah is with us.", ref: "Quran 9:40" },
+  { p: "muhammad", ch: 9, s: 2, kind: "place", title: "The Prophet's Masjid", text: "Palm trunks, stone walls, and the companions carrying stones.", ref: "Sahih al-Bukhari 428" },
+  { p: "muhammad", ch: 11, s: 4, kind: "event", title: "Truth Has Come", text: "Truth has come, and falsehood has vanished.", ref: "Quran 17:81" },
 ].map((c, i) => ({ ...c, id: `${c.p}-${c.ch}-${c.s}`, no: i + 1 }));
 
 export const cardArt = (c) => STORIES[c.p]?.chapters.find((x) => x.n === c.ch)?.scenes[c.s]?.art || "cosmos";

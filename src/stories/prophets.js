@@ -29,7 +29,7 @@ export const PROPHETS = [
   { id: "yunus", name: "Yunus", ar: "يونس", live: true, tagline: "The du'a from the belly of the whale" },
   { id: "zakariyya", name: "Zakariyya and Yahya", ar: "زكريا ويحيى", live: true, tagline: "A du'a answered in old age" },
   { id: "isa", name: "'Isa", ar: "عيسى", live: true, tagline: "The son of Maryam, and the miracles" },
-  { id: "muhammad", name: "Muhammad ﷺ", ar: "محمد ﷺ", tagline: "The final messenger, a mercy to the worlds" },
+  { id: "muhammad", name: "Muhammad ﷺ", ar: "محمد ﷺ", live: true, tagline: "The final messenger, a mercy to the worlds" },
 ];
 
 export const findProphet = (id) => PROPHETS.find((p) => p.id === id);
