@@ -165,6 +165,12 @@ export const CARDS = [
   { p: "yunus", ch: 5, s: 0, kind: "miracle", title: "The Du'a in the Dark", text: "There is no god but You. Glory be to You.", ref: "Quran 21:87" },
   { p: "yunus", ch: 6, s: 4, kind: "place", title: "The Gourd Plant", text: "We made a gourd plant grow over him.", ref: "Quran 37:146" },
   { p: "yunus", ch: 7, s: 2, kind: "place", title: "Nineveh Believed", text: "Except the people of Yunus: when they believed…", ref: "Quran 10:98" },
+  { p: "zakariyya", ch: 2, s: 1, kind: "miracle", title: "Fruit in the Mihrab", text: "Maryam, where did you get this? It's from Allah.", ref: "Quran 3:37" },
+  { p: "zakariyya", ch: 4, s: 1, kind: "miracle", title: "A Boy Named Yahya", text: "A name given to no one before him.", ref: "Quran 19:7" },
+  { p: "isa", ch: 2, s: 4, kind: "miracle", title: "The Palm Tree", text: "Shake the trunk: fresh, ripe dates will fall.", ref: "Quran 19:25" },
+  { p: "isa", ch: 3, s: 3, kind: "miracle", title: "The Baby Who Spoke", text: "I am the servant of Allah.", ref: "Quran 19:30" },
+  { p: "isa", ch: 5, s: 1, kind: "miracle", title: "The Clay Bird", text: "It becomes a bird, by Allah's permission.", ref: "Quran 3:49" },
+  { p: "isa", ch: 8, s: 4, kind: "event", title: "Raised Up", text: "Rather, Allah raised him up to Himself.", ref: "Quran 4:158" },
 ].map((c, i) => ({ ...c, id: `${c.p}-${c.ch}-${c.s}`, no: i + 1 }));
 
 export const cardArt = (c) => STORIES[c.p]?.chapters.find((x) => x.n === c.ch)?.scenes[c.s]?.art || "cosmos";

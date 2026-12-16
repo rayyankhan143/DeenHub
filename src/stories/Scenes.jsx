@@ -9,6 +9,7 @@ import { EGYPT_SCENES } from "./ScenesEgypt.jsx";
 import { MUSA_SCENES } from "./ScenesMusa.jsx";
 import { KING_SCENES } from "./ScenesKings.jsx";
 import { SEA_SCENES } from "./ScenesSea.jsx";
+import { MARYAM_SCENES } from "./ScenesMaryam.jsx";
 
 const W = 1600, H = 900;
 
@@ -942,7 +943,7 @@ function Art({ art }) {
         </>
       );
     default:
-      return MORE[art] ? MORE[art](HELP) : PROPHET_SCENES[art] ? PROPHET_SCENES[art](HELP) : FAMILY_SCENES[art] ? FAMILY_SCENES[art](HELP) : EGYPT_SCENES[art] ? EGYPT_SCENES[art](HELP) : MUSA_SCENES[art] ? MUSA_SCENES[art](HELP) : KING_SCENES[art] ? KING_SCENES[art](HELP) : SEA_SCENES[art] ? SEA_SCENES[art](HELP) : <Sky kind="night" />;
+      return MORE[art] ? MORE[art](HELP) : PROPHET_SCENES[art] ? PROPHET_SCENES[art](HELP) : FAMILY_SCENES[art] ? FAMILY_SCENES[art](HELP) : EGYPT_SCENES[art] ? EGYPT_SCENES[art](HELP) : MUSA_SCENES[art] ? MUSA_SCENES[art](HELP) : KING_SCENES[art] ? KING_SCENES[art](HELP) : SEA_SCENES[art] ? SEA_SCENES[art](HELP) : MARYAM_SCENES[art] ? MARYAM_SCENES[art](HELP) : <Sky kind="night" />;
   }
 }
 

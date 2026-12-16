@@ -20,5 +20,7 @@ import sulayman from "./sulayman.js";
 import ilyas from "./ilyas.js";
 import alyasa from "./alyasa.js";
 import yunus from "./yunus.js";
+import zakariyya from "./zakariyya.js";
+import isa from "./isa.js";
 
-export const QUIZZES = { adam, idris, nuh, hud, salih, ibrahim, lut, ismail, ishaq, yaqub, yusuf, ayyub, shuayb, musa, dhulkifl, dawud, sulayman, ilyas, alyasa, yunus };
+export const QUIZZES = { adam, idris, nuh, hud, salih, ibrahim, lut, ismail, ishaq, yaqub, yusuf, ayyub, shuayb, musa, dhulkifl, dawud, sulayman, ilyas, alyasa, yunus, zakariyya, isa };

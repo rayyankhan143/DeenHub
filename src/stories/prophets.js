@@ -27,8 +27,8 @@ export const PROPHETS = [
   { id: "ilyas", name: "Ilyas", ar: "إلياس", live: true, tagline: "Calling his people back to Allah" },
   { id: "alyasa", name: "Al-Yasa'", ar: "اليسع", live: true, tagline: "Among the best" },
   { id: "yunus", name: "Yunus", ar: "يونس", live: true, tagline: "The du'a from the belly of the whale" },
-  { id: "zakariyya", name: "Zakariyya and Yahya", ar: "زكريا ويحيى", tagline: "A du'a answered in old age" },
-  { id: "isa", name: "'Isa", ar: "عيسى", tagline: "The son of Maryam, and the miracles" },
+  { id: "zakariyya", name: "Zakariyya and Yahya", ar: "زكريا ويحيى", live: true, tagline: "A du'a answered in old age" },
+  { id: "isa", name: "'Isa", ar: "عيسى", live: true, tagline: "The son of Maryam, and the miracles" },
   { id: "muhammad", name: "Muhammad ﷺ", ar: "محمد ﷺ", tagline: "The final messenger, a mercy to the worlds" },
 ];
 
