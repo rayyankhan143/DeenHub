@@ -157,7 +157,10 @@ export async function runPushCron(env) {
   for (const row of due.results) {
     const subs = await env.DB.prepare("SELECT endpoint FROM push_subs WHERE user_id = ? LIMIT 5").bind(row.user_id).all();
     if (pushes + subs.results.length > MAX_PUSHES_PER_RUN) break; // the rest go next minute
-    await env.DB.prepare("UPDATE push_times SET sent = 1 WHERE user_id = ? AND at = ?").bind(row.user_id, row.at).run();
+    // Claim the row first: only the run that flips sent 0 -> 1 sends it, so two
+    // cron runs at the same minute (or the old Worker's copy) never send twice.
+    const claim = await env.DB.prepare("UPDATE push_times SET sent = 1 WHERE user_id = ? AND at = ? AND sent = 0").bind(row.user_id, row.at).run();
+    if (!claim.meta?.changes) continue;
     for (const s of subs.results) { await sendPush(env, s.endpoint, keys, cache); pushes++; }
   }
 }
