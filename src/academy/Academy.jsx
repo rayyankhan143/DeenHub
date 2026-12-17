@@ -4,6 +4,7 @@ import { api } from "../compete/api.js";
 import { useAuth } from "../state/auth.jsx";
 import { COURSES, CERT_PCT, HIFZ, PASS_MARK, examQuestions, findCourse } from "./courses.js";
 import Hifz from "./Hifz.jsx";
+import { Ayah, Check, Diagram, Flow, Match, Order, Reveal, Schools, Sort, Steps } from "./Interactive.jsx";
 import "./academy.css";
 import PageHero from "../components/PageHero.jsx";
 
@@ -54,7 +55,7 @@ function CourseList() {
   return (
     <section className="academy">
       <PageHero kicker="Academy" title="Learn step by step" arabic="طلب العلم">
-        Short lessons, a quiz after each one, and a final exam. Every lesson you pass earns XP.
+        Interactive lessons with pictures, games and recitation, a quiz after each one, and a final exam. Every lesson you pass earns XP.
       </PageHero>
       {error && <div className="notice" role="alert">{error}</div>}
       <div className="ac-grid">
@@ -240,6 +241,17 @@ export function Blocks({ body }) {
             ))}
           </ol>
         );
+      case "reveal": return <Reveal key={i} items={v} />;
+      case "check": return <Check key={i} v={v} />;
+      case "sort": return <Sort key={i} v={v} />;
+      case "order": return <Order key={i} v={v} />;
+      case "flow": return <Flow key={i} v={v} />;
+      case "steps": return <Steps key={i} v={v} />;
+      case "schools": return <Schools key={i} v={v} />;
+      case "match": return <Match key={i} v={v} />;
+      case "ayah": return <Ayah key={i} v={v} />;
+      case "diagram": return <Diagram key={i} v={v} />;
+      case "ar": return <p key={i} className="arabic ia-ar big" lang="ar" dir="rtl">{v}</p>;
       case "cards": return <div key={i} className="ac-cards">{v.map((c) => <Flashcard key={c[0]} card={c} />)}</div>;
       default: return <p key={i}>{withAyahLinks(v)}</p>;
     }

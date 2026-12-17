@@ -7,7 +7,7 @@ import { useAuth } from "../state/auth.jsx";
 import { HIFZ } from "./courses.js";
 import { useProgress } from "./Academy.jsx";
 
-// Juz 'Amma memorisation: listen (always at normal speed), hide the text to
+// Memorisation of Juz 'Amma and Juz Tabarak: listen (always at normal speed), hide the text to
 // test yourself, then answer 3 questions built from the surah's own ayat.
 export default function Hifz() {
   return (
@@ -34,10 +34,9 @@ function SurahList() {
   const chapters = useJuzAmma();
   const { data } = useProgress();
   const done = data?.lessons?.hifz || {};
-  const nums = [];
-  for (let n = HIFZ.last; n >= HIFZ.first; n--) nums.push(n); // short surahs first
   const byId = new Map((chapters || []).map((c) => [c.id, c]));
-  const count = Object.keys(done).length;
+  const total = HIFZ.last - HIFZ.first + 1;
+  const count = Object.keys(done).filter((k) => Number(k) >= HIFZ.first && Number(k) <= HIFZ.last).length;
   return (
     <section className="academy">
       <Link to="/academy" className="ac-back">← All courses</Link>
@@ -45,23 +44,33 @@ function SurahList() {
         <span className="ac-emoji big" aria-hidden="true">🎧</span>
         <h1>{HIFZ.title}</h1>
         <p className="muted">{HIFZ.blurb}</p>
-        <p className="small muted">{count} of 37 memorised. Start from An-Nās and work backwards, the way most children learn.</p>
+        <p className="small muted">{count} of {total} memorised. Start from An-Nās and work backwards, the way most children learn, then go on to Juz Tabārak.</p>
       </header>
-      <div className="hz-grid">
-        {nums.map((n, i) => {
-          const c = byId.get(n);
-          return (
-            <Link key={n} to={String(n)} className={`card hz-item ${done[n] ? "done" : ""} anim-up`} style={{ "--d": `${Math.min(i, 20) * 25}ms` }}>
-              <span className="hz-num">{done[n] ? "✓" : n}</span>
-              <span className="hz-name">
-                <strong>{c?.name_simple || `Surah ${n}`}</strong>
-                {c && <span className="small muted">{c.verses_count} ayat</span>}
-              </span>
-              {c && <span className="arabic hz-ar" lang="ar">{c.name_arabic}</span>}
-            </Link>
-          );
-        })}
-      </div>
+      {HIFZ.juz.map((j) => {
+        const nums = [];
+        for (let n = j.last; n >= j.first; n--) nums.push(n); // short surahs first
+        const got = nums.filter((n) => done[n]).length;
+        return (
+          <section key={j.n} className="hz-juz">
+            <h2 className="ac-h">Juz {j.n}: {j.name} <span className="small muted">({got}/{nums.length})</span></h2>
+            <div className="hz-grid">
+              {nums.map((n, i) => {
+                const c = byId.get(n);
+                return (
+                  <Link key={n} to={String(n)} className={`card hz-item ${done[n] ? "done" : ""} anim-up`} style={{ "--d": `${Math.min(i, 20) * 25}ms` }}>
+                    <span className="hz-num">{done[n] ? "✓" : n}</span>
+                    <span className="hz-name">
+                      <strong>{c?.name_simple || `Surah ${n}`}</strong>
+                      {c && <span className="small muted">{c.verses_count} ayat</span>}
+                    </span>
+                    {c && <span className="arabic hz-ar" lang="ar">{c.name_arabic}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </section>
   );
 }
@@ -74,7 +83,13 @@ function buildQuiz(verses) {
   const qs = [];
   const unique = [...new Set(verses.map(text))];
   qs.push({ q: "Which ayah opens this surah?", options: shuffle([unique[0], ...shuffle(unique.slice(1)).slice(0, 3)]), answer: unique[0] });
-  const starts = shuffle(verses.slice(0, -1).map((_, i) => i)).slice(0, 2);
+  // An ayah repeated in the surah (e.g. 77:15, 77:19, …) has more than one
+  // "next", so it is never used as a prompt.
+  const seen = new Map();
+  verses.forEach((v) => seen.set(text(v), (seen.get(text(v)) || 0) + 1));
+  let pool = verses.slice(0, -1).map((_, i) => i).filter((i) => seen.get(text(verses[i])) === 1);
+  if (!pool.length) pool = verses.slice(0, -1).map((_, i) => i);
+  const starts = shuffle(pool).slice(0, 2);
   for (const i of starts) {
     const right = text(verses[i + 1]);
     // Some surahs repeat an ayah word for word (e.g. 94:5–6), so drop duplicates.
@@ -158,11 +173,11 @@ function Memorise() {
 
   const hasAudio = useMemo(() => audio && audio.size > 0, [audio]);
 
-  if (!valid) return <section className="academy"><Link to="/academy/hifz" className="ac-back">← Juz ʿAmma</Link><p>That surah isn’t in Juz ʿAmma.</p></section>;
+  if (!valid) return <section className="academy"><Link to="/academy/hifz" className="ac-back">← Memorisation</Link><p>That surah isn’t in this course.</p></section>;
 
   return (
     <section className="academy ac-read">
-      <Link to="/academy/hifz" className="ac-back">← Juz ʿAmma</Link>
+      <Link to="/academy/hifz" className="ac-back">← Memorisation</Link>
       <header className="ac-hero anim-up">
         <span className="small muted">Surah {n}{already ? " · ✓ memorised" : ""}</span>
         <h1>{ch?.name_simple || `Surah ${n}`} <span className="arabic" lang="ar">{ch?.name_arabic}</span></h1>
