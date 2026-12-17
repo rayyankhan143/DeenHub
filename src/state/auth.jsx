@@ -54,8 +54,8 @@ export function AuthProvider({ children }) {
     return d.user;
   }, []);
 
-  const signup = useCallback(async (name, email, password) => {
-    const d = await post("/api/signup", { name, email, password });
+  const signup = useCallback(async (name, email, password, birth_date) => {
+    const d = await post("/api/signup", { name, email, password, birth_date });
     setUser(d.user);
     setStatus("in");
     return d.user;

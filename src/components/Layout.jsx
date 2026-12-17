@@ -1,4 +1,3 @@
-import { TRIAL_ALL_UNLOCKED } from "../plans.js";
 import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
@@ -6,6 +5,7 @@ import { HOME, SECTIONS, TOOLS, TOOLS_HUB, sectionOf } from "../tabs.js";
 import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
+import InvitePopup from "../spaces/InvitePopup.jsx";
 import ReportButton from "../desk/ReportButton.jsx";
 import { InstallBanner } from "../install/Install.jsx";
 import Welcome, { openIntro } from "../welcome/Welcome.jsx";
@@ -26,6 +26,8 @@ const PROFILE_LINKS = [
   { path: "/rewards", label: "Levels & rewards", emoji: "⭐" },
   { path: "/bookmarks", label: "Bookmarks", emoji: "❤️" },
   { path: "/certificates", label: "Certificates", emoji: "📜" },
+  { path: "/family", label: "My family", emoji: "🏡" },
+  { path: "/classes", label: "My classes", emoji: "🧑‍🏫" },
   { path: "/settings", label: "Settings", emoji: "⚙️" },
   { path: "/help", label: "Help & contact", emoji: "💬" },
   { path: "/install", label: "Install the app", emoji: "📲" },
@@ -124,7 +126,7 @@ function ProfileMenu({ onClose, withTools = false }) {
           <span aria-hidden="true">👋</span>Intro
         </button>
         <Link to="/plan" className="pm-link pm-plan" role="menuitem" onClick={onClose}>
-          <span aria-hidden="true">💎</span>Plan<span className="pm-badge">{TRIAL_ALL_UNLOCKED ? "Free trial" : "Free"}</span>
+          <span aria-hidden="true">💎</span>Plan<span className="pm-badge">Free</span>
         </Link>
         {user?.role === "admin" && (
           <Link to="/admin" className="pm-link" role="menuitem" onClick={onClose}><ShieldIcon width={18} height={18} /> Admin</Link>
@@ -172,6 +174,7 @@ export default function Layout() {
         </nav>
         <WinnerPopup />
         <ReplyPopup />
+        <InvitePopup />
         <ReportButton />
         <PrayerAlert />
         <main id="main">
@@ -237,6 +240,7 @@ export default function Layout() {
 
       <WinnerPopup />
       <ReplyPopup />
+      <InvitePopup />
       <ReportButton />
       <PrayerAlert />
       <InstallBanner />

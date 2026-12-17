@@ -134,29 +134,52 @@ export function packQuestions(questions) {
   });
 }
 
-// A parent or teacher makes a login (no email needed) for a child or student.
-export function AddLogin({ who, run, path, extra, busy }) {
-  const [f, setF] = useState({ name: "", username: "", password: "" });
-  const [made, setMade] = useState(null);
+// Date of birth, asked once (accounts made before it was asked at sign-up).
+export function BirthField({ value, onChange }) {
+  return (
+    <label className="field"><span>Your date of birth</span>
+      <input type="date" max={new Date().toISOString().slice(0, 10)} min="1900-01-01" value={value} onChange={(e) => onChange(e.target.value)} />
+      <span className="muted small">Asked once. Children (under 18) join as children, adults as parents.</span>
+    </label>
+  );
+}
+
+// A parent or teacher invites someone who already has a DeenNest account.
+export function InviteForm({ path, extra, run, busy, roles, who }) {
+  const [f, setF] = useState({ who: "", role: roles?.[0]?.[0] || "" });
   const submit = async (e) => {
     e.preventDefault();
-    const r = await run(path, { ...extra, ...f });
-    if (r?.username) { setMade({ username: r.username, password: f.password, name: f.name }); setF({ name: "", username: "", password: "" }); }
+    const r = await run(path, { ...extra, ...f }, "Invite sent ✓");
+    if (r?.ok) setF({ ...f, who: "" });
   };
   return (
     <form className="sp-form" onSubmit={submit}>
-      <h3 className="sp-h3">Make a login for a {who}</h3>
-      <p className="small muted">For a {who} without an email. They log in with the username and password you choose here.</p>
+      <h3 className="sp-h3">Invite a {who} who has an account</h3>
+      <p className="small muted">They sign up with their own email first. Type their <b>Deen ID</b> (on their profile, like DH-00012) or their email. They'll see your invite and tap Accept.</p>
       <div className="sp-form-row">
-        <label>Their name<input value={f.name} maxLength={60} placeholder="e.g. Ali" onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-        <label>Username<input value={f.username} maxLength={24} placeholder="e.g. ali.khan" autoCapitalize="none" onChange={(e) => setF({ ...f, username: e.target.value.toLowerCase().replace(/\s/g, "") })} /></label>
-        <label>Password<input value={f.password} maxLength={60} placeholder="6+ letters" onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
+        <label>Deen ID or email<input value={f.who} maxLength={200} placeholder="DH-00012 or name@email.com" autoCapitalize="none" onChange={(e) => setF({ ...f, who: e.target.value })} /></label>
+        {roles && <label>As<select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{roles.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
       </div>
-      <button className="btn btn-primary btn-sm" disabled={busy || !f.name.trim() || f.username.length < 3 || f.password.length < 6}>Make login</button>
-      {made && (
-        <p className="notice small" role="status">✅ Login made for <b>{made.name}</b>. Username: <b>{made.username}</b> · Password: <b>{made.password}</b>. Write it down: they type the username where it says “Email or username”.</p>
-      )}
+      <button className="btn btn-primary btn-sm" disabled={busy || f.who.trim().length < 3}>Send invite</button>
     </form>
+  );
+}
+
+// Invites sent and not answered yet.
+export function PendingInvites({ list, run, busy }) {
+  if (!list?.length) return null;
+  return (
+    <div className="sp-pending">
+      <p className="small"><b>Waiting to accept</b></p>
+      <ul className="sp-people">
+        {list.map((i) => (
+          <li key={i.id}>
+            <span>{i.name} <span className="muted small">{i.role === "parent" ? "· as parent" : i.role === "child" ? "· as child" : ""}</span></span>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("/api/invites/cancel", { id: i.id })}>Cancel</button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

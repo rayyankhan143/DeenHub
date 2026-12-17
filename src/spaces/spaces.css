@@ -161,3 +161,4 @@
 .sp-live-qs ul { list-style: none; padding: 0; margin: 4px 0; }
 .sp-live-table td { text-align: center; }
 .sp-live-table td:nth-child(2) { text-align: left; }
+.sp-pending { margin-top: 12px; }

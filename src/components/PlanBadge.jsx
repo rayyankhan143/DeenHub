@@ -6,7 +6,7 @@ export default function PlanBadge({ path, plan }) {
   if (id === "free") return null;
   const p = findPlan(id);
   return (
-    <span className={`plan-badge plan-${id}`} title={TRIAL_ALL_UNLOCKED ? `Part of ${p.name}. Open to everyone during the free trial.` : `Part of ${p.name}`}>
+    <span className={`plan-badge plan-${id}`} title={TRIAL_ALL_UNLOCKED ? `Part of ${p.name} later. Free for everyone right now.` : `Part of ${p.name}`}>
       {p.name}
     </span>
   );

@@ -6,7 +6,8 @@ import { Link } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import { PROGRAMS } from "./programs.js";
 import { PROPHETS } from "../stories/prophets.js";
-import { AddLogin, CodeBox, Loading, PrayerWeek, ResetPassword, useAction, useLoad } from "./bits.jsx";
+import { BirthField, CodeBox, InviteForm, Loading, PendingInvites, PrayerWeek, ResetPassword, useAction, useLoad } from "./bits.jsx";
+import { useAuth } from "../state/auth.jsx";
 import TaskForm, { KIND_LABEL, autoTicks, due, taskLink } from "./TaskForm.jsx";
 import PlanBadge from "../components/PlanBadge.jsx";
 
@@ -28,13 +29,14 @@ export default function Family() {
         {parent ? (
           <section className="card sp-codes">
             <h2 className="sp-h">Add your family <span className="muted small">({data.members.length}/{data.max} people)</span></h2>
-            <p className="small muted">Each child makes their own DeenNest account, opens <b>Family</b> and types the child code. A second parent uses the parent code.</p>
+            <p className="small muted">Everyone makes their own DeenNest account with their email. Then a child (under 18) opens <b>Family</b> and types the child code, and a second parent (18+) uses the parent code. Or invite them below.</p>
             <div className="sp-code-row">
               <CodeBox label="Child code" code={data.family.child_code} text="Join our family on DeenNest: open Family and type this code." />
               <CodeBox label="Parent code" code={data.family.parent_code} text="Join our family on DeenNest as a parent: open Family and type this code." />
             </div>
             <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm("Make new codes? The old ones will stop working.") && run("/api/family/codes", {})}>Make new codes</button>
-            {data.members.length < data.max && <AddLogin who="child" path="/api/family/add-child" run={run} busy={busy} />}
+            {data.members.length < data.max && <InviteForm who="family member" path="/api/family/invite" run={run} busy={busy} roles={[["child", "Child (under 18)"], ["parent", "Parent (18+)"]]} />}
+            <PendingInvites list={data.invites} run={run} busy={busy} />
           </section>
         ) : (
           <p className="notice small">🏡 You're in <b>{data.family.name}</b>. Your parents can see the prayers and Quran pages you tick in the app, your streak and your goals. Nothing else (no chats, no messages).</p>
@@ -74,22 +76,31 @@ function Hero({ name }) {
 }
 
 function NoFamily({ run, busy, msg }) {
+  const { user, refresh } = useAuth();
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
+  const [birth, setBirth] = useState("");
+  const needBirth = !user?.birth_date;
+  const go = async (path, b) => { if (await run(path, { ...b, birth_date: birth }) && needBirth) refresh?.(); };
   return (
-    <div className="sp-wrap sp-two">
-      <form className="card" onSubmit={(e) => { e.preventDefault(); run("/api/family/create", { name }); }}>
+    <div className="sp-wrap">
+      {needBirth && <section className="card"><BirthField value={birth} onChange={setBirth} /></section>}
+    <div className="sp-two">
+      <form className="card" onSubmit={(e) => { e.preventDefault(); go("/api/family/create", { name }); }}>
         <h2 className="sp-h">👨‍👩‍👧 I'm a parent</h2>
         <p className="small muted">Start your family. You'll get a code for your children to join with.</p>
         <label className="field"><span>Family name</span><input value={name} maxLength={40} placeholder="e.g. The Khan family" onChange={(e) => setName(e.target.value)} /></label>
-        <button className="btn btn-primary" disabled={busy}>Start our family</button>
+        <p className="small muted">For parents (18 or older).</p>
+        <button className="btn btn-primary" disabled={busy || (needBirth && !birth)}>Start our family</button>
       </form>
-      <form className="card" onSubmit={(e) => { e.preventDefault(); run("/api/family/join", { code }); }}>
+      <form className="card" onSubmit={(e) => { e.preventDefault(); go("/api/family/join", { code }); }}>
         <h2 className="sp-h">🔑 I have a code</h2>
         <p className="small muted">Type the code your parent gave you.</p>
         <label className="field"><span>Family code</span><input value={code} maxLength={8} placeholder="ABC123" autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase())} /></label>
-        <button className="btn btn-primary" disabled={busy || code.length < 6}>Join family</button>
+        <button className="btn btn-primary" disabled={busy || code.length < 6 || (needBirth && !birth)}>Join family</button>
       </form>
+    </div>
+      <p className="small muted">Got an invite from your parent? It pops up when you open the app.</p>
       {msg && <p className="small muted" role="status">{msg}</p>}
     </div>
   );
