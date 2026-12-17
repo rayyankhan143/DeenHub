@@ -95,7 +95,7 @@ export function academyRoutes({ json, readJson, currentUser, randomHex }) {
     if (err) return err;
     const b = (await readJson(request)) || {};
     const surah = Number(b.surah);
-    if (!(surah >= HIFZ.first && surah <= HIFZ.last)) return json({ error: "That surah isn’t in Juz ʿAmma." }, 400);
+    if (!(surah >= HIFZ.first && surah <= HIFZ.last)) return json({ error: "That surah isn’t in the memorisation course." }, 400);
     const res = await env.DB.prepare(
       "INSERT OR IGNORE INTO academy_progress (user_id, course, lesson, score, total) VALUES (?, 'hifz', ?, 3, 3)"
     ).bind(user.id, String(surah)).run();
