@@ -75,3 +75,8 @@
 .rp-thumb img { max-height: 140px; max-width: 240px; border-radius: 8px; border: 1px solid var(--line); }
 .rp-device { margin: 0; word-break: break-word; }
 .rp-big { max-width: 100%; max-height: 92vh; border-radius: 10px; }
+
+/* Admin: accounts that may be shared (many places in 7 days) */
+.shared-flag-box { border-left: 4px solid var(--amber, #c98a1c); }
+.shared-flag-box ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.shared-tag { color: var(--amber, #c98a1c); font-size: 0.8em; font-weight: 600; white-space: nowrap; }

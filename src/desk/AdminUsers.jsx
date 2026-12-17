@@ -50,6 +50,7 @@ export default function AdminUsers({ me, reloadKey }) {
     try { await navigator.clipboard.writeText(link.url); setLink((l) => ({ ...l, copied: true })); } catch { /* select it by hand */ }
   }
 
+  const flagged = (users || []).filter((u) => u.shared_flag);
   const list = (users || []).filter((u) => !q || `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <section className="card" aria-labelledby="users-title">
@@ -61,6 +62,16 @@ export default function AdminUsers({ me, reloadKey }) {
         <input className="filter-select" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       {msg && <div className={"notice" + (msg.ok ? " ok" : "")} role="status">{msg.text}</div>}
+      <p className="small muted">Each account can be logged in on 2 devices at once. Logging in on a 3rd logs out the oldest.</p>
+      {flagged.length > 0 && (
+        <div className="notice shared-flag-box" role="status">
+          <strong>⚠️ Maybe shared: {flagged.length} account{flagged.length > 1 ? "s" : ""}</strong>
+          <p className="small">Logged in from many different places in the last 7 days. Check, then freeze if it's being sold or shared.</p>
+          <ul className="small">
+            {flagged.map((u) => <li key={u.id}><b>{u.name}</b> ({u.email}): {u.places} places, {u.ips} connections · {u.place_list.join(" · ")}</li>)}
+          </ul>
+        </div>
+      )}
       {link && (
         <div className="notice ok reset-link-box" role="status">
           <strong>Reset link for {link.name}</strong>
@@ -87,7 +98,7 @@ export default function AdminUsers({ me, reloadKey }) {
           <tbody>
             {list.map((u) => (
               <tr key={u.id} className={u.is_locked ? "row-locked" : ""}>
-                <td>{u.name}</td>
+                <td>{u.name}{u.shared_flag && <span className="shared-tag" title={u.place_list.join(" · ")}> ⚠️ {u.places} places</span>}</td>
                 <td>{u.email}</td>
                 <td><span className={"role" + (u.role === "admin" ? " admin" : "")}>{u.role}</span></td>
                 <td>{u.xp}</td>

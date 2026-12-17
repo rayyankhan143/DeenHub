@@ -23,7 +23,8 @@ import { PUSH_TABLES, pushRoutes, runPushCron } from "./push.js";
 import { STORY_TABLES, storyRoutes } from "./stories.js";
 import { LEVEL_TABLES, levelRoutes } from "./levels.js";
 import { TRACKER_TABLES, trackerRoutes } from "./trackers.js";
-import { LIVE_TABLES, liveRoutes } from "./livequiz.js";
+import { LIVE_TABLES, LIVE_COLUMNS, liveRoutes } from "./livequiz.js";
+import { REWARD_TABLES, rewardRoutes } from "./rewards.js";
 import { SPACE_TABLES, SPACE_COLUMNS, USERNAME_DOMAIN, spaceRoutes, validBirth } from "./spaces.js";
 import { SAFETY_TABLES, safetyRoutes, blocked, record, clearAttempts, clientIp, TOO_MANY_LOGINS, TOO_MANY_TRIES } from "./safety.js";
 
@@ -53,12 +54,20 @@ const SETUP = [
     expires_at TEXT NOT NULL,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   )`,
+  // Where each log in came from (admin's "shared account?" flag).
+  `CREATE TABLE IF NOT EXISTS login_places (
+    user_id INTEGER NOT NULL,
+    ip TEXT NOT NULL,
+    place TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  )`,
+  "CREATE INDEX IF NOT EXISTS login_places_user ON login_places (user_id, created_at)",
 ];
 
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES, ...SPACE_TABLES, ...LIVE_TABLES, ...REPORT_TABLES].map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES, ...SPACE_TABLES, ...LIVE_TABLES, ...REPORT_TABLES, ...REWARD_TABLES].map((sql) => env.DB.prepare(sql)));
   // Columns added after launch. ALTER fails harmlessly if the column already exists.
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
@@ -68,6 +77,7 @@ async function ensureTables(env) {
     ...COMPETITION_COLUMNS,
     ...COMMUNITY_COLUMNS,
     ...SPACE_COLUMNS,
+    ...LIVE_COLUMNS,
   ]) {
     try {
       await env.DB.prepare(sql).run();
@@ -126,13 +136,34 @@ function sessionCookie(token, maxAgeSeconds) {
   return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
 }
 
-async function startSession(env, userId) {
+// One account, at most MAX_DEVICES logged in at a time (stops selling or sharing
+// an account). Logging in on one more device logs out the oldest one.
+// Each log in also notes the place (Cloudflare's city/country guess, never shown
+// to anyone but the admin) so the admin can spot one account used all over.
+const MAX_DEVICES = 2;
+async function startSession(env, userId, request) {
   const token = randomHex(32);
+  const hash = await sha256(token);
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
   await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
-    .bind(await sha256(token), userId, expires)
+    .bind(hash, userId, expires)
     .run();
-  await env.DB.prepare("UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").bind(userId).run();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").bind(userId),
+    // Keep this new session and the newest other ones, up to MAX_DEVICES in all.
+    env.DB.prepare(
+      `DELETE FROM sessions WHERE user_id = ? AND token_hash != ? AND token_hash NOT IN (
+         SELECT token_hash FROM sessions WHERE user_id = ? AND token_hash != ? ORDER BY created_at DESC, rowid DESC LIMIT ?)`
+    ).bind(userId, hash, userId, hash, MAX_DEVICES - 1),
+  ]);
+  if (request) {
+    try {
+      const cf = request.cf || {};
+      const place = [cf.city, cf.country].filter(Boolean).join(", ") || "Unknown";
+      await env.DB.prepare("INSERT INTO login_places (user_id, ip, place) VALUES (?, ?, ?)")
+        .bind(userId, clientIp(request).slice(0, 64), String(place).slice(0, 80)).run();
+    } catch { /* never block a log in over this */ }
+  }
   return sessionCookie(token, SESSION_DAYS * 86400);
 }
 
@@ -194,7 +225,7 @@ async function signup(request, env) {
     return json({ error: "An account with this email already exists. Try logging in." }, 409);
   }
   const id = result.meta.last_row_id;
-  const cookie = await startSession(env, id);
+  const cookie = await startSession(env, id, request);
   const user = await env.DB.prepare("SELECT id, name, email, role, created_at, birth_date FROM users WHERE id = ?").bind(id).first();
   return json({ user: publicUser(user) }, 201, { "set-cookie": cookie });
 }
@@ -228,7 +259,7 @@ async function login(request, env) {
   await clearAttempts(env, "login_email", email);
   if (user.is_locked) return json({ error: "This account has been frozen. Please contact DeenNest support." }, 403);
 
-  const cookie = await startSession(env, user.id);
+  const cookie = await startSession(env, user.id, request);
   return json({ user: publicUser(user) }, 200, { "set-cookie": cookie });
 }
 
@@ -340,6 +371,7 @@ Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex
   spaceRoutes({ json, readJson, currentUser, hashPassword, randomHex }),
   liveRoutes({ json, readJson, currentUser }),
   reportRoutes({ json, readJson, currentUser }),
+  rewardRoutes({ json, currentUser }),
   safetyRoutes({ json, readJson, currentUser, hashPassword, randomHex, sha256, safeEqual, startSession, publicUser, readCookie, SESSION_COOKIE }));
 
 export default {

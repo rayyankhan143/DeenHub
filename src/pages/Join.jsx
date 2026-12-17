@@ -68,6 +68,7 @@ export default function Join({ mode }) {
             )}
             <label className="field"><span>Password</span><input type="password" autoComplete={isLogin ? "current-password" : "new-password"} placeholder={isLogin ? "••••••••" : "At least 8 characters"} value={form.password} onChange={set("password")} maxLength={200} /></label>
             {isLogin && <p className="small forgot-link"><Link className="accent" to="/forgot">Forgot password?</Link></p>}
+            {isLogin && <p className="small muted">One account can be logged in on 2 devices at a time. Logging in here logs out the oldest one if needed.</p>}
             <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
               {busy ? "Please wait…" : isLogin ? "Log in" : "Sign up"}
             </button>

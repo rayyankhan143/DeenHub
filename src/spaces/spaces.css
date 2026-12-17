@@ -162,3 +162,20 @@
 .sp-live-table td { text-align: center; }
 .sp-live-table td:nth-child(2) { text-align: left; }
 .sp-pending { margin-top: 12px; }
+
+/* Plan prizes (competitions, Legend level) */
+.plan-rewards { border: 2px solid var(--amber, #c98a1c); }
+.plan-rewards ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.plan-rewards li { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.6rem 0.8rem; border-radius: 10px; background: color-mix(in srgb, var(--amber, #c98a1c) 12%, transparent); }
+.plan-rewards li.used { opacity: 0.55; }
+.plan-prize-h { margin: 1rem 0 0.2rem; font-size: 1.05rem; }
+.plan-prize-list { list-style: none; padding: 0; margin: 0.4rem 0 0; display: grid; gap: 0.3rem; }
+.plan-prize-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0.6rem; border-radius: 8px; background: color-mix(in srgb, var(--amber, #c98a1c) 10%, transparent); }
+.plan-prize-tag { color: var(--amber, #c98a1c); font-weight: 600; }
+.win-prize { margin: 0.4rem 0; }
+
+/* Class XP leaderboard */
+.class-xp ol { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.3rem; }
+.class-xp li { display: grid; grid-template-columns: 2rem 1fr auto; gap: 0.6rem; align-items: center; padding: 0.4rem 0.6rem; border-radius: 8px; background: var(--surface-2, rgba(127,127,127,0.08)); }
+.class-xp li.me { outline: 2px solid var(--accent, #1f6f50); }
+.class-xp li b:last-child { color: var(--accent, #1f6f50); }

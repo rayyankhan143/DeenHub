@@ -67,7 +67,7 @@ export default function AdminCompetitions() {
     try {
       const r = await api(path, { id: c.id });
       setMsg({ ok: true, text: r.ranked != null
-        ? `Rewards released. ${r.ranked} players got a participation certificate, the top ${Math.min(3, r.ranked)} got a winner certificate and the top ${r.top_share} got the gold frame and chat emojis for one season (90 days)${r.fame_share ? ` and the top ${r.fame_share} went on the Wall of Fame` : ""}.${r.removed ? ` ${r.removed} removed for cheating got nothing.` : ""}`
+        ? `Rewards released. ${r.ranked} players got a participation certificate, the top ${Math.min(3, r.ranked)} got a winner certificate the top ${Math.min(25, r.ranked)} got a Plus prize (1st a free month, then 70% down to 10% off for a month), and the top ${r.top_share} got the gold frame and chat emojis for one season (90 days)${r.fame_share ? ` and the top ${r.fame_share} went on the Wall of Fame` : ""}.${r.removed ? ` ${r.removed} removed for cheating got nothing.` : ""}`
         : "Deleted." });
       load();
     } catch (err) {
@@ -374,6 +374,7 @@ function ResultsView({ comp }) {
                         {p.finished || p.removed ? <strong>{p.score}/{p.total}</strong> : <span className="muted small">Playing (Q{p.answers.filter((a) => a.picked !== null).length + 1})</span>}
                         {p.removed && <><br /><span className="small" style={{ color: "#d13d3d" }}>Removed</span></>}
                         {p.xp ? <><br /><span className="small muted">+{p.xp} XP</span></> : null}
+                        {p.plan_prize && <><br /><span className="small plan-prize-tag">🎁 {p.plan_prize}</span></>}
                       </td>
                       <td className="small">{secs(p.time_ms)}</td>
                       {mats.length > 0 && <td className="small" title={p.studied.map((k) => findMaterial(k)?.label || k).join(", ")}>{p.studied.filter((k) => mats.includes(k)).length}/{mats.length}</td>}

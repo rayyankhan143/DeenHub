@@ -103,7 +103,7 @@ function CoursePage() {
         <section className="card">
           <h2 className="sp-h">Final quiz</h2>
           {passed ? (
-            <p>🎓 You passed with <b>{data.exam.pct}%</b> ({data.exam.score}/{data.exam.total}). Your certificate is in <Link to="/certificates">Certificates</Link>.</p>
+            <p>🎓 You passed with <b>{data.exam.pct}%</b> ({data.exam.score}/{data.exam.total}). Your certificate is in <Link to="/certificates">Certificates</Link>{result?.xp ? <> and you earned <b>+{result.xp} XP</b></> : null}.</p>
           ) : !allRead ? (
             <p className="small muted">Read every lesson first, then the quiz opens. Score {data.cert_pct}% or more for a certificate.</p>
           ) : data.exam?.retake_in_ms > 0 ? (

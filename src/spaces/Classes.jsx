@@ -122,6 +122,7 @@ function StudentView({ data, run, busy, prog }) {
           })}
         </ul>
       </section>
+      {data.class_xp && <ClassXp cx={data.class_xp} />}
       {prog && (
         <section className="card">
           <h2 className="sp-h">{prog.emoji} Class program: {prog.title}</h2>
@@ -132,6 +133,22 @@ function StudentView({ data, run, busy, prog }) {
         </section>
       )}
     </>
+  );
+}
+
+// Class XP: earned only inside this class, on its own leaderboard. It never
+// counts towards anyone's world XP or levels.
+function ClassXp({ cx }) {
+  const r = cx.rules;
+  return (
+    <section className="card class-xp">
+      <h2 className="sp-h">⭐ Class XP</h2>
+      <p className="small muted">Points for this class only: {r.examRight} for each right exam answer, {r.task} for each task done, and points from this class's live quizzes. They don't add to your world XP.</p>
+      {cx.me && <p className="small">You: <b>{cx.me.xp} class XP</b> · {cx.me.rank === 1 ? "top of the class!" : `#${cx.me.rank}`}</p>}
+      <ol>
+        {cx.top.map((b) => <li key={b.rank} className={b.me ? "me" : ""}><b>{b.rank}</b><span>{b.name}</span><b>{b.xp}</b></li>)}
+      </ol>
+    </section>
   );
 }
 
@@ -154,14 +171,16 @@ function TeacherView({ data, run, busy, prog }) {
 
       <section className="card">
         <h2 className="sp-h">Students ({data.students.length})</h2>
+        <p className="small muted">⭐ Class XP counts only in this class ({data.class_xp_rules?.examRight} per right exam answer, {data.class_xp_rules?.task} per task, plus live quizzes made for this class). It never adds to world XP, and you never earn any from your own quizzes.</p>
         {!data.students.length ? <p className="small muted">No one has joined yet.</p> : (
           <div className="table-wrap">
             <table className="table sp-table">
-              <thead><tr><th>Name</th><th title="Days in a row with a prayer ticked">🔥</th><th>Prayers (7 days)</th><th>Quran pages</th><th>Story ch.</th><th>Lessons</th>{prog && <th>{prog.short} days</th>}<th>Tasks</th>{exams.map((x) => <th key={x.id} title={x.title}>📝 {x.title.slice(0, 14)}</th>)}<th /></tr></thead>
+              <thead><tr><th>Name</th><th title="Class XP: only for this class, never added to world XP">⭐ Class XP</th><th title="Days in a row with a prayer ticked">🔥</th><th>Prayers (7 days)</th><th>Quran pages</th><th>Story ch.</th><th>Lessons</th>{prog && <th>{prog.short} days</th>}<th>Tasks</th>{exams.map((x) => <th key={x.id} title={x.title}>📝 {x.title.slice(0, 14)}</th>)}<th /></tr></thead>
               <tbody>
                 {data.students.map((s) => (
                   <tr key={s.id}>
                     <td><b>{s.name}</b><br /><span className="muted small">{s.username ? `login: ${s.username}` : s.deen_id}</span></td>
+                    <td><b>{s.class_xp}</b></td>
                     <td>{s.streak}</td>
                     <td>{s.prayers_week}/35</td>
                     <td>{s.quran_week}</td>

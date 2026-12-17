@@ -16,7 +16,7 @@ export const LEVELS = [
   { xp: 10000, name: "Luminary", icon: "💫", reward: "An animated glowing frame", unlock: { frame: "glow" } },
   { xp: 25000, name: "Master", icon: "📜", reward: "A personal certificate signed by DeenNest", unlock: { certificate: true } },
   { xp: 50000, name: "Champion", icon: "💎", reward: "A diamond frame, your own emoji set and a personal call from the DeenNest team", unlock: { frame: "diamond", emojis: "lg", call: true } },
-  { xp: 100000, name: "Legend", icon: "👑", reward: "A lifetime place on the Legends wall", unlock: { legend: true } },
+  { xp: 100000, name: "Legend", icon: "👑", reward: "1 year of Plus free, the crowned Legend frame and badge, and a lifetime place on the Legends wall", unlock: { legend: true, frame: "legend" } },
 ];
 
 // Where someone is: level 0 = not reached 50 XP yet.
@@ -59,6 +59,7 @@ export const FRAMES = {
   gold: "Gold",
   glow: "Glowing",
   diamond: "Diamond",
+  legend: "Legend (crowned)",
 };
 // Best frame someone has, used when they haven't picked one.
 export const bestFrame = (xp) => unlocksOf(xp).frames.at(-1);

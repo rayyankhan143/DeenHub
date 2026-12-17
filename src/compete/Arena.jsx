@@ -79,6 +79,18 @@ function List() {
               <li key={i}><span>{["🥇", "🥈", "🥉"][i] || `#${i + 1}`}</span><strong>+{xp} XP</strong></li>
             ))}
           </ol>
+          {data.plan_prizes?.length > 0 && (
+            <>
+              <h3 className="plan-prize-h">🎁 Plus prizes</h3>
+              <p className="muted small">Kept on your account and used when paid plans start. You get only your best one.</p>
+              <ul className="plan-prize-list">
+                {data.plan_prizes.map((p, i, all) => {
+                  const from = i ? all[i - 1].upTo + 1 : 1;
+                  return <li key={p.upTo}><span>{from === p.upTo ? ordinalPlace(p.upTo) : `${ordinalPlace(from)}–${ordinalPlace(p.upTo)}`}</span><strong>{p.label}</strong></li>;
+                })}
+              </ul>
+            </>
+          )}
         </div>
       )}
     </section>
@@ -460,10 +472,10 @@ function Results() {
           )}
           <div className="card">
             <table className="table board">
-              <thead><tr><th>#</th><th>Name</th><th>Score</th><th>XP</th></tr></thead>
+              <thead><tr><th>#</th><th>Name</th><th>Score</th><th>XP</th><th>Prize</th></tr></thead>
               <tbody>
                 {data.top.map((r) => (
-                  <tr key={r.rank}><td>{r.rank}</td><td><PerkName map={perks} userId={r.user_id}>{r.name}</PerkName></td><td>{r.score}/{r.total}</td><td>+{r.xp}</td></tr>
+                  <tr key={r.rank}><td>{r.rank}</td><td><PerkName map={perks} userId={r.user_id}>{r.name}</PerkName></td><td>{r.score}/{r.total}</td><td>+{r.xp}</td><td className="small">{r.plan_prize || ""}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -474,3 +486,5 @@ function Results() {
     </section>
   );
 }
+
+const ordinalPlace = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");

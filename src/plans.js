@@ -91,3 +91,23 @@ export function canUse(path, userPlan = "free") {
   if (need === "plus") return userPlan !== "free";
   return userPlan === need;
 }
+
+// ---------- plan rewards (prizes) ----------
+// Earned now, used once payments start (worker/rewards.js, table plan_rewards).
+// Arena competitions made by the admin: each player gets only their best tier,
+// and every discount is for ONE month, so prizes stay scarce.
+export const COMPETITION_PRIZES = [
+  { upTo: 1, percent: 100, months: 1, label: "1 month of Plus free" },
+  { upTo: 2, percent: 70, months: 1, label: "70% off Plus for 1 month" },
+  { upTo: 3, percent: 50, months: 1, label: "50% off Plus for 1 month" },
+  { upTo: 5, percent: 35, months: 1, label: "35% off Plus for 1 month" },
+  { upTo: 10, percent: 25, months: 1, label: "25% off Plus for 1 month" },
+  { upTo: 20, percent: 15, months: 1, label: "15% off Plus for 1 month" },
+  { upTo: 25, percent: 10, months: 1, label: "10% off Plus for 1 month" },
+];
+export const PRIZE_PLACES = COMPETITION_PRIZES.at(-1).upTo;
+export const planPrizeFor = (rank) => (rank >= 1 ? COMPETITION_PRIZES.find((p) => rank <= p.upTo) || null : null);
+
+// Reaching the highest XP level (Legend): 1 year of Plus free (not forever, so an
+// account isn't worth selling), plus a permanent Legend badge and frame.
+export const LEGEND_PRIZE = { percent: 100, months: 12, label: "1 year of Plus free" };

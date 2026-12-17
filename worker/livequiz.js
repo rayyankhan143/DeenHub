@@ -34,6 +34,10 @@ export const LIVE_TABLES = [
   )`,
 ];
 
+// A live quiz can belong to one of the teacher's classes: its points then count
+// towards that class's own Class XP (never the world XP).
+export const LIVE_COLUMNS = ["ALTER TABLE live_quizzes ADD COLUMN class_id INTEGER NOT NULL DEFAULT 0"];
+
 export const SECONDS = 20;
 const clean = (s, max) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const deenId = (id) => "DH-" + String(id).padStart(5, "0");
@@ -87,8 +91,10 @@ export function liveRoutes({ json, readJson, currentUser }) {
       if (!qs) return json({ error: "Every question needs its text, at least 2 answers, and the right answer picked." }, 400);
       const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM live_quizzes WHERE teacher_id = ? AND created_at > datetime('now', '-1 day')").bind(user.id).first();
       if (n.n >= 20) return json({ error: "That's 20 quizzes today. Please try again tomorrow." }, 400);
-      const r = await env.DB.prepare("INSERT INTO live_quizzes (teacher_id, title, code, questions_json) VALUES (?, ?, ?, ?)")
-        .bind(user.id, title, await newCode(env, "live_quizzes", "code"), JSON.stringify(qs)).run();
+      let classId = Number(b.class_id) || 0;
+      if (classId && !(await env.DB.prepare("SELECT 1 FROM classes WHERE id = ? AND teacher_id = ?").bind(classId, user.id).first())) classId = 0;
+      const r = await env.DB.prepare("INSERT INTO live_quizzes (teacher_id, title, code, questions_json, class_id) VALUES (?, ?, ?, ?, ?)")
+        .bind(user.id, title, await newCode(env, "live_quizzes", "code"), JSON.stringify(qs), classId).run();
       return json({ ok: true, id: r.meta.last_row_id });
     }),
 
