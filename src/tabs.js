@@ -157,7 +157,7 @@ export const SECTIONS = [
     arabic: "مجتمع",
     icon: PeopleIcon,
     blurb: "Compete, climb the leaderboards and learn with friends.",
-    match: ["/together", "/arena", "/community", "/stories/leaderboard", "/family", "/classes"],
+    match: ["/together", "/arena", "/community", "/stories/leaderboard", "/family", "/classes", "/quiz"],
     groups: [
       {
         title: "Compete",
@@ -170,8 +170,8 @@ export const SECTIONS = [
       {
         title: "Together",
         items: [
-          sub("/family", "Family", "See your children's prayers and Quran, set goals", HandshakeIcon),
-          sub("/classes", "Classes", "For teachers: set tasks and follow your students", CapIcon),
+          sub("/family", "Family", "Parent dashboard: children's prayers, Quran, stories; share material", HandshakeIcon),
+          sub("/classes", "Classes", "Teacher dashboard: students, tasks, exams, live quiz", CapIcon),
           sub("/community/friends", "Friends", "Find people by name or Deen ID", PeopleIcon),
           sub("/community/groups", "Groups", "Study circles and family groups", PeopleIcon),
           sub("/community/chat", "Chat", "Messages with friends and groups", BuddyIcon),

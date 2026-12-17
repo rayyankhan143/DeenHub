@@ -35,6 +35,7 @@ const Sunnah = page(() => import("./worship/Sunnah.jsx"));
 const Arena = page(() => import("./compete/Arena.jsx"));
 const Certificates = page(() => import("./compete/Certificates.jsx"));
 const Rewards = page(() => import("./pages/Rewards.jsx"));
+const Plan = page(() => import("./pages/Plan.jsx"));
 const Help = page(() => import("./desk/Help.jsx"));
 const Bookmarks = page(() => import("./pages/Bookmarks.jsx"));
 const Community = page(() => import("./community/Community.jsx"));
@@ -59,6 +60,7 @@ const Settings = page(() => import("./pages/Settings.jsx"));
 const InstallPage = page(() => import("./install/Install.jsx"));
 const Family = page(() => import("./spaces/Family.jsx"));
 const Classes = page(() => import("./spaces/Classes.jsx"));
+const LivePlay = page(() => import("./spaces/LiveQuiz.jsx"));
 const Programs = page(() => import("./spaces/Programs.jsx"));
 const Courses = page(() => import("./spaces/Courses.jsx"));
 
@@ -88,6 +90,7 @@ export default function App() {
         <Route path="/arena/*" element={<Arena />} />
         <Route path="/certificates" element={<Certificates />} />
         <Route path="/rewards" element={<Rewards />} />
+        <Route path="/plan" element={<Plan />} />
         <Route path="/help" element={<Help />} />
         <Route path="/bookmarks" element={<Bookmarks />} />
         <Route path="/community/*" element={<Community />} />
@@ -109,6 +112,8 @@ export default function App() {
         <Route path="/halal" element={<Halal />} />
         <Route path="/family" element={<Family />} />
         <Route path="/classes/*" element={<Classes />} />
+        <Route path="/quiz" element={<LivePlay />} />
+        <Route path="/quiz/:code" element={<LivePlay />} />
         <Route path="/programs/*" element={<Programs />} />
         <Route path="/courses/*" element={<Courses />} />
         {PILLARS.filter((p) => !p.live).map((p) => (

@@ -23,7 +23,8 @@ import { PUSH_TABLES, pushRoutes, runPushCron } from "./push.js";
 import { STORY_TABLES, storyRoutes } from "./stories.js";
 import { LEVEL_TABLES, levelRoutes } from "./levels.js";
 import { TRACKER_TABLES, trackerRoutes } from "./trackers.js";
-import { SPACE_TABLES, spaceRoutes } from "./spaces.js";
+import { LIVE_TABLES, liveRoutes } from "./livequiz.js";
+import { SPACE_TABLES, SPACE_COLUMNS, USERNAME_DOMAIN, spaceRoutes } from "./spaces.js";
 import { SAFETY_TABLES, safetyRoutes, blocked, record, clearAttempts, clientIp, TOO_MANY_LOGINS, TOO_MANY_TRIES } from "./safety.js";
 
 const SESSION_COOKIE = "dh_session";
@@ -57,13 +58,14 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES, ...SPACE_TABLES, ...REPORT_TABLES].map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES, ...SPACE_TABLES, ...LIVE_TABLES, ...REPORT_TABLES].map((sql) => env.DB.prepare(sql)));
   // Columns added after launch. ALTER fails harmlessly if the column already exists.
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0",
     ...COMPETITION_COLUMNS,
     ...COMMUNITY_COLUMNS,
+    ...SPACE_COLUMNS,
   ]) {
     try {
       await env.DB.prepare(sql).run();
@@ -195,7 +197,9 @@ async function signup(request, env) {
 
 async function login(request, env) {
   const body = await readJson(request);
-  const email = String(body?.email ?? "").trim().toLowerCase();
+  let email = String(body?.email ?? "").trim().toLowerCase();
+  // Logins made by a parent or teacher use a username instead of an email.
+  if (email && !email.includes("@")) email += USERNAME_DOMAIN;
   const password = String(body?.password ?? "");
   const wrong = json({ error: "That email and password don’t match. Please try again." }, 401);
   if (!email || !password || password.length > 200) return wrong;
@@ -329,7 +333,8 @@ Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex
   storyRoutes({ json, readJson, currentUser }),
   levelRoutes({ json, readJson, currentUser, randomHex }),
   trackerRoutes({ json, readJson, currentUser }),
-  spaceRoutes({ json, readJson, currentUser }),
+  spaceRoutes({ json, readJson, currentUser, hashPassword, randomHex }),
+  liveRoutes({ json, readJson, currentUser }),
   reportRoutes({ json, readJson, currentUser }),
   safetyRoutes({ json, readJson, currentUser, hashPassword, randomHex, sha256, safeEqual, startSession, publicUser, readCookie, SESSION_COOKIE }));
 

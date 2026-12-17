@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import PlanBadge from "../components/PlanBadge.jsx";
 import { TOOLS } from "../tabs.js";
 import { spotlight } from "../components/Motion.jsx";
 import "./tools.css";
@@ -31,7 +32,7 @@ export default function ToolsHub() {
                 <Link key={t.path} to={t.path} onPointerMove={spotlight} className="card spot th-item anim-up" style={{ "--d": `${n++ * 40}ms` }}>
                   <span className="th-ar arabic" lang="ar" aria-hidden="true">{t.arabic}</span>
                   <span className="th-icon"><Icon /></span>
-                  <span className="th-text"><b>{t.label}</b><small className="muted">{t.blurb}</small></span>
+                  <span className="th-text"><b>{t.label} <PlanBadge path={t.path} /></b><small className="muted">{t.blurb}</small></span>
                   <span className="th-go" aria-hidden="true">→</span>
                 </Link>
               );
