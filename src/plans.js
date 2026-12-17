@@ -7,8 +7,8 @@
 // To end the trial one day: set it to false (and add payments first).
 export const TRIAL_ALL_UNLOCKED = true;
 
-// Every new account gets a free week of everything, no card needed. After that
-// they drop to Free (until payments exist and they pick a plan).
+// Anyone can start a free week of everything, no card needed, by pressing
+// "Start my free week" on /plan (users.trial_started_at). It never starts by itself.
 export const TRIAL_DAYS = 7;
 
 // Yearly = pay for 8 months, get 12.
@@ -38,7 +38,7 @@ export const PLANS = [
     people: 6,
     emoji: "🏡",
     blurb: "Plus for up to 6 people, with the parent dashboard.",
-    includes: ["Everything in Plus, for up to 6 people", "Parent dashboard: prayers, Quran, stories, streaks", "Logins you make for your children", "Share material and set goals with your own rewards"],
+    includes: ["Everything in Plus, for up to 6 people", "Parent dashboard: prayers, Quran, stories, streaks", "Link your children's own accounts", "Share material and set goals with your own rewards"],
   },
   {
     id: "teacher",
@@ -46,7 +46,7 @@ export const PLANS = [
     monthly: 4.99,
     emoji: "🧑‍🏫",
     blurb: "Plus, and classes for your students.",
-    includes: ["Everything in Plus", "Up to 10 classes, 80 students each", "Make student logins, send tasks and material", "Write exams and see every student's score"],
+    includes: ["Everything in Plus", "Up to 10 classes, 80 students each", "Invite students, send tasks and material", "Write exams and see every student's score"],
   },
 ];
 
@@ -66,11 +66,12 @@ export function planFor(path) {
   return "plus";
 }
 
-// Days left in an account's own free week (0 when it's over). `created_at` is
-// the account's creation time from the server ("YYYY-MM-DD HH:MM:SS", UTC).
+// Days left in an account's free week (0 if not started or over). `trial_started_at`
+// comes from the server ("YYYY-MM-DD HH:MM:SS", UTC).
 export function trialDaysLeft(user, now = Date.now()) {
-  if (!user?.created_at) return 0;
-  const start = Date.parse(String(user.created_at).replace(" ", "T") + (String(user.created_at).endsWith("Z") ? "" : "Z"));
+  const at = user?.trial_started_at;
+  if (!at) return 0;
+  const start = Date.parse(String(at).replace(" ", "T") + (String(at).endsWith("Z") ? "" : "Z"));
   if (!start) return 0;
   return Math.max(0, Math.ceil((start + TRIAL_DAYS * 864e5 - now) / 864e5));
 }

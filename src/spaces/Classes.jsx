@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import { PROGRAMS, findProgram } from "./programs.js";
-import { AddLogin, CodeBox, Loading, ResetPassword, useAction, useLoad } from "./bits.jsx";
+import { CodeBox, InviteForm, Loading, PendingInvites, ResetPassword, useAction, useLoad } from "./bits.jsx";
 import TaskForm, { KIND_LABEL, autoTicks, due, taskLink } from "./TaskForm.jsx";
 import { LiveBoard, LiveList, LiveNew } from "./LiveQuiz.jsx";
 import PlanBadge from "../components/PlanBadge.jsx";
@@ -143,12 +143,13 @@ function TeacherView({ data, run, busy, prog }) {
     <>
       <section className="card">
         <h2 className="sp-h">Invite students</h2>
-        <p className="small muted">Students make a DeenNest account, open <b>Classes</b> and type this code.</p>
+        <p className="small muted">Students make their own DeenNest account with their email, open <b>Classes</b> and type this code. Or invite them below.</p>
         <CodeBox label="Class code" code={c.code} text={`Join my class "${c.name}" on DeenNest: open Classes and type this code.`} />
         <div className="sp-goal-btns">
           <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm("Make a new code? The old one stops working.") && run("/api/classes/update", { id: c.id, action: "code" })}>New code</button>
         </div>
-        <AddLogin who="student" path="/api/classes/add-student" extra={{ class_id: c.id }} run={run} busy={busy} />
+        <InviteForm who="student" path="/api/classes/invite" extra={{ class_id: c.id }} run={run} busy={busy} />
+        <PendingInvites list={data.invites} run={run} busy={busy} />
       </section>
 
       <section className="card">

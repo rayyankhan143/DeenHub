@@ -192,6 +192,10 @@ export default function Home() {
       <PrayerCard />
       <JumuahCard />
       <TodayTiles />
+      <section className="hm-spaces" aria-label="Family and classes">
+        <Link to="/family" className="card hm-space"><span aria-hidden="true">🏡</span><b>Create a family</b><span className="muted small">Link your children's accounts and see their prayers and Quran</span></Link>
+        <Link to="/classes" className="card hm-space"><span aria-hidden="true">🧑‍🏫</span><b>Create a class</b><span className="muted small">For teachers: invite students, send tasks and exams</span></Link>
+      </section>
       <section className="hm-duo" aria-label="Watch and learn">
         <SurpriseCard />
         <ContinueStory />

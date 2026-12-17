@@ -224,3 +224,17 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 .rd-ticks button svg { display: block; margin: auto; }
 .rd-legend svg { vertical-align: -3px; }
 .hm-ramadan-moon { color: var(--amber, #e8c36a); display: grid; place-items: center; }
+
+/* Big "FREE" message on sign-up and /plan */
+.free-forever { display: grid; gap: 4px; text-align: center; padding: 14px 16px; margin: 8px 0 14px; border-radius: 16px; background: linear-gradient(135deg, #0f5c45, #1f6f50); color: #fff; }
+.free-forever b { font-size: 2rem; letter-spacing: .06em; line-height: 1.1; color: #f3d27a; }
+.free-forever span { font-size: .9rem; opacity: .95; }
+.free-forever .plan-badge { color: inherit; }
+
+/* Home: Create a family / Create a class */
+.hm-spaces { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.hm-space { display: grid; gap: 4px; padding: 16px; text-decoration: none; color: inherit; border: 2px solid color-mix(in srgb, var(--accent, #1f6f50) 35%, transparent); }
+.hm-space > span:first-child { font-size: 1.8rem; }
+.hm-space b { font-size: 1.1rem; }
+.hm-space:hover { transform: translateY(-2px); }
+@media (max-width: 520px) { .hm-spaces { grid-template-columns: 1fr; } }

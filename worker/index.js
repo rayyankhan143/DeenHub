@@ -24,7 +24,7 @@ import { STORY_TABLES, storyRoutes } from "./stories.js";
 import { LEVEL_TABLES, levelRoutes } from "./levels.js";
 import { TRACKER_TABLES, trackerRoutes } from "./trackers.js";
 import { LIVE_TABLES, liveRoutes } from "./livequiz.js";
-import { SPACE_TABLES, SPACE_COLUMNS, USERNAME_DOMAIN, spaceRoutes } from "./spaces.js";
+import { SPACE_TABLES, SPACE_COLUMNS, USERNAME_DOMAIN, spaceRoutes, validBirth } from "./spaces.js";
 import { SAFETY_TABLES, safetyRoutes, blocked, record, clearAttempts, clientIp, TOO_MANY_LOGINS, TOO_MANY_TRIES } from "./safety.js";
 
 const SESSION_COOKIE = "dh_session";
@@ -63,6 +63,8 @@ async function ensureTables(env) {
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE users ADD COLUMN birth_date TEXT",
+    "ALTER TABLE users ADD COLUMN trial_started_at TEXT",
     ...COMPETITION_COLUMNS,
     ...COMMUNITY_COLUMNS,
     ...SPACE_COLUMNS,
@@ -138,7 +140,7 @@ async function currentUser(request, env) {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   return env.DB.prepare(
-    `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp
+    `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp, u.birth_date, u.trial_started_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > ? AND COALESCE(u.is_locked, 0) = 0`
   )
@@ -147,7 +149,7 @@ async function currentUser(request, env) {
 }
 
 const publicUser = (u) =>
-  u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at, xp: u.xp || 0, deen_id: deenId(u.id) } : null;
+  u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at, xp: u.xp || 0, deen_id: deenId(u.id), birth_date: u.birth_date || null, trial_started_at: u.trial_started_at || null } : null;
 
 async function readJson(request) {
   try {
@@ -168,6 +170,8 @@ async function signup(request, env) {
   if (!name || name.length > 100) return json({ error: "Please enter your name (up to 100 letters)." }, 400);
   if (!EMAIL_RE.test(email) || email.length > 200) return json({ error: "Please enter a valid email address." }, 400);
   if (password.length < 8 || password.length > 200) return json({ error: "Your password needs at least 8 characters." }, 400);
+  const birth = validBirth(body?.birth_date);
+  if (!birth) return json({ error: "Please enter your date of birth." }, 400);
   const ip = clientIp(request);
   if (await blocked(env, "signup_ip", ip)) return json({ error: "Too many new accounts from your connection. Please try again in an hour." }, 429);
   await record(env, "signup_ip", ip);
@@ -182,16 +186,16 @@ async function signup(request, env) {
   let result;
   try {
     result = await env.DB.prepare(
-      "INSERT INTO users (name, email, password_hash, password_salt, role) VALUES (?, ?, ?, ?, ?)"
+      "INSERT INTO users (name, email, password_hash, password_salt, role, birth_date) VALUES (?, ?, ?, ?, ?, ?)"
     )
-      .bind(name, email, hash, salt, role)
+      .bind(name, email, hash, salt, role, birth)
       .run();
   } catch {
     return json({ error: "An account with this email already exists. Try logging in." }, 409);
   }
   const id = result.meta.last_row_id;
   const cookie = await startSession(env, id);
-  const user = await env.DB.prepare("SELECT id, name, email, role, created_at FROM users WHERE id = ?").bind(id).first();
+  const user = await env.DB.prepare("SELECT id, name, email, role, created_at, birth_date FROM users WHERE id = ?").bind(id).first();
   return json({ user: publicUser(user) }, 201, { "set-cookie": cookie });
 }
 

@@ -2,25 +2,39 @@
 // free trial everything is open to everyone (TRIAL_ALL_UNLOCKED in src/plans.js).
 import PageHero from "../components/PageHero.jsx";
 import { PLANS, TRIAL_ALL_UNLOCKED, TRIAL_DAYS, YEARLY_MONTHS, price, trialDaysLeft, yearly } from "../plans.js";
+import { useState } from "react";
 import { useAuth } from "../state/auth.jsx";
+import { api } from "../compete/api.js";
 
 export default function Plan() {
-  const { user } = useAuth();
+  const { user, refresh } = useAuth();
   const left = trialDaysLeft(user);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const start = async () => {
+    setBusy(true);
+    try { await api("/api/me/start-trial", {}); await refresh?.(); } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
   return (
     <>
       <PageHero kicker="Your plan" title="Plans" arabic="الاشتراك">
-        The Quran, Hadith, Duas and Azkar are free forever. Everything else is part of a plan.
+        The Quran, Hadith, Duas and Azkar are free forever. Right now everything else is free too.
       </PageHero>
       <div className="sp-wrap">
         {TRIAL_ALL_UNLOCKED && (
-          <p className="notice plan-trial">🎁 <b>Free trial: everything is unlocked for you right now.</b> You don't need to pay for anything. The tags like <span className="plan-badge plan-plus">Plus</span> just show what will be part of a plan later.</p>
+          <div className="free-forever"><b>FREE</b><span>Everything in DeenNest is open to you right now. Nothing is locked, no card, no payment. The tags like <span className="plan-badge plan-plus">Plus</span> only show what may be part of a plan one day.</span></div>
         )}
-        <p className="card plan-week">
-          ⏳ {left > 0
-            ? <>Your free week: <b>{left} day{left === 1 ? "" : "s"} left</b> of everything. No card needed.</>
-            : <>Every new account gets {TRIAL_DAYS} days of everything for free, no card needed. Yours has finished{TRIAL_ALL_UNLOCKED ? ", but the free trial above keeps everything open" : ""}.</>}
-        </p>
+        {!TRIAL_ALL_UNLOCKED && (
+          <div className="card plan-week">
+            ⏳ {left > 0
+              ? <>Your free week: <b>{left} day{left === 1 ? "" : "s"} left</b> of everything. No card needed.</>
+              : user?.trial_started_at
+                ? <>Your free week of everything has finished.</>
+                : <>Want to try everything? Start a {TRIAL_DAYS}-day free week whenever you like. No card needed. <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={start}>Start my free week</button></>}
+            {err && <p className="small" role="alert">{err}</p>}
+          </div>
+        )}
         <div className="plan-grid">
           {PLANS.map((p) => (
             <section key={p.id} className={`card plan-card plan-card-${p.id}`}>
@@ -34,11 +48,10 @@ export default function Plan() {
               <ul className="plan-list">
                 {p.includes.map((x) => <li key={x}>{x}</li>)}
               </ul>
-              {p.id === "free" ? <p className="small muted">Always yours.</p> : <p className="small muted">{TRIAL_ALL_UNLOCKED ? "Included in your free trial" : "Coming soon"}</p>}
+              {p.id === "free" ? <p className="small muted">Always yours.</p> : <p className="small muted">{TRIAL_ALL_UNLOCKED ? "Free for you right now" : "Coming soon"}</p>}
             </section>
           ))}
         </div>
-        <p className="small muted">One account can be in a family or in a class, not both.</p>
       </div>
     </>
   );

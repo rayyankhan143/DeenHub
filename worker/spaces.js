@@ -19,9 +19,38 @@ import { FAMILY_MAX } from "../src/plans.js";
 // Logins a parent or teacher makes for a child/student have no email: the
 // person logs in with a username, stored as "<username>@user.deennest".
 export const USERNAME_DOMAIN = "@user.deennest";
-const USERNAME_RE = /^[a-z0-9][a-z0-9._]{2,23}$/;
+
+// A date of birth "YYYY-MM-DD" (a real day, not in the future, after 1900), or "".
+export function validBirth(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? "").trim());
+  if (!m) return "";
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (d.getUTCDate() !== +m[3] || +m[1] < 1900 || d > new Date()) return "";
+  return m[0];
+}
+
+// Whole years old today (UTC), or null if unknown.
+export function ageOf(birth) {
+  if (!birth) return null;
+  const [y, mo, d] = birth.split("-").map(Number);
+  const now = new Date();
+  let age = now.getUTCFullYear() - y;
+  if (now.getUTCMonth() + 1 < mo || (now.getUTCMonth() + 1 === mo && now.getUTCDate() < d)) age--;
+  return age;
+}
 
 export const SPACE_TABLES = [
+  // A parent or teacher invites an existing account; it joins only when that person accepts.
+  `CREATE TABLE IF NOT EXISTS space_invites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    space_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    role TEXT NOT NULL DEFAULT '',
+    invited_by INTEGER NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (kind, space_id, user_id)
+  )`,
   `CREATE TABLE IF NOT EXISTS families (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -288,37 +317,61 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
   };
   const body = async (request) => (await readJson(request)) || {};
 
-  // One account can be in a family or in a class (as teacher or student), not both.
-  const inClass = (env, uid) => env.DB.prepare(
-    "SELECT 1 FROM classes WHERE teacher_id = ? UNION SELECT 1 FROM class_members WHERE user_id = ? LIMIT 1"
-  ).bind(uid, uid).first();
-  const inFamily = (env, uid) => env.DB.prepare("SELECT 1 FROM family_members WHERE user_id = ?").bind(uid).first();
-  const BOTH_FAMILY = "This account is in a class. One account can be in a family or a class, not both. Leave the class first.";
-  const BOTH_CLASS = "This account is in a family. One account can be in a family or a class, not both. Leave the family first.";
+  // One account can be in a family and in any number of classes.
+  // Everyone signs up with their own email, then links up with a code or by accepting an invite.
+  // Older username logins made by a parent or teacher (managed_accounts) keep working.
 
-  // A parent or teacher makes a login (name + username + password) for someone.
-  async function makeLogin(env, manager, b, kind) {
-    const name = clean(b.name, 60);
-    const username = String(b.username ?? "").trim().toLowerCase();
-    const password = String(b.password ?? "");
-    if (!name) return { error: "Write their name." };
-    if (!USERNAME_RE.test(username)) return { error: "Usernames are 3 to 24 letters or numbers (dots and _ are fine), with no spaces." };
-    if (password.length < 6 || password.length > 200) return { error: "The password needs at least 6 characters." };
-    const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM managed_accounts WHERE manager_id = ? AND created_at > datetime('now', '-1 day')").bind(manager.id).first();
-    if (recent.n >= 40) return { error: "That's a lot of new logins today. Please try again tomorrow." };
-    const email = username + USERNAME_DOMAIN;
-    if (await env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first()) return { error: "That username is taken. Try adding a number." };
-    const salt = randomHex(16);
-    const hash = await hashPassword(password, salt);
-    let r;
-    try {
-      r = await env.DB.prepare("INSERT INTO users (name, email, password_hash, password_salt, role) VALUES (?, ?, ?, ?, 'user')").bind(name, email, hash, salt).run();
-    } catch {
-      return { error: "That username is taken. Try adding a number." };
+  // Save a date of birth sent with a join (only if the account has none yet). Returns the age or null.
+  async function ageNow(env, user, b) {
+    if (!user.birth_date) {
+      const birth = validBirth(b?.birth_date);
+      if (birth) {
+        await env.DB.prepare("UPDATE users SET birth_date = ? WHERE id = ? AND birth_date IS NULL").bind(birth, user.id).run();
+        user.birth_date = birth;
+      }
     }
-    const id = r.meta.last_row_id;
-    await env.DB.prepare("INSERT INTO managed_accounts (user_id, manager_id, kind) VALUES (?, ?, ?)").bind(id, manager.id, kind).run();
-    return { id, username };
+    return ageOf(user.birth_date);
+  }
+  const NEED_BIRTH = "Add your date of birth first.";
+  const CHILD_AGE = "Only people under 18 can join as a child. Ask for the parent code instead.";
+  const PARENT_AGE = "Parents must be 18 or older. Ask for the child code instead.";
+
+  // Can this person join this family with this role? Returns an error or "".
+  async function familyCheck(env, uid, age, familyId, role) {
+    if (await myFamily(env, uid)) return "You're already in a family. Leave it first to join another.";
+    if (age == null) return NEED_BIRTH;
+    if (role === "child" && age >= 18) return CHILD_AGE;
+    if (role === "parent" && age < 18) return PARENT_AGE;
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM family_members WHERE family_id = ?").bind(familyId).first();
+    if (n.n >= FAMILY_MAX) return `This family is full (${FAMILY_MAX} people).`;
+    return "";
+  }
+
+  // Find an account by Deen ID (DH-00012) or email.
+  async function findPerson(env, who) {
+    const w = String(who ?? "").trim().toLowerCase();
+    const m = /^dh-?(\d{1,9})$/.exec(w);
+    if (m) return env.DB.prepare("SELECT id, name, birth_date FROM users WHERE id = ?").bind(Number(m[1])).first();
+    if (w.includes("@")) return env.DB.prepare("SELECT id, name, birth_date FROM users WHERE email = ?").bind(w).first();
+    return null;
+  }
+
+  async function invite(env, user, kind, spaceId, who, role) {
+    const p = await findPerson(env, who);
+    if (!p) return { error: "No account found. Type their Deen ID (like DH-00012, on their profile) or the email they signed up with." };
+    if (p.id === user.id) return { error: "That's you." };
+    const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM space_invites WHERE invited_by = ? AND created_at > datetime('now', '-1 day')").bind(user.id).first();
+    if (recent.n >= 60) return { error: "That's a lot of invites today. Please try again tomorrow." };
+    await env.DB.prepare("INSERT OR REPLACE INTO space_invites (kind, space_id, user_id, role, invited_by) VALUES (?, ?, ?, ?, ?)")
+      .bind(kind, spaceId, p.id, role, user.id).run();
+    return { ok: true, name: p.name };
+  }
+
+  async function pendingFor(env, kind, spaceId) {
+    const { results } = await env.DB.prepare(
+      "SELECT i.id, i.role, u.name FROM space_invites i JOIN users u ON u.id = i.user_id WHERE i.kind = ? AND i.space_id = ? ORDER BY i.id DESC"
+    ).bind(kind, spaceId).all();
+    return results;
   }
 
   // Which of these people have a login this manager made (so they can reset it).
@@ -393,6 +446,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       return json({
         day,
         family: { id: fam.id, name: fam.name, role: fam.role, ...(parent ? { child_code: fam.child_code, parent_code: fam.parent_code } : {}) },
+        invites: parent ? await pendingFor(env, "family", fam.id) : [],
         members: members.map((m) => ({
           id: m.id, name: m.name, role: m.role, deen_id: deenId(m.id), me: m.id === user.id,
           ...(visible.includes(m.id) ? { xp: m.xp || 0, ...act.get(m.id), programs: progs.get(m.id), learning: learn.get(m.id) } : {}),
@@ -411,8 +465,11 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
 
     "POST /api/family/create": need(async (request, env, user) => {
       if (await myFamily(env, user.id)) return json({ error: "You're already in a family. Leave it first to start a new one." }, 400);
-      if (await inClass(env, user.id)) return json({ error: BOTH_FAMILY }, 400);
-      const name = clean((await body(request)).name, 40) || `${user.name.split(" ")[0]}'s family`;
+      const b = await body(request);
+      const age = await ageNow(env, user, b);
+      if (age == null) return json({ error: NEED_BIRTH, need_birth: true }, 400);
+      if (age < 18) return json({ error: "A family is started by a parent (18 or older). Ask your parent for the child code." }, 400);
+      const name = clean(b.name, 40) || `${user.name.split(" ")[0]}'s family`;
       const child = await newCode(env, "families", "child_code");
       const par = await newCode(env, "families", "parent_code");
       const r = await env.DB.prepare("INSERT INTO families (name, owner_id, child_code, parent_code) VALUES (?, ?, ?, ?)").bind(name, user.id, child, par).run();
@@ -421,14 +478,14 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
     }),
 
     "POST /api/family/join": need(async (request, env, user) => {
-      const code = clean((await body(request)).code, 10).toUpperCase().replace(/[^A-Z0-9]/g, "");
-      if (await myFamily(env, user.id)) return json({ error: "You're already in a family. Leave it first to join another." }, 400);
-      if (await inClass(env, user.id)) return json({ error: BOTH_FAMILY }, 400);
+      const b = await body(request);
+      const code = clean(b.code, 10).toUpperCase().replace(/[^A-Z0-9]/g, "");
       const f = await env.DB.prepare("SELECT id, child_code, parent_code FROM families WHERE child_code = ? OR parent_code = ?").bind(code, code).first();
       if (!f) return json({ error: "That family code wasn't found. Check it with your parent." }, 404);
-      const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM family_members WHERE family_id = ?").bind(f.id).first();
-      if (n.n >= FAMILY_MAX) return json({ error: `This family is full (${FAMILY_MAX} people).` }, 400);
       const role = f.parent_code === code ? "parent" : "child";
+      const err = await familyCheck(env, user.id, await ageNow(env, user, b), f.id, role);
+      if (err) return json({ error: err, need_birth: err === NEED_BIRTH }, 400);
+      await env.DB.prepare("DELETE FROM space_invites WHERE kind = 'family' AND user_id = ?").bind(user.id).run();
       await env.DB.prepare("INSERT INTO family_members (family_id, user_id, role) VALUES (?, ?, ?)").bind(f.id, user.id, role).run();
       return json({ ok: true, role });
     }),
@@ -446,6 +503,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
           env.DB.prepare("DELETE FROM family_done WHERE task_id IN (SELECT id FROM family_tasks WHERE family_id = ?)").bind(fam.id),
           env.DB.prepare("DELETE FROM family_tasks WHERE family_id = ?").bind(fam.id),
           env.DB.prepare("DELETE FROM families WHERE id = ?").bind(fam.id),
+          env.DB.prepare("DELETE FROM space_invites WHERE kind = 'family' AND space_id = ?").bind(fam.id),
         ]);
       }
       return json({ ok: true });
@@ -464,17 +522,23 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       return json({ ok: true });
     }),
 
-    // A parent makes a login for a child who has no email (or no account yet).
-    "POST /api/family/add-child": need(async (request, env, user) => {
+    // A parent invites an existing account (by Deen ID or email); they accept on their side.
+    "POST /api/family/invite": need(async (request, env, user) => {
       const fam = await myFamily(env, user.id);
-      if (fam?.role !== "parent") return json({ error: "Only a parent can add children." }, 403);
+      if (fam?.role !== "parent") return json({ error: "Only a parent can invite." }, 403);
+      const b = await body(request);
+      const role = b.role === "parent" ? "parent" : "child";
+      const p = await findPerson(env, b.who);
+      if (p) {
+        const age = ageOf(p.birth_date);
+        if (role === "child" && age != null && age >= 18) return json({ error: `${p.name} is 18 or older, so they can only join as a parent.` }, 400);
+        if (role === "parent" && age != null && age < 18) return json({ error: `${p.name} is under 18, so they can only join as a child.` }, 400);
+        if (await env.DB.prepare("SELECT 1 FROM family_members WHERE user_id = ?").bind(p.id).first()) return json({ error: `${p.name} is already in a family.` }, 400);
+      }
       const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM family_members WHERE family_id = ?").bind(fam.id).first();
       if (n.n >= FAMILY_MAX) return json({ error: `A family can have up to ${FAMILY_MAX} people.` }, 400);
-      const b = await body(request);
-      const r = await makeLogin(env, user, b, "child");
-      if (r.error) return json({ error: r.error }, 400);
-      await env.DB.prepare("INSERT INTO family_members (family_id, user_id, role) VALUES (?, ?, 'child')").bind(fam.id, r.id).run();
-      return json({ ok: true, username: r.username });
+      const r = await invite(env, user, "family", fam.id, b.who, role);
+      return r.error ? json({ error: r.error }, 400) : json(r);
     }),
 
     // A parent sets a new password for a child login they made.
@@ -688,6 +752,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const score = new Map(scores.results.map((r) => [`${r.user_id}|${r.task_id}`, r]));
       return json({
         class: { id: c.id, name: c.name, code: c.code, teacher: true, teacher_name: teacher?.name || "", program: c.program },
+        invites: await pendingFor(env, "class", c.id),
         tasks: tasks.map(({ quiz_json, ...t }) => {
           const out = { ...t, done_count: ids.filter((u) => done.has(`${u}|${t.id}`)).length };
           if (t.kind === "exam") {
@@ -720,7 +785,6 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const b = await body(request);
       const name = clean(b.name, 50);
       if (!name) return json({ error: "Give your class a name." }, 400);
-      if (await inFamily(env, user.id)) return json({ error: BOTH_CLASS }, 400);
       const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM classes WHERE teacher_id = ?").bind(user.id).first();
       if (n.n >= 10) return json({ error: "You can run up to 10 classes." }, 400);
       const r = await env.DB.prepare("INSERT INTO classes (name, code, teacher_id) VALUES (?, ?, ?)").bind(name, await newCode(env, "classes", "code"), user.id).run();
@@ -732,10 +796,10 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const c = await env.DB.prepare("SELECT id, teacher_id FROM classes WHERE code = ?").bind(code).first();
       if (!c) return json({ error: "That class code wasn't found. Check it with your teacher." }, 404);
       if (c.teacher_id === user.id) return json({ error: "That's your own class." }, 400);
-      if (await inFamily(env, user.id)) return json({ error: BOTH_CLASS }, 400);
       const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM class_members WHERE class_id = ?").bind(c.id).first();
       if (n.n >= 80) return json({ error: "This class is full (80 students)." }, 400);
       await env.DB.prepare("INSERT OR IGNORE INTO class_members (class_id, user_id) VALUES (?, ?)").bind(c.id, user.id).run();
+      await env.DB.prepare("DELETE FROM space_invites WHERE kind = 'class' AND space_id = ? AND user_id = ?").bind(c.id, user.id).run();
       return json({ ok: true, id: c.id });
     }),
 
@@ -752,6 +816,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
           env.DB.prepare("DELETE FROM class_tasks WHERE class_id = ?").bind(c.id),
           env.DB.prepare("DELETE FROM class_members WHERE class_id = ?").bind(c.id),
           env.DB.prepare("DELETE FROM classes WHERE id = ?").bind(c.id),
+          env.DB.prepare("DELETE FROM space_invites WHERE kind = 'class' AND space_id = ?").bind(c.id),
         ]);
       } else {
         await env.DB.prepare("DELETE FROM class_members WHERE class_id = ? AND user_id = ?").bind(c.id, user.id).run();
@@ -810,17 +875,17 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
   };
 
   Object.assign(classes, {
-    // The teacher makes a login for a student and puts them in the class.
-    "POST /api/classes/add-student": need(async (request, env, user) => {
+    // The teacher invites an existing student account (by Deen ID or email); the student accepts.
+    "POST /api/classes/invite": need(async (request, env, user) => {
       const b = await body(request);
       const c = await classFor(env, b.class_id, user);
       if (!c?.teacher) return json({ error: "Only the teacher can add students." }, 403);
+      const p = await findPerson(env, b.who);
+      if (p && await env.DB.prepare("SELECT 1 FROM class_members WHERE class_id = ? AND user_id = ?").bind(c.id, p.id).first()) return json({ error: `${p.name} is already in this class.` }, 400);
       const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM class_members WHERE class_id = ?").bind(c.id).first();
       if (n.n >= 80) return json({ error: "This class is full (80 students)." }, 400);
-      const r = await makeLogin(env, user, b, "student");
-      if (r.error) return json({ error: r.error }, 400);
-      await env.DB.prepare("INSERT INTO class_members (class_id, user_id) VALUES (?, ?)").bind(c.id, r.id).run();
-      return json({ ok: true, username: r.username });
+      const r = await invite(env, user, "class", c.id, b.who, "student");
+      return r.error ? json({ error: r.error }, 400) : json(r);
     }),
 
     "POST /api/classes/student-password": need(async (request, env, user) => {
@@ -1136,7 +1201,73 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
     }),
   };
 
-  return { ...family, ...classes, ...programs, ...mentor, ...courses };
+  const invites = {
+    // Invites waiting for me to accept.
+    "GET /api/invites": need(async (request, env, user) => {
+      const { results } = await env.DB.prepare(
+        `SELECT i.id, i.kind, i.role, i.space_id, u.name AS from_name,
+                COALESCE(f.name, c.name) AS space_name
+           FROM space_invites i JOIN users u ON u.id = i.invited_by
+           LEFT JOIN families f ON i.kind = 'family' AND f.id = i.space_id
+           LEFT JOIN classes c ON i.kind = 'class' AND c.id = i.space_id
+          WHERE i.user_id = ? ORDER BY i.id`
+      ).bind(user.id).all();
+      return json({ invites: results.filter((r) => r.space_name), birth_date: user.birth_date || null });
+    }),
+
+    "POST /api/invites/answer": need(async (request, env, user) => {
+      const b = await body(request);
+      const inv = await env.DB.prepare("SELECT * FROM space_invites WHERE id = ? AND user_id = ?").bind(Number(b.id), user.id).first();
+      if (!inv) return json({ error: "That invite has gone." }, 404);
+      if (!b.accept) {
+        await env.DB.prepare("DELETE FROM space_invites WHERE id = ?").bind(inv.id).run();
+        return json({ ok: true });
+      }
+      if (inv.kind === "family") {
+        if (!(await env.DB.prepare("SELECT 1 FROM families WHERE id = ?").bind(inv.space_id).first())) return json({ error: "That family has closed." }, 404);
+        const err = await familyCheck(env, user.id, await ageNow(env, user, b), inv.space_id, inv.role);
+        if (err) return json({ error: err, need_birth: err === NEED_BIRTH }, 400);
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO family_members (family_id, user_id, role) VALUES (?, ?, ?)").bind(inv.space_id, user.id, inv.role),
+          env.DB.prepare("DELETE FROM space_invites WHERE kind = 'family' AND user_id = ?").bind(user.id),
+        ]);
+        return json({ ok: true, to: "/family" });
+      }
+      const c = await env.DB.prepare("SELECT id, teacher_id FROM classes WHERE id = ?").bind(inv.space_id).first();
+      if (!c) return json({ error: "That class has closed." }, 404);
+      const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM class_members WHERE class_id = ?").bind(c.id).first();
+      if (n.n >= 80) return json({ error: "This class is full (80 students)." }, 400);
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO class_members (class_id, user_id) VALUES (?, ?)").bind(c.id, user.id),
+        env.DB.prepare("DELETE FROM space_invites WHERE id = ?").bind(inv.id),
+      ]);
+      return json({ ok: true, to: `/classes/${c.id}` });
+    }),
+
+    // The parent or teacher who sent an invite takes it back.
+    "POST /api/invites/cancel": need(async (request, env, user) => {
+      await env.DB.prepare("DELETE FROM space_invites WHERE id = ? AND invited_by = ?").bind(Number((await body(request)).id), user.id).run();
+      return json({ ok: true });
+    }),
+
+    // The free week starts only when the person presses "Start my free week" (once).
+    "POST /api/me/start-trial": need(async (request, env, user) => {
+      if (user.trial_started_at) return json({ error: "Your free week has already been used." }, 400);
+      await env.DB.prepare("UPDATE users SET trial_started_at = CURRENT_TIMESTAMP WHERE id = ? AND trial_started_at IS NULL").bind(user.id).run();
+      return json({ ok: true });
+    }),
+
+    // Add a date of birth to an account that has none (older accounts). Set once.
+    "POST /api/me/birth-date": need(async (request, env, user) => {
+      if (user.birth_date) return json({ error: "Your date of birth is already saved. Ask the help desk to change it." }, 400);
+      const birth = validBirth((await body(request)).birth_date);
+      if (!birth) return json({ error: "Please enter a real date of birth." }, 400);
+      await env.DB.prepare("UPDATE users SET birth_date = ? WHERE id = ? AND birth_date IS NULL").bind(birth, user.id).run();
+      return json({ ok: true, birth_date: birth });
+    }),
+  };
+
+  return { ...family, ...classes, ...programs, ...mentor, ...courses, ...invites };
 }
 
 export { PROGRAMS };
