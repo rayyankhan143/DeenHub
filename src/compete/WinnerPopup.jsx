@@ -26,12 +26,12 @@ export default function WinnerPopup() {
         <h2 id="win-title">Victory Achieved!</h2>
         <p>Congratulations, you came <strong>{w.place}</strong> in the <strong>{w.title}</strong> competition!</p>
         <p className="win-xp">+{w.xp} XP</p>
-        {w.plan_prize && <p className="win-prize">🎁 <strong>{w.plan_prize}</strong><br /><span className="muted small">Saved on your account for when paid plans start. See it on your Plan page.</span></p>}
+        {w.plan_prize && <p className="win-prize">🎁 <strong>{w.plan_prize}</strong><br /><span className="muted small">Claim it on your Prizes page (profile menu → My prizes).</span></p>}
         <p className="muted small">The points have been added to your {BRAND} profile.{w.rank <= 3 ? " Your certificate is in your Certificate Vault." : ""}</p>
         {wins.length > 1 && <p className="muted small">…and {wins.length - 1} more win{wins.length > 2 ? "s" : ""}!</p>}
         <div className="win-actions">
           {w.rank <= 3 && <Link to="/certificates" className="btn btn-ghost" onClick={close}>See certificate</Link>}
-          {w.plan_prize && w.rank > 3 && <Link to="/plan" className="btn btn-ghost" onClick={close}>See my prize</Link>}
+          {w.plan_prize && <Link to="/rewards#prizes" className="btn btn-ghost" onClick={close}>See my prize</Link>}
           <button type="button" className="btn btn-primary" onClick={close}>Alhamdulillah!</button>
         </div>
       </div>

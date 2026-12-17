@@ -24,7 +24,7 @@ import { STORY_TABLES, storyRoutes } from "./stories.js";
 import { LEVEL_TABLES, levelRoutes } from "./levels.js";
 import { TRACKER_TABLES, trackerRoutes } from "./trackers.js";
 import { LIVE_TABLES, LIVE_COLUMNS, liveRoutes } from "./livequiz.js";
-import { REWARD_TABLES, rewardRoutes } from "./rewards.js";
+import { REWARD_COLUMNS, REWARD_TABLES, rewardRoutes } from "./rewards.js";
 import { SPACE_TABLES, SPACE_COLUMNS, USERNAME_DOMAIN, spaceRoutes, validBirth } from "./spaces.js";
 import { NOTIFY_TABLES, notifyRoutes, isQuizRoute, afterQuiz } from "./notify.js";
 import { SAFETY_TABLES, safetyRoutes, blocked, record, clearAttempts, clientIp, TOO_MANY_LOGINS, TOO_MANY_TRIES } from "./safety.js";
@@ -75,6 +75,7 @@ async function ensureTables(env) {
     "ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN birth_date TEXT",
     "ALTER TABLE users ADD COLUMN trial_started_at TEXT",
+    ...REWARD_COLUMNS,
     ...COMPETITION_COLUMNS,
     ...COMMUNITY_COLUMNS,
     ...SPACE_COLUMNS,
@@ -172,7 +173,7 @@ async function currentUser(request, env) {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   return env.DB.prepare(
-    `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp, u.birth_date, u.trial_started_at
+    `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp, u.birth_date, u.trial_started_at, u.plus_until
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > ? AND COALESCE(u.is_locked, 0) = 0`
   )
@@ -181,7 +182,7 @@ async function currentUser(request, env) {
 }
 
 const publicUser = (u) =>
-  u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at, xp: u.xp || 0, deen_id: deenId(u.id), birth_date: u.birth_date || null, trial_started_at: u.trial_started_at || null } : null;
+  u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at, xp: u.xp || 0, deen_id: deenId(u.id), birth_date: u.birth_date || null, trial_started_at: u.trial_started_at || null, plus_until: u.plus_until || null } : null;
 
 async function readJson(request) {
   try {

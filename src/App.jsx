@@ -35,7 +35,6 @@ const Sunnah = page(() => import("./worship/Sunnah.jsx"));
 const Arena = page(() => import("./compete/Arena.jsx"));
 const Certificates = page(() => import("./compete/Certificates.jsx"));
 const Rewards = page(() => import("./pages/Rewards.jsx"));
-const Plan = page(() => import("./pages/Plan.jsx"));
 const Help = page(() => import("./desk/Help.jsx"));
 const Bookmarks = page(() => import("./pages/Bookmarks.jsx"));
 const Community = page(() => import("./community/Community.jsx"));
@@ -90,7 +89,7 @@ export default function App() {
         <Route path="/arena/*" element={<Arena />} />
         <Route path="/certificates" element={<Certificates />} />
         <Route path="/rewards" element={<Rewards />} />
-        <Route path="/plan" element={<Plan />} />
+        <Route path="/plan" element={<Navigate to="/rewards#prizes" replace />} />
         <Route path="/help" element={<Help />} />
         <Route path="/bookmarks" element={<Bookmarks />} />
         <Route path="/community/*" element={<Community />} />
