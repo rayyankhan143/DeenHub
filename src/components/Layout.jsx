@@ -38,7 +38,7 @@ export function Logo({ to = "/" }) {
   return (
     <Link to={to} className="logo" aria-label={`${BRAND} home`}>
       <span className="logo-mark" aria-hidden="true">
-        <img src="/icon.svg" alt="" width="34" height="34" />
+        <img src="/logo-mark.png" alt="" width="34" height="34" />
       </span>
       <span>{BRAND}</span>
     </Link>

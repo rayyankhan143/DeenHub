@@ -11,7 +11,7 @@ Context for Claude. Read this before doing anything in this repo.
 
 ## What this is
 
-- **Name**: the app is called **DeenNest** (renamed from DeenHub in Dec 2026; capital N). Only user-visible text changed: the Cloudflare Worker `deenhub`, D1 `deenhub-db`, the repo, the workers.dev URL and localStorage keys (`deenhub_*`) keep the old name on purpose, so hosting and saved data don't break. Icons are still the old crescent until the owner sends a new logo.
+- **Name**: the app is called **DeenNest** (renamed from DeenHub in Dec 2026; capital N). Only user-visible text changed: the Cloudflare Worker `deenhub`, D1 `deenhub-db`, the repo, the workers.dev URL and localStorage keys (`deenhub_*`) keep the old name on purpose, so hosting and saved data don't break. The DeenNest logo (gold crescent, star and nest lines on emerald `#0f5c45`) is in `public/`: `icon-192/512.png` (rounded), `icon-maskable-*.png` + `apple-touch-icon.png` (full-bleed), `favicon.ico` / `favicon-32.png` / `favicon-96.png` and `logo-mark.png` (header, splash; lines drawn thicker so they read when small), `logo.png` (transparent, light lines: only for dark backgrounds), `og-image.jpg` (`?v=3`). Certificates use `src/compete/certLogo.js` (a data URL, so it survives PNG download).
 
 DeenHub is an Islamic website. The idea and features are still being decided with the owner. Right now the site is just a placeholder landing page. When the owner describes the idea, build it here.
 

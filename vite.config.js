@@ -17,7 +17,7 @@ function precacheIntoServiceWorker() {
     closeBundle() {
       const sw = "dist/sw.js";
       if (!existsSync(sw)) return;
-      const list = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/apple-touch-icon.png", ...files];
+      const list = ["/", "/manifest.webmanifest", "/favicon.ico", "/favicon-32.png", "/logo-mark.png", "/icon-192.png", "/apple-touch-icon.png", ...files];
       const build = createHash("sha256").update(list.join(",")).digest("hex").slice(0, 10);
       const text = readFileSync(sw, "utf8")
         .replace('"__BUILD__"', JSON.stringify(build))
