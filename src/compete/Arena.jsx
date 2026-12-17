@@ -82,7 +82,7 @@ function List() {
           {data.plan_prizes?.length > 0 && (
             <>
               <h3 className="plan-prize-h">🎁 Plus prizes</h3>
-              <p className="muted small">Winners claim them on the <Link to="/rewards#prizes">My prizes</Link> page. 1st place gets Plus free straight away. You get only your best one.</p>
+              <p className="muted small">Winners claim them on the <Link to="/rewards#prizes">My prizes</Link> page. 1st place gets 1 month of Plus free straight away. You get only your best one. (This is separate from the free week every account can try.)</p>
               <ul className="plan-prize-list">
                 {data.plan_prizes.map((p, i, all) => {
                   const from = i ? all[i - 1].upTo + 1 : 1;

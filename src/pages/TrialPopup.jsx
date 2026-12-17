@@ -24,7 +24,8 @@ export default function TrialPopup() {
     let last = 0;
     try { last = Number(localStorage.getItem(key(user.id))) || 0; } catch { /* ignore */ }
     if (Date.now() - last < EVERY) return undefined;
-    const t = setTimeout(() => setShow(true), 4000); // let the page settle first
+    // Let the page settle first, and never on top of another popup (a win, a help-desk reply, the intro).
+    const t = setTimeout(() => { if (!document.querySelector(".win-overlay, [role='dialog'][aria-modal='true']")) setShow(true); }, 4000);
     return () => clearTimeout(t);
   }, [user, pathname]);
 
@@ -45,7 +46,7 @@ export default function TrialPopup() {
     <div className="win-overlay" role="dialog" aria-modal="true" aria-labelledby="tp-title" onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="card win-card tp-card">
         <button type="button" className="tp-x" aria-label="Close" onClick={close}>×</button>
-        <p className="win-medal" aria-hidden="true">🎁</p>
+        <p className="win-medal" aria-hidden="true">✨</p>
         {done ? (
           <>
             <h2 id="tp-title">🎉 {done}</h2>
@@ -53,14 +54,14 @@ export default function TrialPopup() {
           </>
         ) : (
           <>
-            <h2 id="tp-title">A free week of everything</h2>
+            <h2 id="tp-title">Try a free week of everything</h2>
             <p>Try all of DeenNest Plus for {TRIAL_DAYS} days: Stories, Academy, every tool, competitions and more.</p>
-            <p className="muted small">No card. No payment. It never renews by itself.</p>
+            <p className="muted small">A one-time trial for every account (not a prize). No card. No payment. It never renews by itself.</p>
             <div className="win-actions">
               <button type="button" className="btn btn-ghost" onClick={close}>Maybe later</button>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={start}>Start my free week</button>
             </div>
-            <p className="small"><Link to="/rewards#prizes" onClick={close}>See my prizes →</Link></p>
+            <p className="small"><Link to="/rewards#plan" onClick={close}>See my plan →</Link></p>
           </>
         )}
       </div>

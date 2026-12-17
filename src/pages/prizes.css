@@ -19,3 +19,9 @@
 .pm-badge.pm-badge-gold { background: var(--amber, #c98a1c); color: #1a1205; }
 .sv-all { display: block; text-align: center; font-size: .85rem; margin: 6px 0 0; }
 .sv-wrap { display: grid; align-content: start; }
+.pz-plan { border-color: var(--accent, #1f6f50); }
+.pz-planname { font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--accent, #1f6f50); color: #fff; }
+.pz-sub { margin: -4px 0 0; }
+#plan, #prizes { scroll-margin-top: 80px; }
+.pz-wrap { display: grid; gap: 14px; margin: 14px 0; }
+.pz-wrap > .pz { margin: 0; }
