@@ -444,3 +444,47 @@
 @media (max-width: 520px) { .lp-actions .lp-install-btn { display: none; } }
 #install { scroll-margin-top: 90px; }
 .lp-trust a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Download the app: the landing page's main action */
+.lp-dl { display: inline-flex; align-items: center; gap: 12px; text-align: left; }
+.lp-dl svg { flex: none; }
+.lp-dl-text { display: grid; line-height: 1.15; }
+.lp-dl-text b { font-weight: 700; }
+.lp-dl-text small { font-size: 0.74rem; font-weight: 600; opacity: 0.75; margin-top: 3px; }
+.lp-dl-xl { padding: 16px 30px 16px 24px; font-size: 1.15rem; border-radius: 18px; }
+.lp-dl-xl svg { width: 26px; height: 26px; }
+.lp-dl-glow { animation: lp-dl-glow 2.8s ease-in-out infinite; }
+@keyframes lp-dl-glow {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 26px -8px rgba(193,154,75,.55), 0 0 0 0 rgba(243,213,142,.45); }
+  50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 14px 36px -8px rgba(193,154,75,.75), 0 0 0 10px rgba(243,213,142,0); }
+}
+.lp-cta { align-items: center; }
+.lp-final-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.lp-install-btn svg { width: 18px; height: 18px; }
+
+/* Steps sheet */
+.lp-sheet-wrap { position: fixed; inset: 0; z-index: 90; background: rgba(6, 14, 11, 0.6); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; animation: fade-in .2s ease both; }
+.lp-sheet { position: relative; width: 100%; max-width: 520px; max-height: 88vh; overflow: auto; margin: 0; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--bg, #f7f5ef); animation: in-up .3s var(--ease, ease) both; }
+.lp-sheet-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; padding-right: 30px; }
+.lp-sheet-head img { border-radius: 14px; }
+.lp-sheet-head h2 { margin: 0 0 2px; font-size: 1.3rem; }
+.lp-sheet-x { position: absolute; top: 12px; right: 12px; }
+@media (min-width: 640px) { .lp-sheet-wrap { align-items: center; } .lp-sheet { border-radius: 24px; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Sticky download bar (phones only) */
+.lp-sticky { display: none; }
+@media (max-width: 768px) {
+  .lp-sticky { display: flex; position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 70; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 18px;
+    background: linear-gradient(135deg, #0d2a20, #123a2c); color: #fff; border: 1px solid rgba(243, 213, 142, 0.35); box-shadow: 0 14px 40px rgba(0,0,0,.35);
+    transform: translateY(140%); transition: transform .35s var(--ease, ease); }
+  .lp-sticky.on { transform: none; }
+  .lp-sticky img { border-radius: 10px; flex: none; }
+  .lp-sticky-text { display: grid; flex: 1; min-width: 0; line-height: 1.2; }
+  .lp-sticky-text small { color: rgba(238, 245, 241, 0.7); font-size: 0.75rem; }
+  .lp-sticky-btn { padding: 11px 16px; border-radius: 14px; font-size: 0.95rem; gap: 8px; }
+  .lp-sticky-btn svg { width: 18px; height: 18px; }
+  .lp-foot { padding-bottom: 90px; }
+  .lp-cta { justify-content: center; }
+  .lp-cta .btn { width: 100%; max-width: 360px; justify-content: center; }
+}
