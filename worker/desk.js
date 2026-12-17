@@ -150,13 +150,31 @@ export function deskRoutes({ json, readJson, currentUser, hashPassword, randomHe
   }
 
   // ---------- admin: accounts ----------
+  // Flag an account when, within 7 days, it logged in from this many different
+  // cities or connections. Phones change connection often, so the IP bar is high.
+  const SHARED_PLACES = 4;
+  const SHARED_IPS = 10;
   async function adminUsers(request, env) {
     const [, err] = await needAdmin(request, env);
     if (err) return err;
     const { results } = await env.DB.prepare(
       "SELECT id, name, email, role, xp, is_locked, created_at, last_login_at FROM users ORDER BY id DESC LIMIT 500"
     ).all();
-    return json({ users: results });
+    // "Shared account?" flag: log ins from many different places in the last 7 days.
+    let places = new Map();
+    try {
+      const p = await env.DB.prepare(
+        `SELECT user_id, COUNT(DISTINCT place) AS places, COUNT(DISTINCT ip) AS ips, GROUP_CONCAT(DISTINCT place) AS list
+           FROM login_places WHERE created_at > datetime('now', '-7 days') GROUP BY user_id`
+      ).all();
+      places = new Map(p.results.map((r) => [r.user_id, r]));
+    } catch { /* table not made yet */ }
+    const users = results.map((u) => {
+      const p = places.get(u.id);
+      return { ...u, places: p?.places || 0, ips: p?.ips || 0, place_list: p ? String(p.list || "").split(",").slice(0, 12) : [], shared_flag: !!p && (p.places >= SHARED_PLACES || p.ips >= SHARED_IPS) };
+    });
+    users.sort((a, b) => b.shared_flag - a.shared_flag);
+    return json({ users, shared_rule: { places: SHARED_PLACES, ips: SHARED_IPS } });
   }
 
   async function adminLock(request, env) {

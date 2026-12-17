@@ -35,11 +35,14 @@ export function LiveList() {
 export function LiveNew() {
   const [title, setTitle] = useState("");
   const [qs, setQs] = useState([QuestionEditor.blank()]);
+  const [classId, setClassId] = useState(() => new URLSearchParams(location.search).get("class") || "");
+  const [mine, setMine] = useState([]);
+  useEffect(() => { api("/api/classes").then((d) => setMine((d.classes || []).filter((c) => c.teacher))).catch(() => {}); }, []);
   const [run, busy, msg] = useAction();
   const nav = useNavigate();
   const submit = async (e) => {
     e.preventDefault();
-    const r = await run("/api/live/create", { title, questions: packQuestions(qs) });
+    const r = await run("/api/live/create", { title, questions: packQuestions(qs), class_id: Number(classId) || 0 });
     if (r?.id) nav(`/classes/quiz/${r.id}`);
   };
   return (
@@ -48,6 +51,14 @@ export function LiveNew() {
       <form className="card sp-form" onSubmit={submit}>
         <h2 className="sp-h">🎮 New live quiz</h2>
         <label className="field"><span>Title</span><input value={title} maxLength={90} placeholder="e.g. Story of Yusuf, chapter 1" onChange={(e) => setTitle(e.target.value)} /></label>
+        {mine.length > 0 && (
+          <label className="field"><span>For which class? (gives Class XP)</span>
+            <select value={classId} onChange={(e) => setClassId(e.target.value)}>
+              <option value="">No class (just for fun, no Class XP)</option>
+              {mine.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+        )}
         <QuestionEditor questions={qs} onChange={setQs} />
         <p className="small muted">Each question gets 20 seconds. Right answers score 500, plus up to 500 more for being quick.</p>
         <button className="btn btn-primary" disabled={busy || !title.trim()}>Make quiz and get the code</button>

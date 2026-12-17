@@ -309,6 +309,9 @@ export function cleanExam(list) {
 }
 const parseExam = (t) => { try { return JSON.parse(t.quiz_json || "[]"); } catch { return []; } };
 
+export const COURSE_PASS_XP = 50;
+export const CLASS_XP = { examRight: 10, task: 5, livePoints: 50 };
+
 export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomHex }) {
   const need = (fn) => async (request, env) => {
     const user = await currentUser(request, env);
@@ -687,6 +690,29 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
     return done;
   }
 
+  // Class XP: points that live only inside one class and its own leaderboard.
+  // They are NEVER added to anyone's world XP (users.xp), so a teacher can't
+  // farm XP with easy quizzes, and the teacher never earns any from their own.
+  //   - exam: CLASS_XP.examRight per right answer
+  //   - any other task done: CLASS_XP.task
+  //   - live quiz made for this class: 1 per CLASS_XP.livePoints points (10 to 20 a right answer)
+  async function classXpBoard(env, c, tasks, ids, done) {
+    const members = ids.filter((id) => id !== c.teacher_id);
+    const xp = new Map(members.map((id) => [id, 0]));
+    if (!members.length) return [];
+    const exams = new Set(tasks.filter((t) => t.kind === "exam").map((t) => t.id));
+    for (const t of tasks) if (!exams.has(t.id)) for (const u of members) if (done.has(`${u}|${t.id}`)) xp.set(u, xp.get(u) + CLASS_XP.task);
+    const [ex, live] = await env.DB.batch([
+      env.DB.prepare("SELECT r.user_id, r.score FROM class_exam_results r JOIN class_tasks t ON t.id = r.task_id WHERE t.class_id = ?").bind(c.id),
+      env.DB.prepare(
+        "SELECT a.user_id, SUM(a.points) AS pts FROM live_quiz_answers a JOIN live_quizzes z ON z.id = a.quiz_id WHERE z.class_id = ? AND z.teacher_id = ? GROUP BY a.user_id"
+      ).bind(c.id, c.teacher_id),
+    ]);
+    for (const r of ex.results) if (xp.has(r.user_id)) xp.set(r.user_id, xp.get(r.user_id) + r.score * CLASS_XP.examRight);
+    for (const r of live.results) if (xp.has(r.user_id)) xp.set(r.user_id, xp.get(r.user_id) + Math.round((r.pts || 0) / CLASS_XP.livePoints));
+    return [...xp.entries()].map(([id, n]) => ({ id, xp: n })).sort((a, b) => b.xp - a.xp);
+  }
+
   const classes = {
     "GET /api/classes": need(async (request, env, user) => {
       const { results } = await env.DB.prepare(
@@ -707,7 +733,15 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const { results: tasks } = await env.DB.prepare("SELECT * FROM class_tasks WHERE class_id = ? ORDER BY id DESC").bind(c.id).all();
       const teacher = await env.DB.prepare("SELECT name FROM users WHERE id = ?").bind(c.teacher_id).first();
       if (!c.teacher) {
-        const done = await doneMap(env, tasks, [user.id]);
+        const { results: mates } = await env.DB.prepare(
+          "SELECT u.id, u.name FROM class_members m JOIN users u ON u.id = m.user_id WHERE m.class_id = ?"
+        ).bind(c.id).all();
+        const mateIds = mates.map((m) => m.id);
+        const allDone = await doneMap(env, tasks, mateIds);
+        const done = allDone;
+        const names = new Map(mates.map((m) => [m.id, m.name]));
+        const xpBoard = (await classXpBoard(env, c, tasks, mateIds, allDone)).map((r, i) => ({ rank: i + 1, name: names.get(r.id), xp: r.xp, me: r.id === user.id }));
+        const myXp = xpBoard.find((r) => r.me) || null;
         const { results: mine } = await env.DB.prepare(
           "SELECT r.task_id, r.score, r.total, r.answers FROM class_exam_results r JOIN class_tasks t ON t.id = r.task_id WHERE t.class_id = ? AND r.user_id = ?"
         ).bind(c.id, user.id).all();
@@ -739,6 +773,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
           }),
           program_done: prog,
           board,
+          class_xp: { top: xpBoard.slice(0, 10), me: myXp, rules: CLASS_XP },
         });
       }
       const { results: students } = await env.DB.prepare(
@@ -750,7 +785,9 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
         env.DB.prepare("SELECT r.task_id, r.user_id, r.score, r.total FROM class_exam_results r JOIN class_tasks t ON t.id = r.task_id WHERE t.class_id = ?").bind(c.id).all(),
       ]);
       const score = new Map(scores.results.map((r) => [`${r.user_id}|${r.task_id}`, r]));
+      const cxp = new Map((await classXpBoard(env, c, tasks, ids, done)).map((r) => [r.id, r.xp]));
       return json({
+        class_xp_rules: CLASS_XP,
         class: { id: c.id, name: c.name, code: c.code, teacher: true, teacher_name: teacher?.name || "", program: c.program },
         invites: await pendingFor(env, "class", c.id),
         tasks: tasks.map(({ quiz_json, ...t }) => {
@@ -767,7 +804,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
           const a = act.get(s.id);
           return {
             id: s.id, name: s.name, deen_id: deenId(s.id),
-            streak: a.streak, week_xp: a.week_xp,
+            streak: a.streak, week_xp: a.week_xp, class_xp: cxp.get(s.id) || 0,
             prayers_week: a.days.reduce((n, d) => n + d.prayers.length, 0),
             quran_week: a.days.reduce((n, d) => n + d.quran, 0),
             program_done: c.program ? progs.get(s.id)[c.program] || 0 : null,
@@ -1152,7 +1189,18 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
           certificate = true;
         }
       }
-      return json({ score, total, pct, passed: pct >= CERT_PCT, certificate, marks });
+      // Admin-made course passed: world XP, once per course (like the Academy final exam).
+      // Teacher-made quizzes and exams never give world XP, only Class XP.
+      let xp = 0;
+      if (pct >= CERT_PCT) {
+        const ins = await env.DB.prepare("INSERT OR IGNORE INTO xp_log (user_id, day, action, xp) VALUES (?, 'once', ?, ?)")
+          .bind(user.id, `course:${c.id}`, COURSE_PASS_XP).run();
+        if (ins.meta.changes) {
+          xp = COURSE_PASS_XP;
+          await env.DB.prepare("UPDATE users SET xp = xp + ? WHERE id = ?").bind(xp, user.id).run();
+        }
+      }
+      return json({ score, total, pct, passed: pct >= CERT_PCT, certificate, marks, xp });
     }),
 
     // ----- admin -----

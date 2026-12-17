@@ -2,7 +2,7 @@
 // free trial everything is open to everyone (TRIAL_ALL_UNLOCKED in src/plans.js).
 import PageHero from "../components/PageHero.jsx";
 import { PLANS, TRIAL_ALL_UNLOCKED, TRIAL_DAYS, YEARLY_MONTHS, price, trialDaysLeft, yearly } from "../plans.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
 import { api } from "../compete/api.js";
 
@@ -11,6 +11,8 @@ export default function Plan() {
   const left = trialDaysLeft(user);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [rewards, setRewards] = useState([]);
+  useEffect(() => { api("/api/me/rewards").then((d) => setRewards(d.rewards || [])).catch(() => {}); }, []);
   const start = async () => {
     setBusy(true);
     try { await api("/api/me/start-trial", {}); await refresh?.(); } catch (e) { setErr(e.message); }
@@ -34,6 +36,20 @@ export default function Plan() {
                 : <>Want to try everything? Start a {TRIAL_DAYS}-day free week whenever you like. No card needed. <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={start}>Start my free week</button></>}
             {err && <p className="small" role="alert">{err}</p>}
           </div>
+        )}
+        {rewards.length > 0 && (
+          <section className="card plan-rewards" aria-labelledby="my-prizes">
+            <h2 id="my-prizes" className="sp-h">🎁 Your prizes</h2>
+            <p className="small muted">Saved on your account. They'll be used on Plus when paid plans start, so you won't pay for what you've earned.</p>
+            <ul>
+              {rewards.map((r) => (
+                <li key={r.id} className={r.used_at ? "used" : ""}>
+                  <strong>{r.label}</strong>
+                  <span className="small muted">{r.detail}{r.used_at ? " · used" : ""}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         <div className="plan-grid">
           {PLANS.map((p) => (

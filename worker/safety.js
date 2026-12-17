@@ -158,7 +158,7 @@ export function safetyRoutes({ json, readJson, currentUser, hashPassword, random
     await setPassword(env, r.user_id, password);
     await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(r.user_id).run(); // logs out every other device
     await clearAttempts(env, "login_email", r.email);
-    const cookie = await startSession(env, r.user_id);
+    const cookie = await startSession(env, r.user_id, request);
     const user = await env.DB.prepare("SELECT id, name, email, role, created_at, xp FROM users WHERE id = ?").bind(r.user_id).first();
     return json({ user: publicUser(user) }, 200, { "set-cookie": cookie });
   }

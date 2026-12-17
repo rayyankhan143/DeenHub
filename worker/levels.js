@@ -2,6 +2,7 @@
 // Arabic name), the 25,000 XP certificate, the Legends wall, and the admin's
 // list of people who reached 50,000 XP (for a personal congratulation call).
 // The levels themselves live in src/state/levels.js (shared with the app).
+import { giveLegendPrize } from "./rewards.js";
 import { ARABIC_NAME_RE, BACKGROUNDS, COLORS, FRAMES, LEVELS, TITLES, levelOf, unlocksOf } from "../src/state/levels.js";
 
 export const LEVEL_TABLES = [
@@ -59,6 +60,8 @@ export function levelRoutes({ json, readJson, currentUser, randomHex }) {
     const xp = user.xp || 0;
     // Note reaching 50,000 so the admin sees it (once).
     if (xp >= CALL_XP) await env.DB.prepare("INSERT OR IGNORE INTO level_calls (user_id) VALUES (?)").bind(user.id).run();
+    // Highest level: 1 year of Plus free (kept in plan_rewards, used once payments start).
+    if (xp >= LEGEND_XP) await giveLegendPrize(env, user.id).catch(() => {});
     const [c, cert, legends] = await env.DB.batch([
       env.DB.prepare("SELECT * FROM user_cosmetics WHERE user_id = ?").bind(user.id),
       env.DB.prepare("SELECT id FROM certificates WHERE user_id = ? AND kind = 'level'").bind(user.id),

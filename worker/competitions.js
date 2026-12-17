@@ -14,6 +14,8 @@
 //   paste, screenshot key, ...). Each serious flag is a "strike". Admins see
 //   every flag per player, can remove a player, and can set an automatic
 //   limit. Leaving full screen or switching away also pings admins' phones.
+import { COMPETITION_PRIZES, PRIZE_PLACES, planPrizeFor } from "../src/plans.js";
+import { rewardStmt } from "./rewards.js";
 import { alertAdmins } from "./push.js";
 
 export const COMPETITION_TABLES = [
@@ -234,6 +236,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
         my_total: c.my_total,
       })),
       prizes: PRIZES,
+      plan_prizes: COMPETITION_PRIZES,
     });
   }
 
@@ -397,7 +400,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
         WHERE r.competition_id = ? ORDER BY r.rank LIMIT 10`
     ).bind(id).all();
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM competition_results WHERE competition_id = ?").bind(id).first();
-    return json({ competition: { id: c.id, title: c.title, published_at: c.published_at }, top: results, players: n.n });
+    return json({ competition: { id: c.id, title: c.title, published_at: c.published_at }, top: results.map((r) => ({ ...r, plan_prize: planPrizeFor(r.rank)?.label || null })), players: n.n });
   }
 
   // Wins the user hasn't seen yet (shown as a celebration popup).
@@ -406,9 +409,9 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
     if (err) return err;
     const { results } = await env.DB.prepare(
       `SELECT r.competition_id, r.rank, r.xp, c.title FROM competition_results r JOIN competitions c ON c.id = r.competition_id
-        WHERE r.user_id = ? AND r.seen = 0 AND r.rank <= 10 ORDER BY r.rank`
-    ).bind(user.id).all();
-    return json({ wins: results.map((w) => ({ ...w, place: ordinal(w.rank) })) });
+        WHERE r.user_id = ? AND r.seen = 0 AND r.rank <= ? ORDER BY r.rank`
+    ).bind(user.id, Math.max(10, PRIZE_PLACES)).all();
+    return json({ wins: results.map((w) => ({ ...w, place: ordinal(w.rank), plan_prize: planPrizeFor(w.rank)?.label || null })) });
   }
 
   async function noticesSeen(request, env) {
@@ -559,8 +562,11 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
       stmts.push(
         env.DB.prepare(
           "INSERT OR REPLACE INTO competition_results (competition_id, user_id, rank, score, total, xp, seen) VALUES (?, ?, ?, ?, ?, ?, ?)"
-        ).bind(id, r.user_id, rank, r.score, r.total, xp, rank <= 10 ? 0 : 1)
+        ).bind(id, r.user_id, rank, r.score, r.total, xp, rank <= Math.max(10, PRIZE_PLACES) ? 0 : 1)
       );
+      // Plan prize (1st: a free month, then discounts down to 25th), used once payments start.
+      const planPrize = planPrizeFor(rank);
+      if (planPrize) stmts.push(rewardStmt(env, r.user_id, "competition", id, planPrize, `${ordinal(rank)} of ${players} in ${c.title}`));
       if (xp) stmts.push(env.DB.prepare("UPDATE users SET xp = xp + ? WHERE id = ?").bind(xp, r.user_id));
       stmts.push(
         env.DB.prepare("INSERT INTO certificates (user_id, kind, title, detail, rank, code) VALUES (?, 'participation', ?, ?, ?, ?)")
@@ -644,7 +650,7 @@ export function competitionRoutes({ json, readJson, currentUser, randomHex }) {
           user_id: p.user_id, name: p.name, email: p.email,
           finished: !!p.finished_at, finished_at: p.finished_at, started_at: p.started_at,
           score: p.score, total: p.total, time_ms: p.time_ms || 0, strikes: p.strikes, removed: !!p.disqualified,
-          rank: r?.rank ?? null, xp: r?.xp ?? 0,
+          rank: r?.rank ?? null, xp: r?.xp ?? 0, plan_prize: r?.rank ? planPrizeFor(r.rank)?.label || null : null,
           studied: studied.filter((s) => s.user_id === p.user_id).map((s) => s.item),
           // One entry per question, in the admin's order. picked: -1 = time ran out, null = not reached.
           answers: questions.map((q) => {
