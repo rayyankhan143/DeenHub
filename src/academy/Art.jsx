@@ -119,6 +119,9 @@ function Makharij({ zone, onZone }) {
       {Object.entries(MK).map(([id, r]) => (
         <path key={id} d={r.d} className={`art-zone ${zone === id ? "on" : ""}`} onClick={() => onZone?.(id)} tabIndex={-1} />
       ))}
+      {[["Nose", 128, 52], ["Mouth space", 106, 92], ["Tongue", 112, 132], ["Lips", 190, 118], ["Throat", 46, 196]].map(([t, x, y]) => (
+        <text key={t} x={x} y={y} fontSize="8" textAnchor="middle" fill="var(--fg)" opacity="0.7" pointerEvents="none">{t}</text>
+      ))}
       {zone && MK[zone] && <circle cx={MK[zone].label[0]} cy={MK[zone].label[1]} r="5" fill="var(--amber)" className="art-pulse" />}
     </svg>
   );
