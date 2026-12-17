@@ -5,6 +5,7 @@ import { HOME, SECTIONS, TOOLS, TOOLS_HUB, sectionOf } from "../tabs.js";
 import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
+import ReportButton from "../desk/ReportButton.jsx";
 import { InstallBanner } from "../install/Install.jsx";
 import Welcome, { openIntro } from "../welcome/Welcome.jsx";
 import { XpProvider } from "../state/xp.jsx";
@@ -170,6 +171,7 @@ export default function Layout() {
         </nav>
         <WinnerPopup />
         <ReplyPopup />
+        <ReportButton />
         <PrayerAlert />
         <main id="main">
           <ErrorBoundary key={pathname}>
@@ -234,6 +236,7 @@ export default function Layout() {
 
       <WinnerPopup />
       <ReplyPopup />
+      <ReportButton />
       <PrayerAlert />
       <InstallBanner />
       <Welcome />
