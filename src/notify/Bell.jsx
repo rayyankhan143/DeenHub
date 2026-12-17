@@ -1,4 +1,4 @@
-// The 🔔 bell in the app bar: requests to accept (friends, family, classes,
+// The inbox (✉️, was a 🔔 bell) in the app bar (phones, tools) and the sidebar (computers): requests to accept (friends, family, classes,
 // people asking to join your family) and notifications (material shared with
 // you, results of material you shared, praise, reminders, alerts).
 // Server: worker/notify.js. One poll a minute is shared by every bell on screen.
@@ -70,17 +70,34 @@ export default function Bell({ place = "top" }) {
     return () => clearTimeout(t);
   }, [open, d?.unread]);
   const count = d?.count || 0;
+  const label = count ? `Inbox, ${count} new` : "Inbox";
   return (
-    <div className="bell-wrap" ref={wrap}>
-      <button type="button" className={"bell-btn" + (count ? " has" : "")} aria-expanded={open} aria-haspopup="dialog"
-        aria-label={count ? `Notifications, ${count} new` : "Notifications"} title="Notifications" onClick={() => setOpen((o) => !o)}>
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" />
-        </svg>
-        {count > 0 && <span className="bell-count">{count > 99 ? "99+" : count}</span>}
-      </button>
+    <div className={"bell-wrap" + (place === "side" ? " row" : "")} ref={wrap}>
+      {place === "side" ? (
+        <button type="button" className={"inbox-row" + (count ? " has" : "")} aria-expanded={open} aria-haspopup="dialog"
+          aria-label={label} onClick={() => setOpen((o) => !o)}>
+          <span className="inbox-row-icon" aria-hidden="true"><Envelope size={18} /></span>
+          <span className="inbox-row-text"><b>Inbox</b><small>{count ? `${count} new` : "Requests and updates"}</small></span>
+          {count > 0 ? <span className="inbox-count">{count > 99 ? "99+" : count}</span> : <span aria-hidden="true" className="muted">›</span>}
+        </button>
+      ) : (
+        <button type="button" className={"bell-btn" + (count ? " has" : "")} aria-expanded={open} aria-haspopup="dialog"
+          aria-label={label} title="Inbox" onClick={() => setOpen((o) => !o)}>
+          <Envelope size={20} />
+          {count > 0 && <span className="bell-count">{count > 99 ? "99+" : count}</span>}
+        </button>
+      )}
       {open && createPortal(<Panel d={d} place={place} ref_={panel} onClose={() => setOpen(false)} />, document.body)}
     </div>
+  );
+}
+
+// A letter: the inbox icon (a bell felt like another alarm next to the prayer alerts).
+function Envelope({ size = 20 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+    </svg>
   );
 }
 
@@ -109,9 +126,9 @@ function Panel({ d, onClose, place, ref_ }) {
   };
   const list = d?.notifications || [];
   return (
-    <div className={`bell-panel card ${place}`} ref={ref_} role="dialog" aria-label="Notifications">
+    <div className={`bell-panel card ${place}`} ref={ref_} role="dialog" aria-label="Inbox">
       <header className="bell-head">
-        <b>Notifications</b>
+        <b>Inbox</b>
         {list.length > 0 && <button type="button" className="link-btn small" onClick={() => api("/api/notifications/clear", {}).then(refreshBell)}>Clear all</button>}
       </header>
       {!d && <p className="muted small bell-empty">Loading…</p>}

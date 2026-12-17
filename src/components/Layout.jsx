@@ -19,6 +19,7 @@ import { useUserState } from "../state/userState.jsx";
 import { MoonIcon, ShieldIcon, SunIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import { BRAND } from "../brand.js";
+import { userPlan } from "../plans.js";
 import { usePushRefresh } from "../state/push.js";
 
 // Navigation: Home + the 3 main tabs (SECTIONS in tabs.js). Everything personal
@@ -101,6 +102,9 @@ function ToolsButton({ onClick }) {
   );
 }
 
+// What the "My plan" badge says. A claimed prize shows as Plus; the free week is a trial.
+const planName = (user) => ({ plus: "Plus", trial: "Free week" }[userPlan(user)] || "Free");
+
 const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 
 // The list that opens upwards from the profile button.
@@ -131,8 +135,11 @@ function ProfileMenu({ onClose, withTools = false }) {
         <button type="button" className="pm-link pm-intro" role="menuitem" onClick={() => { onClose?.(); openIntro(); }}>
           <span aria-hidden="true">👋</span>Intro
         </button>
-        <Link to="/rewards#prizes" className="pm-link pm-plan" role="menuitem" onClick={onClose}>
-          <span aria-hidden="true">🎁</span>My prizes{toClaim > 0 ? <span className="pm-badge pm-badge-gold">{toClaim} to claim</span> : <span className="pm-badge">Free</span>}
+        <Link to="/rewards#plan" className="pm-link" role="menuitem" onClick={onClose}>
+          <span aria-hidden="true">💎</span>My plan<span className="pm-badge">{planName(user)}</span>
+        </Link>
+        <Link to="/rewards#prizes" className="pm-link" role="menuitem" onClick={onClose}>
+          <span aria-hidden="true">🏆</span>My prizes{toClaim > 0 && <span className="pm-badge pm-badge-gold">{toClaim} to claim</span>}
         </Link>
         {user?.role === "admin" && (
           <Link to="/admin" className="pm-link" role="menuitem" onClick={onClose}><ShieldIcon width={18} height={18} /> Admin</Link>
@@ -206,7 +213,7 @@ export default function Layout() {
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar-head">
           <Logo to="/home" />
-          <span className="sidebar-head-actions"><Bell place="side" /><ThemeToggle /></span>
+          <ThemeToggle />
         </div>
         <nav className="sidebar-nav">
           <TabLink item={HOME} active={homeActive} />
@@ -225,6 +232,7 @@ export default function Layout() {
         </nav>
         <div className="sidebar-foot pm-wrap" ref={menuRef}>
           {menuOpen && <ProfileMenu onClose={() => setMenuOpen(false)} />}
+          <Bell place="side" />
           <ToolsButton />
           <button type="button" className="pm-btn card" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen((o) => !o)}>
             <span className="avatar" aria-hidden="true">{initial(user?.name)}</span>
