@@ -1,0 +1,21 @@
+/* Prizes box on /rewards and the weekly free-week popup */
+.pz { margin: 14px 0; border: 2px solid var(--amber, #c98a1c); display: grid; gap: 10px; }
+.pz-h { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pz-count { font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--amber, #c98a1c); color: #1a1205; }
+.pz-free { margin: 0; font-size: .85rem; padding: 8px 10px; border-radius: 10px; background: linear-gradient(135deg, #0f5c45, #1f6f50); color: #fff; }
+.pz-status > div { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent, #1f6f50) 10%, transparent); }
+.pz-week { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pz-off { opacity: .8; font-size: .9rem; }
+.pz-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pz-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--amber, #c98a1c) 12%, transparent); }
+.pz-list li.done { opacity: .65; }
+.pz-ico { font-size: 1.5rem; }
+.pz-txt { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.pz-tag { font-size: .8rem; font-weight: 600; color: var(--accent, #1f6f50); text-align: right; max-width: 38%; }
+.pz-empty ul { margin: 4px 0 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.pz-empty p { margin: 0; }
+.tp-card { position: relative; max-width: 420px; }
+.tp-x { position: absolute; top: 6px; right: 10px; border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: inherit; opacity: .6; }
+.pm-badge.pm-badge-gold { background: var(--amber, #c98a1c); color: #1a1205; }
+.sv-all { display: block; text-align: center; font-size: .85rem; margin: 6px 0 0; }
+.sv-wrap { display: grid; align-content: start; }

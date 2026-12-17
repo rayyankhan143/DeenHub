@@ -4,6 +4,8 @@ import { useAuth } from "../state/auth.jsx";
 import { HOME, SECTIONS, TOOLS, TOOLS_HUB, sectionOf } from "../tabs.js";
 import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
+import TrialPopup from "../pages/TrialPopup.jsx";
+import { api } from "../compete/api.js";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
 import InvitePopup from "../spaces/InvitePopup.jsx";
 import ReportButton from "../desk/ReportButton.jsx";
@@ -105,6 +107,10 @@ const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 function ProfileMenu({ onClose, withTools = false }) {
   const { user } = useAuth();
   const doLogout = useLogout();
+  const [toClaim, setToClaim] = useState(0);
+  useEffect(() => {
+    api("/api/me/rewards").then((d) => setToClaim((d.rewards || []).filter((r) => !r.claimed_at && !r.used_at).length)).catch(() => {});
+  }, []);
   return (
     <div className="pm card" role="menu">
       <div className="pm-head">
@@ -125,8 +131,8 @@ function ProfileMenu({ onClose, withTools = false }) {
         <button type="button" className="pm-link pm-intro" role="menuitem" onClick={() => { onClose?.(); openIntro(); }}>
           <span aria-hidden="true">👋</span>Intro
         </button>
-        <Link to="/plan" className="pm-link pm-plan" role="menuitem" onClick={onClose}>
-          <span aria-hidden="true">💎</span>Plan<span className="pm-badge">Free</span>
+        <Link to="/rewards#prizes" className="pm-link pm-plan" role="menuitem" onClick={onClose}>
+          <span aria-hidden="true">🎁</span>My prizes{toClaim > 0 ? <span className="pm-badge pm-badge-gold">{toClaim} to claim</span> : <span className="pm-badge">Free</span>}
         </Link>
         {user?.role === "admin" && (
           <Link to="/admin" className="pm-link" role="menuitem" onClick={onClose}><ShieldIcon width={18} height={18} /> Admin</Link>
@@ -173,6 +179,7 @@ export default function Layout() {
           {TOOLS.map((t) => <NavLink key={t.path} to={t.path}>{t.short || t.label}</NavLink>)}
         </nav>
         <WinnerPopup />
+        <TrialPopup />
         <ReplyPopup />
         <InvitePopup />
         <ReportButton />
@@ -239,6 +246,7 @@ export default function Layout() {
       </header>
 
       <WinnerPopup />
+      <TrialPopup />
       <ReplyPopup />
       <InvitePopup />
       <ReportButton />
