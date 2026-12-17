@@ -15,7 +15,7 @@ export default function Classes() {
   return (
     <>
       <PageHero kicker="Class space" title="Classes" arabic="الحلقة">
-        For teachers, madrasas and study circles: share a code, set tasks from DeenHub, and see who has done them.
+        For teachers, madrasas and study circles: share a code, set tasks from DeenNest, and see who has done them.
       </PageHero>
       <Routes>
         <Route index element={<ClassList />} />
@@ -158,8 +158,8 @@ function TeacherView({ data, run, busy, prog }) {
     <>
       <section className="card">
         <h2 className="sp-h">Invite students</h2>
-        <p className="small muted">Students make a DeenHub account, open <b>Classes</b> and type this code.</p>
-        <CodeBox label="Class code" code={c.code} text={`Join my class "${c.name}" on DeenHub: open Classes and type this code.`} />
+        <p className="small muted">Students make a DeenNest account, open <b>Classes</b> and type this code.</p>
+        <CodeBox label="Class code" code={c.code} text={`Join my class "${c.name}" on DeenNest: open Classes and type this code.`} />
         <div className="sp-goal-btns">
           <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm("Make a new code? The old one stops working.") && run("/api/classes/update", { id: c.id, action: "code" })}>New code</button>
         </div>

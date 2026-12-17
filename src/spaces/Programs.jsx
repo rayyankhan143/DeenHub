@@ -177,10 +177,10 @@ function MentorBox() {
           <p className="small muted">They can find their Deen ID on their profile.</p>
           <details className="small">
             <summary>I don't know anyone yet</summary>
-            {asked ? <p>Thank you. The DeenHub team will look for a mentor for you and reply in your help desk messages.</p> : (
+            {asked ? <p>Thank you. The DeenNest team will look for a mentor for you and reply in your help desk messages.</p> : (
               <form onSubmit={async (e) => { e.preventDefault(); if (await run("/api/mentor/ask-team", { note })) setAsked(true); }}>
                 <textarea rows={2} maxLength={600} value={note} placeholder="Optional: your city, and whether you'd prefer a brother or a sister" onChange={(e) => setNote(e.target.value)} />
-                <button className="btn btn-ghost btn-sm" disabled={busy}>Ask DeenHub to find me a mentor</button>
+                <button className="btn btn-ghost btn-sm" disabled={busy}>Ask DeenNest to find me a mentor</button>
               </form>
             )}
           </details>

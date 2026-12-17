@@ -26,7 +26,7 @@ export function InAppNotice({ banner = false }) {
       <div className="in-banner-text">
         <b>Open in {android ? "Chrome" : "Safari"} to install</b>
         <small>{android
-          ? <>You opened DeenHub inside {app}, which can't install apps.</>
+          ? <>You opened DeenNest inside {app}, which can't install apps.</>
           : <>Tap <b>⋯</b> or <ShareGlyph /> in {app}, then <b>Open in Safari</b>. Then Share → Add to Home Screen.</>}</small>
       </div>
       {android && <a className="btn btn-primary btn-sm" href={chromeIntentUrl()}>Open Chrome</a>}
@@ -55,7 +55,7 @@ export function InstallBanner({ landing = false }) {
   if (ins.platform === "android" && !ins.canPrompt) return null; // browser not ready to install (or can't)
   const close = () => { hideBanner(); setGone(true); };
   return (
-    <aside className={"in-banner card" + (landing ? " in-banner-lp" : "")} aria-label="Install the DeenHub app">
+    <aside className={"in-banner card" + (landing ? " in-banner-lp" : "")} aria-label="Install the DeenNest app">
       <img src="/icon-192.png" alt="" width="44" height="44" />
       <div className="in-banner-text">
         <b>Get the app</b>
@@ -84,26 +84,26 @@ export function InstallSteps({ platform }) {
 
       {tab === "ios" && (
         <ol className="card in-steps">
-          <li>Open <b>deenhub</b> in <b>Safari</b> (on iPhone with iOS 16.4 or newer, Chrome works too).</li>
+          <li>Open <b>DeenNest</b> in <b>Safari</b> (on iPhone with iOS 16.4 or newer, Chrome works too).</li>
           <li>Tap the <b>Share</b> button <ShareGlyph /> at the bottom of the screen (top right on iPad).</li>
           <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
-          <li>Tap <b>Add</b>. The DeenHub icon appears on your home screen.</li>
-          <li>Open DeenHub from that icon from now on. To get prayer notifications on iPhone, this step is needed.</li>
+          <li>Tap <b>Add</b>. The DeenNest icon appears on your home screen.</li>
+          <li>Open DeenNest from that icon from now on. To get prayer notifications on iPhone, this step is needed.</li>
         </ol>
       )}
       {tab === "android" && (
         <ol className="card in-steps">
-          <li>Open DeenHub in <b>Chrome</b> (Samsung Internet and Edge work too).</li>
+          <li>Open DeenNest in <b>Chrome</b> (Samsung Internet and Edge work too).</li>
           <li>Tap <b>Install</b> on the banner, or tap the menu <DotsGlyph /> at the top right.</li>
           <li>Tap <b>Install app</b> (on some phones it says <b>Add to Home screen</b>).</li>
-          <li>Tap <b>Install</b>. DeenHub appears with your other apps.</li>
+          <li>Tap <b>Install</b>. DeenNest appears with your other apps.</li>
         </ol>
       )}
       {tab === "desktop" && (
         <ol className="card in-steps">
-          <li>Open DeenHub in <b>Chrome</b> or <b>Edge</b>.</li>
-          <li>Click the install icon at the right end of the address bar (a small screen with an arrow), or open the menu <DotsGlyph /> → <b>Install DeenHub</b>.</li>
-          <li>DeenHub opens in its own window and gets a shortcut like any other program.</li>
+          <li>Open DeenNest in <b>Chrome</b> or <b>Edge</b>.</li>
+          <li>Click the install icon at the right end of the address bar (a small screen with an arrow), or open the menu <DotsGlyph /> → <b>Install DeenNest</b>.</li>
+          <li>DeenNest opens in its own window and gets a shortcut like any other program.</li>
         </ol>
       )}
 
@@ -115,16 +115,16 @@ export default function InstallPage() {
   const ins = useInstall();
   return (
     <>
-      <PageHero kicker="Get the app" title="Install DeenHub" arabic="التطبيق">
-        DeenHub installs straight from the browser, like an app from the store: its own icon on your home screen, full screen with no address bar, and it opens even without internet.
+      <PageHero kicker="Get the app" title="Install DeenNest" arabic="التطبيق">
+        DeenNest installs straight from the browser, like an app from the store: its own icon on your home screen, full screen with no address bar, and it opens even without internet.
       </PageHero>
 
       {ins.installed ? (
-        <section className="card in-done"><b>✓ You're using the installed app.</b><p className="muted small">Nothing else to do. Open DeenHub from its icon on your home screen.</p></section>
+        <section className="card in-done"><b>✓ You're using the installed app.</b><p className="muted small">Nothing else to do. Open DeenNest from its icon on your home screen.</p></section>
       ) : ins.canPrompt ? (
         <section className="card in-now">
           <img src="/icon-192.png" alt="" width="64" height="64" />
-          <div><b>Your phone can install DeenHub right now.</b><p className="muted small">One tap, then confirm. It takes about 2 seconds and uses very little space.</p></div>
+          <div><b>Your phone can install DeenNest right now.</b><p className="muted small">One tap, then confirm. It takes about 2 seconds and uses very little space.</p></div>
           <button type="button" className="btn btn-gold" onClick={() => ins.prompt()}>Install the app</button>
         </section>
       ) : null}
@@ -133,13 +133,13 @@ export default function InstallPage() {
       <InstallSteps platform={ins.platform} />
 
       <section className="card in-share">
-        <div><b>Tell your family</b><p className="muted small">Send DeenHub to a WhatsApp group. They open the link, then install it the same way.</p></div>
+        <div><b>Tell your family</b><p className="muted small">Send DeenNest to a WhatsApp group. They open the link, then install it the same way.</p></div>
         <ShareAppButton className="btn btn-primary" label="Share on WhatsApp" />
       </section>
 
       <section className="card in-why">
         <h2 className="rm-h">Why not the App Store or Play Store?</h2>
-        <p className="small">Installing from the browser gives you the real app feel (icon, full screen, offline, notifications) without a store download, and every update reaches you instantly. A Play Store and App Store listing can come later, once DeenHub has its first users.</p>
+        <p className="small">Installing from the browser gives you the real app feel (icon, full screen, offline, notifications) without a store download, and every update reaches you instantly. A Play Store and App Store listing can come later, once DeenNest has its first users.</p>
       </section>
     </>
   );

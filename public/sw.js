@@ -1,4 +1,4 @@
-// DeenHub service worker: makes the installed app open fast and work offline.
+// DeenNest service worker: makes the installed app open fast and work offline.
 // - App files: saved all at once on install (the list is filled in by vite.config.js
 //   at build time), then served from the phone.
 // - Pages: try the internet first (3.5 s), fall back to the saved app.
@@ -123,7 +123,7 @@ self.addEventListener("push", (event) => {
           });
         }
         const name = due && PRAYER_NAMES[due.prayer];
-        const title = due?.prayer === "test" ? "DeenHub notifications are on ✓" : name ? `It's time for ${name} 🕌` : "It's prayer time 🕌";
+        const title = due?.prayer === "test" ? "DeenNest notifications are on ✓" : name ? `It's time for ${name} 🕌` : "It's prayer time 🕌";
         const body = due?.prayer === "test"
           ? "You'll get a reminder like this at each prayer time, in shaa Allah."
           : name

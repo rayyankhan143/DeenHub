@@ -9,7 +9,7 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error("DeenHub page error:", error, info);
+    console.error("DeenNest page error:", error, info);
   }
 
   render() {

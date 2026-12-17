@@ -33,10 +33,10 @@ async function emailCopy(env, t) {
       method: "POST",
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
       body: JSON.stringify({
-        from: env.MAIL_FROM || "DeenHub <onboarding@resend.dev>",
+        from: env.MAIL_FROM || "DeenNest <onboarding@resend.dev>",
         to: [env.ADMIN_EMAIL],
         reply_to: t.guest_email,
-        subject: `[DeenHub help] ${t.title}`,
+        subject: `[DeenNest help] ${t.title}`,
         text: `From: ${t.guest_name} <${t.guest_email}>\nSent: ${t.at}\n\n${t.content}\n\nReply from the Admin page: Help desk.`,
       }),
     });

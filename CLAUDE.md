@@ -1,4 +1,4 @@
-# DeenHub
+# DeenNest (formerly DeenHub)
 
 Context for Claude. Read this before doing anything in this repo.
 
@@ -10,6 +10,8 @@ Context for Claude. Read this before doing anything in this repo.
 - Do the technical work yourself (code, commits, pull requests) rather than asking the owner to run commands.
 
 ## What this is
+
+- **Name**: the app is called **DeenNest** (renamed from DeenHub in Dec 2026; capital N). Only user-visible text changed: the Cloudflare Worker `deenhub`, D1 `deenhub-db`, the repo, the workers.dev URL and localStorage keys (`deenhub_*`) keep the old name on purpose, so hosting and saved data don't break. Icons are still the old crescent until the owner sends a new logo.
 
 DeenHub is an Islamic website. The idea and features are still being decided with the owner. Right now the site is just a placeholder landing page. When the owner describes the idea, build it here.
 

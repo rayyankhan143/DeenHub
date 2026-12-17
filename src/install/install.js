@@ -69,12 +69,12 @@ export function chromeIntentUrl() {
   return `intent://${host}${pathname}${search}${hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(window.location.href)};end`;
 }
 
-// Share DeenHub with family and friends: the phone's share sheet where there
+// Share DeenNest with family and friends: the phone's share sheet where there
 // is one, otherwise straight to WhatsApp.
-export const SHARE_TEXT = "Assalamu alaikum! I'm using DeenHub: Quran, Hadith, prayer times, duas and stories of the Prophets. Free, no ads. قرآن، حدیث، نماز کے اوقات، سب ایک جگہ اور مفت۔";
+export const SHARE_TEXT = "Assalamu alaikum! I'm using DeenNest: Quran, Hadith, prayer times, duas and stories of the Prophets. Free, no ads. قرآن، حدیث، نماز کے اوقات، سب ایک جگہ اور مفت۔";
 export async function shareApp(url = window.location.origin + "/") {
   if (navigator.share) {
-    try { await navigator.share({ title: "DeenHub", text: SHARE_TEXT, url }); return "shared"; }
+    try { await navigator.share({ title: "DeenNest", text: SHARE_TEXT, url }); return "shared"; }
     catch (e) { if (e?.name === "AbortError") return "cancelled"; }
   }
   window.open(`https://wa.me/?text=${encodeURIComponent(SHARE_TEXT + "\n" + url)}`, "_blank", "noopener");

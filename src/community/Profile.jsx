@@ -9,7 +9,7 @@ import { ArabicName, LevelFrame, LevelTitle, backgroundClass, useLevelOf } from 
 import { COLORS } from "../state/levels.js";
 
 const VIS = [
-  { id: "public", icon: "🌍", label: "Public", text: "Anyone on DeenHub can see your XP, stats and About me." },
+  { id: "public", icon: "🌍", label: "Public", text: "Anyone on DeenNest can see your XP, stats and About me." },
   { id: "friends", icon: "👥", label: "Friends only", text: "Only your friends see them. Others see your name only." },
   { id: "private", icon: "🔒", label: "Private", text: "Nobody sees them. On leaderboards you show as a hidden member." },
 ];

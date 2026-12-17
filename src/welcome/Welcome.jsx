@@ -1,4 +1,4 @@
-// First-run welcome: 3 short screens (what DeenHub is, your goals, your
+// First-run welcome: 3 short screens (what DeenNest is, your goals, your
 // location). Shown once to new accounts; finishing or skipping saves
 // { done: true } to the account (tracker "intro", see worker/trackers.js), so
 // it never comes back on any device. "Intro" in the profile menu replays it.

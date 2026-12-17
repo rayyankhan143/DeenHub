@@ -14,8 +14,8 @@ export const LEVELS = [
   { xp: 3000, name: "Scholar", icon: "✒️", reward: "Your name in Arabic calligraphy", unlock: { arabic: true } },
   { xp: 5000, name: "Pioneer", icon: "🎬", reward: "Watch tomorrow's Surprise video a day early", unlock: { early: true } },
   { xp: 10000, name: "Luminary", icon: "💫", reward: "An animated glowing frame", unlock: { frame: "glow" } },
-  { xp: 25000, name: "Master", icon: "📜", reward: "A personal certificate signed by DeenHub", unlock: { certificate: true } },
-  { xp: 50000, name: "Champion", icon: "💎", reward: "A diamond frame, your own emoji set and a personal call from the DeenHub team", unlock: { frame: "diamond", emojis: "lg", call: true } },
+  { xp: 25000, name: "Master", icon: "📜", reward: "A personal certificate signed by DeenNest", unlock: { certificate: true } },
+  { xp: 50000, name: "Champion", icon: "💎", reward: "A diamond frame, your own emoji set and a personal call from the DeenNest team", unlock: { frame: "diamond", emojis: "lg", call: true } },
   { xp: 100000, name: "Legend", icon: "👑", reward: "A lifetime place on the Legends wall", unlock: { legend: true } },
 ];
 

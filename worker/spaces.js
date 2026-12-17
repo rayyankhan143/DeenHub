@@ -633,7 +633,7 @@ export function spaceRoutes({ json, readJson, currentUser }) {
       return json({ ok: true, name: u.name });
     }),
 
-    // No mentor yet: ask the DeenHub team through the help desk.
+    // No mentor yet: ask the DeenNest team through the help desk.
     "POST /api/mentor/ask-team": need(async (request, env, user) => {
       const b = await body(request);
       const recent = await env.DB.prepare("SELECT 1 FROM tickets WHERE user_id = ? AND title = 'New Muslim: please find me a mentor' AND created_at > datetime('now', '-7 days')").bind(user.id).first();
@@ -764,7 +764,7 @@ export function spaceRoutes({ json, readJson, currentUser }) {
         if (!had) {
           const code = "DC-" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => ABC[x % ABC.length]).join("");
           await env.DB.prepare("INSERT INTO certificates (user_id, kind, title, detail, rank, code) VALUES (?, 'course', ?, ?, NULL, ?)")
-            .bind(user.id, c.title, c.teacher ? `Taught by ${c.teacher}` : "DeenHub Courses", code).run();
+            .bind(user.id, c.title, c.teacher ? `Taught by ${c.teacher}` : "DeenNest Courses", code).run();
           certificate = true;
         }
       }

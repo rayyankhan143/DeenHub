@@ -141,7 +141,7 @@ function Sheet({ story, p, answers }) {
           {!answers && <div className="tp-write tall" />}
           {answers && <p className="muted">Open answer. Look for a real moment from the story and a reason.</p>}
         </section>
-        <footer className="small muted">DeenHub · Stories of the Prophets · from the Quran and authentic hadith.{answers ? ` Quick key: ${story.chapters.map((c) => `${c.n}) ${c.quiz.slice(0, 2).map((q) => L[q[2]]).join(", ")}`).join("  ")}` : ""}</footer>
+        <footer className="small muted">DeenNest · Stories of the Prophets · from the Quran and authentic hadith.{answers ? ` Quick key: ${story.chapters.map((c) => `${c.n}) ${c.quiz.slice(0, 2).map((q) => L[q[2]]).join(", ")}`).join("  ")}` : ""}</footer>
       </article>
     </>
   );
@@ -175,7 +175,7 @@ function ClassQuiz({ story, p }) {
     <div className="tp-class">
       <div className="card">
         <h3>Start a class quiz</h3>
-        <p className="muted small">You get a code. Students open the link (they need a DeenHub account), take the boss quiz for Prophet {p.name}, and their best score shows here.</p>
+        <p className="muted small">You get a code. Students open the link (they need a DeenNest account), take the boss quiz for Prophet {p.name}, and their best score shows here.</p>
         <div className="tp-new">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Class name, e.g. Year 6 Maryam" maxLength={60} />
           <button type="button" className="btn btn-gold" onClick={create}>Make a code</button>

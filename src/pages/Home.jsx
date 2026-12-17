@@ -68,7 +68,7 @@ function prayerLine(windows, now) {
   return { title: "Fajr tomorrow", sub: "Rest well, in shaa Allah", key: "fajr" };
 }
 
-// The three things DeenHub is for, matching the three main tabs.
+// The three things DeenNest is for, matching the three main tabs.
 const PURPOSE = [
   { to: "/learn", icon: QuranIcon, label: "Learn", sub: "Quran & stories" },
   { to: "/worship", icon: DuasIcon, label: "Worship", sub: "Prayer & adhkar" },
@@ -108,7 +108,7 @@ function Hero() {
         <p className="hm-greet">Assalamu alaikum{first ? `, ${first}` : ""} · {greeting(now.getHours())}</p>
         <h1 className="hm-title">Grow closer to Allah, one day at a time.</h1>
         <p className="hm-purpose">{BRAND} keeps your deen in one calm place: pray on time, understand the Quran, and grow with people who care.</p>
-        <nav className="hm-pillars" aria-label="What DeenHub is for">
+        <nav className="hm-pillars" aria-label="What DeenNest is for">
           {PURPOSE.map((p) => (
             <Link key={p.to} to={p.to} className="hm-pillar">
               <span className="hm-pillar-icon" aria-hidden="true"><p.icon width={20} height={20} /></span>
@@ -198,7 +198,7 @@ export default function Home() {
       </section>
       <DailyCards />
 
-      <section className="card in-share hm-share" aria-label="Share DeenHub">
+      <section className="card in-share hm-share" aria-label="Share DeenNest">
         <div><b>Share the reward</b><p className="muted small">Send {BRAND} to your family WhatsApp group. Whoever is guided by it, you share in their good.</p></div>
         <ShareAppButton className="btn btn-primary" label="Share on WhatsApp" />
       </section>
