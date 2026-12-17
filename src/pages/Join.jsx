@@ -24,7 +24,7 @@ export default function Join({ mode }) {
     setError("");
     const email = form.email.trim();
     if (!isLogin && !form.name.trim()) return setError("Please enter your name.");
-    if (!email) return setError("Please enter your email.");
+    if (!email) return setError(isLogin ? "Please enter your email or username." : "Please enter your email.");
     if (!form.password) return setError("Please enter your password.");
     if (!isLogin && form.password.length < 8) return setError("Your password needs at least 8 characters.");
     setBusy(true);
@@ -60,7 +60,7 @@ export default function Join({ mode }) {
             {!isLogin && (
               <label className="field"><span>Name</span><input type="text" autoComplete="name" placeholder="Your name" value={form.name} onChange={set("name")} maxLength={100} /></label>
             )}
-            <label className="field"><span>Email</span><input type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={set("email")} maxLength={200} /></label>
+            <label className="field"><span>{isLogin ? "Email or username" : "Email"}</span><input type={isLogin ? "text" : "email"} autoCapitalize="none" autoComplete={isLogin ? "username" : "email"} placeholder={isLogin ? "you@example.com or username" : "you@example.com"} value={form.email} onChange={set("email")} maxLength={200} /></label>
             <label className="field"><span>Password</span><input type="password" autoComplete={isLogin ? "current-password" : "new-password"} placeholder={isLogin ? "••••••••" : "At least 8 characters"} value={form.password} onChange={set("password")} maxLength={200} /></label>
             {isLogin && <p className="small forgot-link"><Link className="accent" to="/forgot">Forgot password?</Link></p>}
             <button className="btn btn-primary btn-block" type="submit" disabled={busy}>

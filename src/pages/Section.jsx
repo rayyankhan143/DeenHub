@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import PlanBadge from "../components/PlanBadge.jsx";
 import PageHero from "../components/PageHero.jsx";
 import "../tools/tools.css";
 
@@ -18,7 +19,7 @@ export default function Section({ section }) {
               return (
                 <Link key={t.path} to={t.path} className="card th-item anim-up" style={{ "--d": `${(gi * 4 + i) * 40}ms` }}>
                   <span className="th-icon"><Icon /></span>
-                  <span className="th-text"><b>{t.label}</b><small className="muted">{t.blurb}</small></span>
+                  <span className="th-text"><b>{t.label} <PlanBadge path={t.path} /></b><small className="muted">{t.blurb}</small></span>
                   <span className="th-go" aria-hidden="true">→</span>
                 </Link>
               );

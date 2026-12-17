@@ -5,7 +5,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import { PROGRAMS } from "./programs.js";
-import { CodeBox, Loading, PrayerWeek, useAction, useLoad } from "./bits.jsx";
+import { PROPHETS } from "../stories/prophets.js";
+import { AddLogin, CodeBox, Loading, PrayerWeek, ResetPassword, useAction, useLoad } from "./bits.jsx";
+import TaskForm, { KIND_LABEL, autoTicks, due, taskLink } from "./TaskForm.jsx";
+import PlanBadge from "../components/PlanBadge.jsx";
 
 const KINDS = { prayers: "prayers", quran: "Quran pages", sunnah: "sunnah ticks" };
 
@@ -24,20 +27,23 @@ export default function Family() {
       <div className="sp-wrap">
         {parent ? (
           <section className="card sp-codes">
-            <h2 className="sp-h">Invite your family</h2>
+            <h2 className="sp-h">Add your family <span className="muted small">({data.members.length}/{data.max} people)</span></h2>
             <p className="small muted">Each child makes their own DeenNest account, opens <b>Family</b> and types the child code. A second parent uses the parent code.</p>
             <div className="sp-code-row">
               <CodeBox label="Child code" code={data.family.child_code} text="Join our family on DeenNest: open Family and type this code." />
               <CodeBox label="Parent code" code={data.family.parent_code} text="Join our family on DeenNest as a parent: open Family and type this code." />
             </div>
             <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm("Make new codes? The old ones will stop working.") && run("/api/family/codes", {})}>Make new codes</button>
+            {data.members.length < data.max && <AddLogin who="child" path="/api/family/add-child" run={run} busy={busy} />}
           </section>
         ) : (
           <p className="notice small">🏡 You're in <b>{data.family.name}</b>. Your parents can see the prayers and Quran pages you tick in the app, your streak and your goals. Nothing else (no chats, no messages).</p>
         )}
 
         {parent && !children.length && <p className="card tl-empty">No children yet. Share the child code above: once they join, their week shows up here.</p>}
-        {(parent ? children : [me]).map((m) => <Member key={m.id} m={m} />)}
+        {(parent ? children : [me]).map((m) => <Member key={m.id} m={m} parent={parent} run={run} busy={busy} />)}
+
+        <Shared data={data} parent={parent} kids={children} run={run} busy={busy} />
 
         <Goals data={data} parent={parent} kids={children} run={run} busy={busy} />
 
@@ -61,8 +67,8 @@ export default function Family() {
 
 function Hero({ name }) {
   return (
-    <PageHero kicker="Family" title={name || "Your family"} arabic="الأسرة">
-      Parents see their children's prayers, Quran reading and streak, and set goals with their own rewards. Free for every family.
+    <PageHero kicker={<>Family dashboard <PlanBadge plan="family" /></>} title={name || "Your family"} arabic="الأسرة">
+      Parents see their children's prayers, Quran, stories and streak, share material with them, and set goals with their own rewards.
     </PageHero>
   );
 }
@@ -89,7 +95,7 @@ function NoFamily({ run, busy, msg }) {
   );
 }
 
-function Member({ m }) {
+function Member({ m, parent, run, busy }) {
   const prayers = m.days.reduce((n, d) => n + d.prayers.length, 0);
   const quran = m.days.reduce((n, d) => n + d.quran, 0);
   const sunnah = m.days.reduce((n, d) => n + d.sunnah, 0);
@@ -104,11 +110,19 @@ function Member({ m }) {
         <div><b>{prayers}</b><span className="muted small">/35 prayers this week</span></div>
         <div><b>{quran}</b><span className="muted small">Quran pages</span></div>
         <div><b>{sunnah}</b><span className="muted small">sunnah ticks</span></div>
+        <div><b>{m.learning?.chapters || 0}</b><span className="muted small">story chapters</span></div>
+        <div><b>{m.learning?.lessons || 0}</b><span className="muted small">Academy lessons</span></div>
         <div><b>{(m.xp || 0).toLocaleString()}</b><span className="muted small">XP in total</span></div>
       </div>
       <PrayerWeek days={m.days} />
       {progs.length > 0 && (
         <p className="small sp-progs">{progs.map((p) => <span key={p.id}>{p.emoji} {p.short}: {m.programs[p.id]}/{p.days.length} days</span>)}</p>
+      )}
+      {m.learning?.stories?.length > 0 && (
+        <p className="small sp-progs">{m.learning.stories.map((st) => <span key={st.id}>📜 {PROPHETS.find((p) => p.id === st.id)?.name || st.id}: {st.n} ch.</span>)}</p>
+      )}
+      {parent && m.username && (
+        <p className="small sp-login">🔑 Login: <b>{m.username}</b> <ResetPassword run={run} busy={busy} path="/api/family/child-password" userId={m.id} /></p>
       )}
       <p className="muted small">Only what's ticked in DeenNest shows here. A missing tick doesn't always mean a missed prayer.</p>
     </section>
@@ -158,6 +172,50 @@ function Goals({ data, parent, kids, run, busy }) {
         </form>
       )}
       {!parent && <p className="small muted">Want to do more? Try a <Link to="/programs">guided program</Link>.</p>}
+    </section>
+  );
+}
+
+// Material a parent shares: stories, lessons, surahs, notes and links.
+function Shared({ data, parent, kids, run, busy }) {
+  const [child, setChild] = useState(0);
+  const name = (id) => data.members.find((m) => m.id === id)?.name || "";
+  const tasks = data.tasks || [];
+  if (!parent && !tasks.length) return null;
+  return (
+    <section className="card">
+      <h2 className="sp-h">📚 {parent ? "Shared with your children" : "From your parents"}</h2>
+      {!tasks.length && <p className="small muted">Share a story chapter, an Academy lesson, a surah, or your own note or link. It shows up on their Family page.</p>}
+      <ul className="sp-tasks">
+        {tasks.map((t) => {
+          const link = taskLink(t);
+          const forIds = t.child_id ? [t.child_id] : kids.map((k) => k.id);
+          return (
+            <li key={t.id} className={!parent && t.done ? "done" : ""}>
+              <span className="sp-task-tick" aria-hidden="true">{parent ? t.done_by.length : t.done ? "✓" : ""}</span>
+              <div className="sp-task-main">
+                <b>{t.title}</b>
+                <span className="muted small">{KIND_LABEL[t.kind]}{parent ? ` · for ${t.child_id ? name(t.child_id) : "everyone"}` : ""} {due(t) && `· ${due(t)}`}</span>
+                {t.note && <p className="small sp-note">{t.note}</p>}
+                {parent && <p className="small muted">Done: {t.done_by.map(name).join(", ") || "not yet"}{forIds.length > t.done_by.length ? ` · Not yet: ${forIds.filter((i) => !t.done_by.includes(i)).map(name).join(", ")}` : ""}</p>}
+                <div className="sp-goal-btns">
+                  {link && <Link className="btn btn-primary btn-sm" to={link}>Open</Link>}
+                  {t.link && <a className="btn btn-ghost btn-sm" href={t.link} target="_blank" rel="noreferrer">Open link ↗</a>}
+                  {parent
+                    ? <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm("Remove this?") && run("/api/family/task", { delete: t.id })}>Remove</button>
+                    : autoTicks(t) ? <span className="muted small">{t.done ? "Done ✓" : "Ticks itself when you finish it"}</span>
+                      : <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("/api/family/tick", { task_id: t.id, done: !t.done })}>{t.done ? "Undo" : "Mark as done"}</button>}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {parent && kids.length > 0 && (
+        <TaskForm heading="Share something" button="Share" busy={busy} onSubmit={(b) => run("/api/family/task", { ...b, child_id: child }, "Shared ✓")}>
+          <label>With<select value={child} onChange={(e) => setChild(+e.target.value)}><option value={0}>All children</option>{kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
+        </TaskForm>
+      )}
     </section>
   );
 }

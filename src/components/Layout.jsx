@@ -1,3 +1,4 @@
+import { TRIAL_ALL_UNLOCKED } from "../plans.js";
 import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
@@ -122,9 +123,9 @@ function ProfileMenu({ onClose, withTools = false }) {
         <button type="button" className="pm-link pm-intro" role="menuitem" onClick={() => { onClose?.(); openIntro(); }}>
           <span aria-hidden="true">👋</span>Intro
         </button>
-        <div className="pm-link pm-plan" role="menuitem" aria-disabled="true">
-          <span aria-hidden="true">💎</span>Plan<span className="pm-badge">Free</span>
-        </div>
+        <Link to="/plan" className="pm-link pm-plan" role="menuitem" onClick={onClose}>
+          <span aria-hidden="true">💎</span>Plan<span className="pm-badge">{TRIAL_ALL_UNLOCKED ? "Free trial" : "Free"}</span>
+        </Link>
         {user?.role === "admin" && (
           <Link to="/admin" className="pm-link" role="menuitem" onClick={onClose}><ShieldIcon width={18} height={18} /> Admin</Link>
         )}

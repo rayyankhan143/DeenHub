@@ -6,19 +6,22 @@
 import { useState } from "react";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
-import { PROPHETS } from "../stories/prophets.js";
-import { COURSES } from "../academy/courses.js";
 import { PROGRAMS, findProgram } from "./programs.js";
-import { CodeBox, Loading, useAction, useLoad } from "./bits.jsx";
+import { AddLogin, CodeBox, Loading, ResetPassword, useAction, useLoad } from "./bits.jsx";
+import TaskForm, { KIND_LABEL, autoTicks, due, taskLink } from "./TaskForm.jsx";
+import { LiveBoard, LiveList, LiveNew } from "./LiveQuiz.jsx";
+import PlanBadge from "../components/PlanBadge.jsx";
 
 export default function Classes() {
   return (
     <>
-      <PageHero kicker="Class space" title="Classes" arabic="الحلقة">
-        For teachers, madrasas and study circles: share a code, set tasks from DeenNest, and see who has done them.
+      <PageHero kicker={<>Teacher dashboard <PlanBadge plan="teacher" /></>} title="Classes" arabic="الحلقة">
+        For teachers, madrasas and study circles: add students, send tasks, material and exams, run a live quiz, and see everyone's progress.
       </PageHero>
       <Routes>
         <Route index element={<ClassList />} />
+        <Route path="quiz/new" element={<LiveNew />} />
+        <Route path="quiz/:id" element={<LiveBoard />} />
         <Route path=":id" element={<ClassPage />} />
       </Routes>
     </>
@@ -60,19 +63,11 @@ function ClassList() {
           <button className="btn btn-primary" disabled={busy || !name.trim()}>Create class</button>
         </form>
       </div>
+      <LiveList />
       {msg && <p className="small muted" role="status">{msg}</p>}
     </div>
   );
 }
-
-const KIND_LABEL = { story: "📜 Story chapter", academy: "🎓 Academy lesson", surah: "📖 Quran surah", text: "✏️ Other task" };
-function taskLink(t) {
-  if (t.kind === "story") return `/stories/${t.ref.split(":")[0]}`;
-  if (t.kind === "academy") { const [c, l] = t.ref.split(":"); return `/academy/${c}/${l}`; }
-  if (t.kind === "surah") return `/quran/${t.ref}`;
-  return null;
-}
-const due = (t) => (t.due_day ? `due ${new Date(t.due_day + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "");
 
 function ClassPage() {
   const { id } = useParams();
@@ -106,7 +101,7 @@ function StudentView({ data, run, busy, prog }) {
         <ul className="sp-tasks">
           {data.tasks.map((t) => {
             const link = taskLink(t);
-            const auto = t.kind === "story" || t.kind === "academy";
+            const auto = autoTicks(t);
             return (
               <li key={t.id} className={t.done ? "done" : ""}>
                 <span className="sp-task-tick" aria-hidden="true">{t.done ? "✓" : ""}</span>
@@ -114,9 +109,11 @@ function StudentView({ data, run, busy, prog }) {
                   <b>{t.title}</b>
                   <span className="muted small">{KIND_LABEL[t.kind]} {due(t) && `· ${due(t)}`}</span>
                   {t.note && <p className="small sp-note">{t.note}</p>}
+                  {t.kind === "exam" && <Exam t={t} run={run} busy={busy} />}
                   <div className="sp-goal-btns">
                     {link && <Link className="btn btn-primary btn-sm" to={link}>Open</Link>}
-                    {auto ? <span className="muted small">{t.done ? "Done ✓" : "Ticks itself when you finish it"}</span>
+                    {t.link && <a className="btn btn-ghost btn-sm" href={t.link} target="_blank" rel="noreferrer">Open link ↗</a>}
+                    {t.kind === "exam" ? null : auto ? <span className="muted small">{t.done ? "Done ✓" : "Ticks itself when you finish it"}</span>
                       : <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("/api/classes/tick", { task_id: t.id, done: !t.done })}>{t.done ? "Undo" : "Mark as done"}</button>}
                   </div>
                 </div>
@@ -140,20 +137,8 @@ function StudentView({ data, run, busy, prog }) {
 
 function TeacherView({ data, run, busy, prog }) {
   const c = data.class;
-  const [t, setT] = useState({ kind: "story", story: "adam", chapter: 1, course: COURSES[0].id, lesson: COURSES[0].lessons[0].id, surah: 1, title: "", note: "", due_day: "" });
   const total = data.tasks.length;
-  const course = COURSES.find((x) => x.id === t.course) || COURSES[0];
-  const autoTitle = () => {
-    if (t.kind === "story") return `Story of ${PROPHETS.find((p) => p.id === t.story)?.name}, chapter ${t.chapter}`;
-    if (t.kind === "academy") return course.lessons.find((l) => l.id === t.lesson)?.title || "";
-    if (t.kind === "surah") return `Read surah ${t.surah}`;
-    return "";
-  };
-  const add = async (e) => {
-    e.preventDefault();
-    const ref = t.kind === "story" ? `${t.story}:${t.chapter}` : t.kind === "academy" ? `${t.course}:${t.lesson}` : t.kind === "surah" ? String(t.surah) : "";
-    if (await run("/api/classes/task", { class_id: c.id, kind: t.kind, ref, title: t.title.trim() || autoTitle(), note: t.note, due_day: t.due_day }, "Task added ✓")) setT({ ...t, title: "", note: "" });
-  };
+  const exams = data.tasks.filter((x) => x.kind === "exam");
   return (
     <>
       <section className="card">
@@ -163,6 +148,7 @@ function TeacherView({ data, run, busy, prog }) {
         <div className="sp-goal-btns">
           <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm("Make a new code? The old one stops working.") && run("/api/classes/update", { id: c.id, action: "code" })}>New code</button>
         </div>
+        <AddLogin who="student" path="/api/classes/add-student" extra={{ class_id: c.id }} run={run} busy={busy} />
       </section>
 
       <section className="card">
@@ -170,17 +156,20 @@ function TeacherView({ data, run, busy, prog }) {
         {!data.students.length ? <p className="small muted">No one has joined yet.</p> : (
           <div className="table-wrap">
             <table className="table sp-table">
-              <thead><tr><th>Name</th><th title="Days in a row with a prayer ticked">🔥</th><th>Prayers (7 days)</th><th>Quran pages</th>{prog && <th>{prog.short} days</th>}<th>Tasks</th><th /></tr></thead>
+              <thead><tr><th>Name</th><th title="Days in a row with a prayer ticked">🔥</th><th>Prayers (7 days)</th><th>Quran pages</th><th>Story ch.</th><th>Lessons</th>{prog && <th>{prog.short} days</th>}<th>Tasks</th>{exams.map((x) => <th key={x.id} title={x.title}>📝 {x.title.slice(0, 14)}</th>)}<th /></tr></thead>
               <tbody>
                 {data.students.map((s) => (
                   <tr key={s.id}>
-                    <td><b>{s.name}</b><br /><span className="muted small">{s.deen_id}</span></td>
+                    <td><b>{s.name}</b><br /><span className="muted small">{s.username ? `login: ${s.username}` : s.deen_id}</span></td>
                     <td>{s.streak}</td>
                     <td>{s.prayers_week}/35</td>
                     <td>{s.quran_week}</td>
+                    <td>{s.chapters}</td>
+                    <td>{s.lessons}</td>
                     {prog && <td>{s.program_done}/{prog.days.length}</td>}
                     <td>{s.done.length}/{total}</td>
-                    <td><button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm(`Remove ${s.name} from the class?`) && run("/api/classes/update", { id: c.id, action: "remove", user_id: s.id })}>Remove</button></td>
+                    {exams.map((x) => <td key={x.id}>{s.scores[x.id] || "–"}</td>)}
+                    <td className="sp-row-btns">{s.username && <ResetPassword run={run} busy={busy} path="/api/classes/student-password" userId={s.id} />}<button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm(`Remove ${s.name} from the class?`) && run("/api/classes/update", { id: c.id, action: "remove", user_id: s.id })}>Remove</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -197,10 +186,11 @@ function TeacherView({ data, run, busy, prog }) {
               <span className="sp-task-tick" aria-hidden="true">{x.done_count}</span>
               <div className="sp-task-main">
                 <b>{x.title}</b>
-                <span className="muted small">{KIND_LABEL[x.kind]} · {x.done_count}/{data.students.length} done {due(x) && `· ${due(x)}`}</span>
+                <span className="muted small">{KIND_LABEL[x.kind]} · {x.done_count}/{data.students.length} done {due(x) && `· ${due(x)}`}{x.kind === "exam" ? ` · ${x.questions.length} questions${x.avg != null ? ` · average ${x.avg}%` : ""}` : ""}</span>
+                {x.link && <a className="small" href={x.link} target="_blank" rel="noreferrer">{x.link}</a>}
                 {x.note && <p className="small sp-note">{x.note}</p>}
                 <details className="small"><summary>Who has done it</summary>
-                  <p>{data.students.filter((s) => s.done.includes(x.id)).map((s) => s.name).join(", ") || "No one yet."}</p>
+                  <p>{data.students.filter((s) => s.done.includes(x.id)).map((s) => s.name + (s.scores[x.id] ? ` (${s.scores[x.id]})` : "")).join(", ") || "No one yet."}</p>
                   <p className="muted">Not yet: {data.students.filter((s) => !s.done.includes(x.id)).map((s) => s.name).join(", ") || "everyone is done 🎉"}</p>
                 </details>
                 <div className="sp-goal-btns"><button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm("Delete this task?") && run("/api/classes/task", { class_id: c.id, delete: x.id })}>Delete</button></div>
@@ -208,26 +198,8 @@ function TeacherView({ data, run, busy, prog }) {
             </li>
           ))}
         </ul>
-        <form className="sp-form" onSubmit={add}>
-          <h3 className="sp-h3">Add a task</h3>
-          <div className="sp-form-row">
-            <label>Kind<select value={t.kind} onChange={(e) => setT({ ...t, kind: e.target.value })}>{Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            {t.kind === "story" && <>
-              <label>Prophet<select value={t.story} onChange={(e) => setT({ ...t, story: e.target.value })}>{PROPHETS.filter((p) => p.live).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-              <label>Chapter<input type="number" min="1" max="20" value={t.chapter} onChange={(e) => setT({ ...t, chapter: e.target.value })} /></label>
-            </>}
-            {t.kind === "academy" && <>
-              <label>Course<select value={t.course} onChange={(e) => { const co = COURSES.find((x) => x.id === e.target.value); setT({ ...t, course: co.id, lesson: co.lessons[0].id }); }}>{COURSES.map((co) => <option key={co.id} value={co.id}>{co.title}</option>)}</select></label>
-              <label>Lesson<select value={t.lesson} onChange={(e) => setT({ ...t, lesson: e.target.value })}>{course.lessons.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}</select></label>
-            </>}
-            {t.kind === "surah" && <label>Surah number<input type="number" min="1" max="114" value={t.surah} onChange={(e) => setT({ ...t, surah: e.target.value })} /></label>}
-            <label>Due (optional)<input type="date" value={t.due_day} onChange={(e) => setT({ ...t, due_day: e.target.value })} /></label>
-          </div>
-          <label className="field"><span>Title</span><input value={t.title} maxLength={90} placeholder={autoTitle() || "e.g. Learn the du'a for entering the mosque"} onChange={(e) => setT({ ...t, title: e.target.value })} /></label>
-          <label className="field"><span>Note for students (optional)</span><textarea rows={2} maxLength={600} value={t.note} onChange={(e) => setT({ ...t, note: e.target.value })} /></label>
-          <p className="small muted">{t.kind === "story" || t.kind === "academy" ? "This ticks itself when a student passes it." : "Students tick this themselves."}</p>
-          <button className="btn btn-primary btn-sm" disabled={busy || (t.kind === "text" && !t.title.trim())}>Add task</button>
-        </form>
+        <TaskForm heading="Send a task, material or exam" button="Send to the class" allowExam busy={busy}
+          onSubmit={(b) => run("/api/classes/task", { ...b, class_id: c.id }, "Sent ✓")} />
       </section>
 
       <section className="card">
@@ -239,5 +211,36 @@ function TeacherView({ data, run, busy, prog }) {
         </select>
       </section>
     </>
+  );
+}
+
+// A teacher's exam: one try, marked on the server, then the right answers show.
+function Exam({ t, run, busy }) {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState([]);
+  if (t.done) {
+    return (
+      <details className="small sp-exam-done">
+        <summary>Your score: <b>{t.score}/{t.total}</b> ({Math.round((t.score / t.total) * 100)}%). See answers</summary>
+        <ol>{t.questions.map((q, i) => <li key={i}>{q.q}<br /><span className={q.picked === q.answer ? "ok" : "bad"}>{q.picked === q.answer ? "✓" : "✗"} {q.options[q.picked] ?? "no answer"}</span>{q.picked !== q.answer && <span className="ok"> · right: {q.options[q.answer]}</span>}</li>)}</ol>
+      </details>
+    );
+  }
+  if (!open) return <div className="sp-goal-btns"><button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>Start exam ({t.questions.length} questions, one try)</button></div>;
+  const all = t.questions.every((_, i) => picked[i] != null);
+  return (
+    <form className="sp-exam" onSubmit={(e) => { e.preventDefault(); if (window.confirm("Hand in? You only get one try.")) run("/api/classes/exam", { task_id: t.id, answers: picked }, "Handed in ✓"); }}>
+      {t.questions.map((q, i) => (
+        <fieldset key={i}>
+          <legend><b>{i + 1}.</b> {q.q}</legend>
+          {q.options.map((o, k) => (
+            <label key={k} className={"sp-exam-opt" + (picked[i] === k ? " on" : "")}>
+              <input type="radio" name={`ex-${t.id}-${i}`} checked={picked[i] === k} onChange={() => { const p = [...picked]; p[i] = k; setPicked(p); }} /> {o}
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <button className="btn btn-primary btn-sm" disabled={busy || !all}>{all ? "Hand in" : "Answer every question"}</button>
+    </form>
   );
 }
