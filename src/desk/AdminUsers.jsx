@@ -68,7 +68,7 @@ export default function AdminUsers({ me, reloadKey }) {
           <input type="text" readOnly value={link.url} onFocus={(e) => e.target.select()} />
           <div className="reset-link-actions">
             <button type="button" className="btn btn-primary btn-sm" onClick={copyLink}>{link.copied ? "Copied ✓" : "Copy link"}</button>
-            <a className="btn btn-ghost btn-sm" href={`mailto:${link.email}?subject=${encodeURIComponent("Reset your DeenHub password")}&body=${encodeURIComponent(`Assalamu alaikum ${link.name},\n\nHere is your link to choose a new DeenHub password. It works once, for ${link.minutes} minutes:\n\n${link.url}\n`)}`}>Open email</a>
+            <a className="btn btn-ghost btn-sm" href={`mailto:${link.email}?subject=${encodeURIComponent("Reset your DeenNest password")}&body=${encodeURIComponent(`Assalamu alaikum ${link.name},\n\nHere is your link to choose a new DeenNest password. It works once, for ${link.minutes} minutes:\n\n${link.url}\n`)}`}>Open email</a>
             <button type="button" className="link-btn" onClick={() => setLink(null)}>Close</button>
           </div>
         </div>

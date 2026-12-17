@@ -1,4 +1,4 @@
-// Story clips: turns one scene into a vertical (9:16) video with DeenHub
+// Story clips: turns one scene into a vertical (9:16) video with DeenNest
 // branding, to share on WhatsApp, TikTok, Instagram or YouTube Shorts. It is
 // made right here in the browser (canvas + MediaRecorder), so it costs nothing:
 // the scene's art with a slow camera move, the narration word by word, the
@@ -282,7 +282,7 @@ export default function Clip() {
         const type = mime.split(";")[0];
         const ext = type === "video/mp4" ? "mp4" : "webm";
         const blob = new Blob(chunks, { type });
-        setFile({ url: URL.createObjectURL(blob), blob, name: `deenhub-${id}-ch${chapter.n}-scene${sIdx + 1}.${ext}`, type });
+        setFile({ url: URL.createObjectURL(blob), blob, name: `deennest-${id}-ch${chapter.n}-scene${sIdx + 1}.${ext}`, type });
         setState("done");
       };
       rec.start(500);

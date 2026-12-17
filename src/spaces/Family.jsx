@@ -25,10 +25,10 @@ export default function Family() {
         {parent ? (
           <section className="card sp-codes">
             <h2 className="sp-h">Invite your family</h2>
-            <p className="small muted">Each child makes their own DeenHub account, opens <b>Family</b> and types the child code. A second parent uses the parent code.</p>
+            <p className="small muted">Each child makes their own DeenNest account, opens <b>Family</b> and types the child code. A second parent uses the parent code.</p>
             <div className="sp-code-row">
-              <CodeBox label="Child code" code={data.family.child_code} text="Join our family on DeenHub: open Family and type this code." />
-              <CodeBox label="Parent code" code={data.family.parent_code} text="Join our family on DeenHub as a parent: open Family and type this code." />
+              <CodeBox label="Child code" code={data.family.child_code} text="Join our family on DeenNest: open Family and type this code." />
+              <CodeBox label="Parent code" code={data.family.parent_code} text="Join our family on DeenNest as a parent: open Family and type this code." />
             </div>
             <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => window.confirm("Make new codes? The old ones will stop working.") && run("/api/family/codes", {})}>Make new codes</button>
           </section>
@@ -110,7 +110,7 @@ function Member({ m }) {
       {progs.length > 0 && (
         <p className="small sp-progs">{progs.map((p) => <span key={p.id}>{p.emoji} {p.short}: {m.programs[p.id]}/{p.days.length} days</span>)}</p>
       )}
-      <p className="muted small">Only what's ticked in DeenHub shows here. A missing tick doesn't always mean a missed prayer.</p>
+      <p className="muted small">Only what's ticked in DeenNest shows here. A missing tick doesn't always mean a missed prayer.</p>
     </section>
   );
 }

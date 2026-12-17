@@ -1,4 +1,4 @@
-// DeenHub Worker: serves the app from dist/ and a small API.
+// DeenNest Worker: serves the app from dist/ and a small API.
 // The database is Cloudflare D1, connected in wrangler.jsonc as "DB".
 //
 //   POST /api/signup   {name, email, password}  -> creates an account and logs in
@@ -218,7 +218,7 @@ async function login(request, env) {
   const hash = await hashPassword(password, user.password_salt);
   if (!safeEqual(hash, user.password_hash)) return failed();
   await clearAttempts(env, "login_email", email);
-  if (user.is_locked) return json({ error: "This account has been frozen. Please contact DeenHub support." }, 403);
+  if (user.is_locked) return json({ error: "This account has been frozen. Please contact DeenNest support." }, 403);
 
   const cookie = await startSession(env, user.id);
   return json({ user: publicUser(user) }, 200, { "set-cookie": cookie });

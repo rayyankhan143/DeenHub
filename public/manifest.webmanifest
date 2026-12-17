@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "DeenHub",
-  "short_name": "DeenHub",
+  "name": "DeenNest",
+  "short_name": "DeenNest",
   "description": "Quran, Hadith, Duas and Sunnah habits in one calm, ad-free app.",
   "start_url": "/home?app=1",
   "scope": "/",

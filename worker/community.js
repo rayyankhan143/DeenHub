@@ -433,7 +433,7 @@ export function communityRoutes({ json, readJson, currentUser }) {
     }
     if (hasProfanity(body)) {
       await env.DB.prepare("UPDATE users SET xp = MAX(0, xp - 50) WHERE id = ?").bind(me.id).run();
-      return json({ error: "That message has language that isn't allowed on DeenHub, so it wasn't sent. 50 XP was taken off.", code: "profanity" }, 400);
+      return json({ error: "That message has language that isn't allowed on DeenNest, so it wasn't sent. 50 XP was taken off.", code: "profanity" }, 400);
     }
     const r = await env.DB.prepare("INSERT INTO messages (conversation_id, user_id, body, image) VALUES (?, ?, ?, ?)").bind(conv, me.id, body, image).run();
     await env.DB.prepare("UPDATE conversation_members SET last_read_id = ? WHERE conversation_id = ? AND user_id = ?").bind(r.meta.last_row_id, conv, me.id).run();
@@ -448,7 +448,7 @@ export function communityRoutes({ json, readJson, currentUser }) {
     if (!body || body.length > 2000) return json({ error: "Write something (2000 letters max)." }, 400);
     if (hasProfanity(body)) {
       await env.DB.prepare("UPDATE users SET xp = MAX(0, xp - 50) WHERE id = ?").bind(me.id).run();
-      return json({ error: "That language isn't allowed on DeenHub. 50 XP was taken off.", code: "profanity" }, 400);
+      return json({ error: "That language isn't allowed on DeenNest. 50 XP was taken off.", code: "profanity" }, 400);
     }
     const r = await env.DB.prepare("UPDATE messages SET body = ?, edited = 1 WHERE id = ? AND user_id = ? AND deleted = 0").bind(body, Number(b?.id), me.id).run();
     return r.meta.changes ? json({ ok: true }) : json({ error: "You can only edit your own messages." }, 403);

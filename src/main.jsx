@@ -40,7 +40,7 @@ createRoot(document.getElementById("root")).render(
   </StrictMode>
 );
 
-// Install support (PWA): lets people add DeenHub to their home screen and open it offline.
+// Install support (PWA): lets people add DeenNest to their home screen and open it offline.
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(() => {});

@@ -335,7 +335,7 @@ function StickyDownload() {
   );
 }
 
-// Install DeenHub without an account: one-tap install where possible, plus
+// Install DeenNest without an account: one-tap install where possible, plus
 // the steps for iPhone, Android and computers.
 function InstallSection() {
   const ins = useInstall();

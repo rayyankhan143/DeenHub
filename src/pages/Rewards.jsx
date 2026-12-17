@@ -67,7 +67,7 @@ export default function Rewards() {
   return (
     <>
       <PageHero kicker="Levels and rewards" title="Your rewards" arabic="الجوائز">
-        Earn XP across DeenHub and unlock something new at every level. Each level is harder to reach, so each reward is worth more. Do it for Allah first; these are just a bonus.
+        Earn XP across DeenNest and unlock something new at every level. Each level is harder to reach, so each reward is worth more. Do it for Allah first; these are just a bonus.
       </PageHero>
 
       <section className={"rw-me anim-up " + backgroundClass(xp, c)}>
@@ -144,7 +144,7 @@ export default function Rewards() {
         )}
         {u.certificate && (
           <div className="card">
-            <h3>📜 Your DeenHub certificate</h3>
+            <h3>📜 Your DeenNest certificate</h3>
             {data?.certificate
               ? <p className="small">It's in your <Link to="/certificates" className="accent">certificates</Link>, ready to print or download.</p>
               : <button type="button" className="btn btn-primary btn-sm" onClick={makeCert}>Create my certificate</button>}
@@ -153,7 +153,7 @@ export default function Rewards() {
         {u.call && (
           <div className="card">
             <h3>📞 A personal call</h3>
-            <p className="small">You reached 50,000 XP. The DeenHub team has been told and will reach out to congratulate you in person, in shaa Allah.</p>
+            <p className="small">You reached 50,000 XP. The DeenNest team has been told and will reach out to congratulate you in person, in shaa Allah.</p>
           </div>
         )}
       </div>

@@ -1,4 +1,4 @@
-// The one place DeenHub keeps your personal data: the browser's localStorage,
+// The one place DeenNest keeps your personal data: the browser's localStorage,
 // under the key "deenhub_user_state". Nothing here is sent to a server.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 

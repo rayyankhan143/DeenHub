@@ -1,4 +1,4 @@
-// Small helpers for talking to the DeenHub server.
+// Small helpers for talking to the DeenNest server.
 export async function api(path, body) {
   let res;
   try {

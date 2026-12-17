@@ -180,14 +180,14 @@ const NEW_MUSLIM = {
     // Week 10: community
     d("The mosque", "The mosque is for every Muslim. Go in with your right foot and say salam: you belong there.", [["Find a mosque near you", "/mosques"], "Visit for one prayer"], ["9:18"]),
     d("Jumu'ah", "Friday prayer is the weekly gathering. Men are required to attend; women are welcome.", ["Read 62:9-10", "Plan to attend this Friday"], ["62:9-10"]),
-    d("Brothers and sisters", "The believers are brothers and sisters. Find a few good Muslim friends to learn with.", [["Find friends on DeenHub", "/community/friends"], "Read 49:10"], ["49:10"]),
+    d("Brothers and sisters", "The believers are brothers and sisters. Find a few good Muslim friends to learn with.", [["Find friends on DeenNest", "/community/friends"], "Read 49:10"], ["49:10"]),
     d("Ask people of knowledge", "When you're unsure, ask people of knowledge. Be careful of loud online voices: look for trusted, qualified teachers.", ["Read 16:43", "Ask your mentor to suggest a teacher"], ["16:43"]),
     d("The middle way", "Allah made this Ummah a middle nation. Avoid extremes, both too strict and too loose.", ["Read 2:143", "Pray on time today"], ["2:143"]),
     d("Helping others", "The best people are those most helpful to others. Volunteer, help a neighbour, or give a little.", ["Help someone today", "Give some charity"], ["2:177"]),
     d("Check-in: community", "Tell your mentor about your visits to the mosque or new friends you've made.", [CHECKIN, "Pray on time today"], []),
     // Week 11: fasting, zakat, Hajj
     d("Fasting", "In Ramadan Muslims fast from dawn to sunset. Fasting teaches taqwa and gratitude.", ["Read 2:183-185", "Try a voluntary fast on a Monday or Thursday"], ["2:183-185"]),
-    d("Ramadan", "Ramadan is the month of the Quran. When it comes, DeenHub has a 30-day Ramadan program to guide you.", [["Look at the Ramadan program", "/programs/ramadan"], QURAN(1)], ["2:185"]),
+    d("Ramadan", "Ramadan is the month of the Quran. When it comes, DeenNest has a 30-day Ramadan program to guide you.", [["Look at the Ramadan program", "/programs/ramadan"], QURAN(1)], ["2:185"]),
     d("Zakat", "Zakat is a yearly payment of 2.5% on savings above a set amount (the nisab), given to those in need.", [["Try the Zakat calculator", "/zakat"], "Read 9:60"], ["9:60", "2:43"]),
     d("Charity", "Beyond zakat, any good is charity, even a smile. Charity doesn't decrease wealth.", ["Give a small charity today", "Smile at three people"], ["2:261"]),
     d("Hajj", "Hajj is the pilgrimage to Makkah, once in a lifetime for those able. Umrah is a smaller pilgrimage at any time.", ["Read 3:97", "Make du'a to visit Makkah one day"], ["3:97"]),

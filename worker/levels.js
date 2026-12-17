@@ -130,7 +130,7 @@ export function levelRoutes({ json, readJson, currentUser, randomHex }) {
     if (!had) {
       const day = new Date().toISOString().slice(0, 10);
       await env.DB.prepare("INSERT INTO certificates (user_id, kind, title, detail, rank, code) VALUES (?, 'level', ?, ?, NULL, ?)")
-        .bind(user.id, "25,000 XP on DeenHub", `Level 12 · Master · ${day}`, "DH-" + randomHex(5).toUpperCase()).run();
+        .bind(user.id, "25,000 XP on DeenNest", `Level 12 · Master · ${day}`, "DH-" + randomHex(5).toUpperCase()).run();
     }
     return json({ ok: true });
   }

@@ -75,11 +75,11 @@ async function sendResetEmail(env, to, name, link) {
       body: JSON.stringify({
         from: env.MAIL_FROM,
         to: [to],
-        subject: "Reset your DeenHub password",
+        subject: "Reset your DeenNest password",
         text:
-          `Assalamu alaikum ${name},\n\nSomeone (hopefully you) asked to reset your DeenHub password.\n` +
+          `Assalamu alaikum ${name},\n\nSomeone (hopefully you) asked to reset your DeenNest password.\n` +
           `Open this link within ${RESET_MINUTES} minutes to choose a new one:\n\n${link}\n\n` +
-          `If you didn't ask for this, you can ignore this email. Your password stays the same.\n\nDeenHub`,
+          `If you didn't ask for this, you can ignore this email. Your password stays the same.\n\nDeenNest`,
       }),
     });
     return r.ok;
@@ -105,7 +105,7 @@ export function safetyRoutes({ json, readJson, currentUser, hashPassword, random
   }
 
   // Same answer whether or not the email has an account, so nobody can use this
-  // to find out who uses DeenHub.
+  // to find out who uses DeenNest.
   async function forgot(request, env, ctx) {
     const b = await readJson(request);
     const email = String(b?.email ?? "").trim().toLowerCase();
