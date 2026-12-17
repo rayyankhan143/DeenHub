@@ -214,3 +214,5 @@
   .ia-art { max-width: 240px; margin: 0 auto; width: 100%; }
   .ia-sort-list li { flex-direction: column; align-items: flex-start; }
 }
+.ia-rfront-ar { font-size: 1.35rem; line-height: 1.9; font-weight: 400; }
+.ia-sort-ar { font-size: 1.3rem; font-weight: 400; }
