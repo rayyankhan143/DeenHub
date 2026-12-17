@@ -15,6 +15,7 @@
 
 import { PROGRAMS, findProgram } from "../src/spaces/programs.js";
 import { FAMILY_MAX } from "../src/plans.js";
+import { notify, parentsOf } from "./notify.js";
 
 // Logins a parent or teacher makes for a child/student have no email: the
 // person logs in with a username, stored as "<username>@user.deennest".
@@ -419,7 +420,10 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
     "GET /api/family": need(async (request, env, user) => {
       const day = userDay(request);
       const fam = await myFamily(env, user.id);
-      if (!fam) return json({ family: null, day });
+      if (!fam) {
+        const reqd = await env.DB.prepare("SELECT r.id, r.role, f.name FROM family_requests r JOIN families f ON f.id = r.family_id WHERE r.user_id = ?").bind(user.id).first();
+        return json({ family: null, day, my_request: reqd || null });
+      }
       const parent = fam.role === "parent";
       const { results: members } = await env.DB.prepare(
         "SELECT u.id, u.name, u.xp, m.role FROM family_members m JOIN users u ON u.id = m.user_id WHERE m.family_id = ? ORDER BY m.role DESC, u.name"
@@ -450,6 +454,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
         day,
         family: { id: fam.id, name: fam.name, role: fam.role, ...(parent ? { child_code: fam.child_code, parent_code: fam.parent_code } : {}) },
         invites: parent ? await pendingFor(env, "family", fam.id) : [],
+        join_requests: parent ? (await env.DB.prepare("SELECT r.id, r.role, u.name, u.id AS user_id FROM family_requests r JOIN users u ON u.id = r.user_id WHERE r.family_id = ? ORDER BY r.id").bind(fam.id).all()).results.map((r) => ({ ...r, deen_id: deenId(r.user_id) })) : [],
         members: members.map((m) => ({
           id: m.id, name: m.name, role: m.role, deen_id: deenId(m.id), me: m.id === user.id,
           ...(visible.includes(m.id) ? { xp: m.xp || 0, ...act.get(m.id), programs: progs.get(m.id), learning: learn.get(m.id) } : {}),
@@ -464,6 +469,71 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
             : { ...t, done: done.has(`${user.id}|${t.id}`) };
         }),
       });
+    }),
+
+    // Parents only: a 4-week report per child (prayers, Quran, sunnah, time in the
+    // app, every quiz try with its score, what they learned, best streak). Children
+    // never see this page; they see their own simple week on /family.
+    "GET /api/family/report": need(async (request, env, user) => {
+      const fam = await myFamily(env, user.id);
+      if (fam?.role !== "parent") return json({ error: "Only parents see the family report." }, 403);
+      const day = userDay(request);
+      const from = addDays(day, -27);
+      const { results: kids } = await env.DB.prepare(
+        "SELECT u.id, u.name FROM family_members m JOIN users u ON u.id = m.user_id WHERE m.family_id = ? AND m.role = 'child' ORDER BY u.name"
+      ).bind(fam.id).all();
+      const out = [];
+      for (const k of kids) {
+        const [log, time, tries, exams, stories, lessons, old] = await env.DB.batch([
+          env.DB.prepare("SELECT day, action FROM xp_log WHERE user_id = ? AND day >= ? AND day <= ?").bind(k.id, addDays(day, -59), day),
+          env.DB.prepare("SELECT day, minutes FROM app_time WHERE user_id = ? AND day >= ?").bind(k.id, from),
+          env.DB.prepare("SELECT kind, ref, score, total, passed, day, created_at FROM quiz_attempts WHERE user_id = ? AND day >= ? ORDER BY id DESC LIMIT 30").bind(k.id, from),
+          env.DB.prepare("SELECT t.title, c.name AS class_name, r.score, r.total, r.done_at FROM class_exam_results r JOIN class_tasks t ON t.id = r.task_id JOIN classes c ON c.id = t.class_id WHERE r.user_id = ? ORDER BY r.done_at DESC LIMIT 10").bind(k.id),
+          env.DB.prepare("SELECT story, chapter, done_at FROM story_progress WHERE user_id = ? AND done_at >= ? ORDER BY done_at DESC").bind(k.id, from),
+          env.DB.prepare("SELECT course, lesson, score, total, passed_at FROM academy_progress WHERE user_id = ? AND passed_at >= ? ORDER BY passed_at DESC").bind(k.id, from),
+          env.DB.prepare("SELECT MIN(day) AS first FROM xp_log WHERE user_id = ?").bind(k.id),
+        ]);
+        const byDay = new Map();
+        const cell = (d) => { if (!byDay.has(d)) byDay.set(d, { prayers: 0, quran: 0, sunnah: 0, minutes: 0, list: [] }); return byDay.get(d); };
+        for (const r of log.results) {
+          const [kind, what] = r.action.split(":");
+          const c = cell(r.day);
+          if (kind === "prayer" && PRAYERS.includes(what)) { c.prayers++; c.list.push(what); }
+          else if (kind === "quran") c.quran++;
+          else if (kind === "sunnah") c.sunnah++;
+        }
+        for (const r of time.results) cell(r.day).minutes = r.minutes;
+        const days = [];
+        for (let i = 27; i >= 0; i--) { const d = addDays(day, -i); const c = byDay.get(d) || { prayers: 0, quran: 0, sunnah: 0, minutes: 0, list: [] }; days.push({ day: d, ...c }); }
+        // Streaks over the last 60 days (a day counts with at least one prayer ticked).
+        let best = 0, run = 0;
+        for (let i = 59; i >= 0; i--) { if (byDay.get(addDays(day, -i))?.prayers) { run++; best = Math.max(best, run); } else run = 0; }
+        let streak = 0, k2 = byDay.get(day)?.prayers ? 0 : 1;
+        while (k2 < 60 && byDay.get(addDays(day, -k2))?.prayers) { streak++; k2++; }
+        // Which prayer is missed most (last 14 days).
+        const miss = Object.fromEntries(PRAYERS.map((p) => [p, 0]));
+        for (const d of days.slice(-14)) for (const p of PRAYERS) if (!d.list.includes(p)) miss[p]++;
+        const sum = (arr, key) => arr.reduce((n, d) => n + d[key], 0);
+        const wk = days.slice(-7), lw = days.slice(-14, -7);
+        const inWeek = (t) => String(t || "").slice(0, 10) >= addDays(day, -6);
+        out.push({
+          id: k.id, name: k.name,
+          days: days.map(({ list, ...d }) => ({ ...d, five: list })),
+          streak, best_streak: best, most_missed: Object.entries(miss).sort((a, b) => b[1] - a[1])[0],
+          week: { prayers: sum(wk, "prayers"), quran: sum(wk, "quran"), sunnah: sum(wk, "sunnah"), minutes: sum(wk, "minutes"),
+            chapters: stories.results.filter((r) => inWeek(r.done_at)).length, lessons: lessons.results.filter((r) => inWeek(r.passed_at)).length,
+            quizzes: tries.results.filter((r) => r.day >= wk[0].day).length },
+          last_week: { prayers: sum(lw, "prayers"), quran: sum(lw, "quran"), sunnah: sum(lw, "sunnah"), minutes: sum(lw, "minutes") },
+          attempts: tries.results,
+          class_exams: exams.results,
+          learned: [
+            ...stories.results.map((r) => ({ kind: "story", ref: `${r.story}:${r.chapter}`, at: r.done_at })),
+            ...lessons.results.map((r) => ({ kind: "academy", ref: `${r.course}:${r.lesson}`, score: `${r.score}/${r.total}`, at: r.passed_at })),
+          ].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 20),
+          using_since: old.results[0]?.first || null,
+        });
+      }
+      return json({ day, children: out });
     }),
 
     "POST /api/family/create": need(async (request, env, user) => {
@@ -488,9 +558,43 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const role = f.parent_code === code ? "parent" : "child";
       const err = await familyCheck(env, user.id, await ageNow(env, user, b), f.id, role);
       if (err) return json({ error: err, need_birth: err === NEED_BIRTH }, 400);
-      await env.DB.prepare("DELETE FROM space_invites WHERE kind = 'family' AND user_id = ?").bind(user.id).run();
-      await env.DB.prepare("INSERT INTO family_members (family_id, user_id, role) VALUES (?, ?, ?)").bind(f.id, user.id, role).run();
-      return json({ ok: true, role });
+      // A code alone never lets anyone in: a parent of that family must accept.
+      await env.DB.prepare("INSERT OR REPLACE INTO family_requests (family_id, user_id, role) VALUES (?, ?, ?)").bind(f.id, user.id, role).run();
+      const { results: ps } = await env.DB.prepare("SELECT user_id FROM family_members WHERE family_id = ? AND role = 'parent'").bind(f.id).all();
+      await notify(env, ps.map((p) => p.user_id), { kind: "request", from: user.id, link: "/family", title: `${user.name} wants to join your family as a ${role}`, body: "Accept or decline in the bell or on your Family page." });
+      return json({ ok: true, role, requested: true });
+    }),
+
+    // A parent accepts or declines someone who typed the family code.
+    "POST /api/family/request/answer": need(async (request, env, user) => {
+      const fam = await myFamily(env, user.id);
+      if (fam?.role !== "parent") return json({ error: "Only a parent can do that." }, 403);
+      const b = await body(request);
+      const r = await env.DB.prepare("SELECT * FROM family_requests WHERE id = ? AND family_id = ?").bind(Number(b.id), fam.id).first();
+      if (!r) return json({ error: "That request has gone." }, 404);
+      if (!b.accept) {
+        await env.DB.prepare("DELETE FROM family_requests WHERE id = ?").bind(r.id).run();
+        await notify(env, [r.user_id], { kind: "request", from: user.id, link: "/family", title: `Your request to join “${fam.name}” was declined` });
+        return json({ ok: true });
+      }
+      const p = await env.DB.prepare("SELECT id, birth_date FROM users WHERE id = ?").bind(r.user_id).first();
+      const err = p ? await familyCheck(env, p.id, ageOf(p.birth_date), fam.id, r.role) : "That account has gone.";
+      if (err) {
+        await env.DB.prepare("DELETE FROM family_requests WHERE id = ?").bind(r.id).run();
+        return json({ error: err.replace("You're", "They're").replace("Leave it first to join another.", "They must leave it first.") }, 400);
+      }
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO family_members (family_id, user_id, role) VALUES (?, ?, ?)").bind(fam.id, r.user_id, r.role),
+        env.DB.prepare("DELETE FROM family_requests WHERE user_id = ?").bind(r.user_id),
+        env.DB.prepare("DELETE FROM space_invites WHERE kind = 'family' AND user_id = ?").bind(r.user_id),
+      ]);
+      await notify(env, [r.user_id], { kind: "request", from: user.id, link: "/family", title: `Welcome! You're now in “${fam.name}”`, body: `${user.name} accepted you as a ${r.role}.` });
+      return json({ ok: true });
+    }),
+
+    "POST /api/family/request/cancel": need(async (request, env, user) => {
+      await env.DB.prepare("DELETE FROM family_requests WHERE user_id = ?").bind(user.id).run();
+      return json({ ok: true });
     }),
 
     "POST /api/family/leave": need(async (request, env, user) => {
@@ -507,6 +611,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
           env.DB.prepare("DELETE FROM family_tasks WHERE family_id = ?").bind(fam.id),
           env.DB.prepare("DELETE FROM families WHERE id = ?").bind(fam.id),
           env.DB.prepare("DELETE FROM space_invites WHERE kind = 'family' AND space_id = ?").bind(fam.id),
+          env.DB.prepare("DELETE FROM family_requests WHERE family_id = ?").bind(fam.id),
         ]);
       }
       return json({ ok: true });
@@ -580,6 +685,8 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       if (n.n >= 60) return json({ error: "You've shared 60 things. Delete some old ones first." }, 400);
       await env.DB.prepare("INSERT INTO family_tasks (family_id, child_id, kind, ref, title, note, link, due_day) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
         .bind(fam.id, child, t.kind, t.ref, t.title, t.note, t.link, t.due).run();
+      const kids = child ? [child] : (await env.DB.prepare("SELECT user_id FROM family_members WHERE family_id = ? AND role = 'child'").bind(fam.id).all()).results.map((r) => r.user_id);
+      await notify(env, kids, { kind: "shared", from: user.id, link: "/family", title: `${user.name} shared “${t.title}” with you`, body: t.due ? `Due ${t.due}` : t.note });
       return json({ ok: true });
     }),
 
@@ -589,8 +696,28 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const t = fam && await env.DB.prepare("SELECT * FROM family_tasks WHERE id = ? AND family_id = ? AND child_id IN (0, ?)").bind(Number(b.task_id), fam.id, user.id).first();
       if (!t) return json({ error: "Not found." }, 404);
       if (t.kind === "story" || t.kind === "academy") return json({ error: "This one ticks itself when you finish it." }, 400);
-      if (b.done) await env.DB.prepare("INSERT OR IGNORE INTO family_done (task_id, user_id) VALUES (?, ?)").bind(t.id, user.id).run();
-      else await env.DB.prepare("DELETE FROM family_done WHERE task_id = ? AND user_id = ?").bind(t.id, user.id).run();
+      if (b.done) {
+        const r = await env.DB.prepare("INSERT OR IGNORE INTO family_done (task_id, user_id) VALUES (?, ?)").bind(t.id, user.id).run();
+        if (r.meta?.changes && fam.role === "child") {
+          await notify(env, (await parentsOf(env, user.id)).map((p) => p.id), { kind: "result", from: user.id, link: "/family", title: `${user.name} finished “${t.title}”`, body: "Material you shared · ✅ marked done" });
+        }
+      } else await env.DB.prepare("DELETE FROM family_done WHERE task_id = ? AND user_id = ?").bind(t.id, user.id).run();
+      return json({ ok: true });
+    }),
+
+    // A parent sends praise or a gentle reminder to a child (shows in the child's bell).
+    "POST /api/family/cheer": need(async (request, env, user) => {
+      const fam = await myFamily(env, user.id);
+      if (fam?.role !== "parent") return json({ error: "Only a parent can do that." }, 403);
+      const b = await body(request);
+      const kid = await env.DB.prepare("SELECT 1 FROM family_members WHERE family_id = ? AND user_id = ? AND role = 'child'").bind(fam.id, Number(b.child_id)).first();
+      if (!kid) return json({ error: "Pick one of your children." }, 400);
+      const text = clean(b.text, 200);
+      if (!text) return json({ error: "Write a message first." }, 400);
+      const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM notifications WHERE from_id = ? AND kind IN ('cheer', 'nudge') AND created_at > datetime('now', '-1 day')").bind(user.id).first();
+      if (n.n >= 30) return json({ error: "That's a lot of messages today. Try again tomorrow." }, 429);
+      const nudge = b.kind === "nudge";
+      await notify(env, [Number(b.child_id)], { kind: nudge ? "nudge" : "cheer", from: user.id, link: "/family", title: `${user.name}: ${text}` });
       return json({ ok: true });
     }),
 
@@ -620,6 +747,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const start = userDay(request);
       await env.DB.prepare("INSERT INTO family_goals (family_id, child_id, kind, target, start_day, end_day, reward, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
         .bind(fam.id, Number(b.child_id), b.kind, target, start, addDays(start, days - 1), reward, user.id).run();
+      await notify(env, [Number(b.child_id)], { kind: "goal", from: user.id, link: "/family", title: `New goal from ${user.name}: ${target} ${GOAL_KINDS[b.kind].label} in ${days} day${days === 1 ? "" : "s"}`, body: `Reward: ${reward}` });
       return json({ ok: true });
     }),
 
@@ -627,8 +755,16 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const fam = await myFamily(env, user.id);
       if (fam?.role !== "parent") return json({ error: "Only a parent can do that." }, 403);
       const b = await body(request);
-      if (b.action === "delete") await env.DB.prepare("DELETE FROM family_goals WHERE id = ? AND family_id = ?").bind(Number(b.id), fam.id).run();
-      else await env.DB.prepare("UPDATE family_goals SET given_at = CURRENT_TIMESTAMP WHERE id = ? AND family_id = ?").bind(Number(b.id), fam.id).run();
+      const g = await env.DB.prepare("SELECT * FROM family_goals WHERE id = ? AND family_id = ?").bind(Number(b.id), fam.id).first();
+      if (!g) return json({ error: "That goal has gone." }, 404);
+      if (b.action === "delete") await env.DB.prepare("DELETE FROM family_goals WHERE id = ?").bind(g.id).run();
+      else if (b.action === "remind") {
+        const left = Math.max(0, daysBetween(userDay(request), g.end_day) + 1);
+        await notify(env, [g.child_id], { kind: "nudge", from: user.id, link: "/family", title: `Reminder from ${user.name}: ${g.target} ${GOAL_KINDS[g.kind].label}`, body: `${left} day${left === 1 ? "" : "s"} left · Reward: ${g.reward}` });
+      } else {
+        await env.DB.prepare("UPDATE family_goals SET given_at = CURRENT_TIMESTAMP WHERE id = ?").bind(g.id).run();
+        await notify(env, [g.child_id], { kind: "goal", from: user.id, link: "/family", title: `${user.name} gave you your reward: ${g.reward}`, body: "MashaAllah, well done!" });
+      }
       return json({ ok: true });
     }),
   };
@@ -897,6 +1033,8 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       if (n.n >= 60) return json({ error: "This class has 60 tasks. Delete some old ones first." }, 400);
       await env.DB.prepare("INSERT INTO class_tasks (class_id, kind, ref, title, note, due_day, link, quiz_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
         .bind(c.id, t.kind, t.ref, t.title, t.note, t.due, t.link, t.quiz).run();
+      const { results: st } = await env.DB.prepare("SELECT user_id FROM class_members WHERE class_id = ?").bind(c.id).all();
+      await notify(env, st.map((r) => r.user_id), { kind: "shared", from: user.id, link: `/classes/${c.id}`, title: `New ${t.kind === "exam" ? "exam" : "task"} in ${c.name}: “${t.title}”`, body: t.due ? `Due ${t.due}` : t.note });
       return json({ ok: true });
     }),
 
@@ -905,8 +1043,11 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const t = await env.DB.prepare("SELECT * FROM class_tasks WHERE id = ?").bind(Number(b.task_id)).first();
       if (!t || !(await classFor(env, t.class_id, user))) return json({ error: "Task not found." }, 404);
       if (t.kind === "story" || t.kind === "academy" || t.kind === "exam") return json({ error: "This one ticks itself when you finish it." }, 400);
-      if (b.done) await env.DB.prepare("INSERT OR IGNORE INTO class_done (task_id, user_id) VALUES (?, ?)").bind(t.id, user.id).run();
-      else await env.DB.prepare("DELETE FROM class_done WHERE task_id = ? AND user_id = ?").bind(t.id, user.id).run();
+      if (b.done) {
+        const r = await env.DB.prepare("INSERT OR IGNORE INTO class_done (task_id, user_id) VALUES (?, ?)").bind(t.id, user.id).run();
+        const c = await env.DB.prepare("SELECT id, name, teacher_id FROM classes WHERE id = ?").bind(t.class_id).first();
+        if (r.meta?.changes && c && c.teacher_id !== user.id) await notify(env, [c.teacher_id], { kind: "result", from: user.id, link: `/classes/${c.id}`, title: `${user.name} finished “${t.title}”`, body: `${c.name} · ✅ marked done` });
+      } else await env.DB.prepare("DELETE FROM class_done WHERE task_id = ? AND user_id = ?").bind(t.id, user.id).run();
       return json({ ok: true });
     }),
   };
@@ -950,6 +1091,8 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const score = qs.reduce((n, q, i) => n + (picked[i] === q.answer ? 1 : 0), 0);
       await env.DB.prepare("INSERT OR IGNORE INTO class_exam_results (task_id, user_id, score, total, answers) VALUES (?, ?, ?, ?, ?)")
         .bind(t.id, user.id, score, qs.length, JSON.stringify(picked)).run();
+      await notify(env, [c.teacher_id], { kind: "result", from: user.id, link: `/classes/${c.id}`, title: `${user.name} scored ${score}/${qs.length} on “${t.title}”`, body: `${c.name} · exam` });
+      await notify(env, (await parentsOf(env, user.id)).map((p) => p.id), { kind: "result", from: user.id, link: "/family", title: `${user.name} scored ${score}/${qs.length} on a class exam`, body: `“${t.title}” in ${c.name}` });
       return json({ ok: true, score, total: qs.length });
     }),
   });
@@ -1267,8 +1410,10 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       const b = await body(request);
       const inv = await env.DB.prepare("SELECT * FROM space_invites WHERE id = ? AND user_id = ?").bind(Number(b.id), user.id).first();
       if (!inv) return json({ error: "That invite has gone." }, 404);
+      const where = inv.kind === "family" ? "your family" : "your class";
       if (!b.accept) {
         await env.DB.prepare("DELETE FROM space_invites WHERE id = ?").bind(inv.id).run();
+        await notify(env, [inv.invited_by], { kind: "request", from: user.id, link: inv.kind === "family" ? "/family" : `/classes/${inv.space_id}`, title: `${user.name} declined the invite to ${where}` });
         return json({ ok: true });
       }
       if (inv.kind === "family") {
@@ -1278,7 +1423,9 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
         await env.DB.batch([
           env.DB.prepare("INSERT INTO family_members (family_id, user_id, role) VALUES (?, ?, ?)").bind(inv.space_id, user.id, inv.role),
           env.DB.prepare("DELETE FROM space_invites WHERE kind = 'family' AND user_id = ?").bind(user.id),
+          env.DB.prepare("DELETE FROM family_requests WHERE user_id = ?").bind(user.id),
         ]);
+        await notify(env, [inv.invited_by], { kind: "request", from: user.id, link: "/family", title: `${user.name} joined ${where}` });
         return json({ ok: true, to: "/family" });
       }
       const c = await env.DB.prepare("SELECT id, teacher_id FROM classes WHERE id = ?").bind(inv.space_id).first();
@@ -1289,6 +1436,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
         env.DB.prepare("INSERT OR IGNORE INTO class_members (class_id, user_id) VALUES (?, ?)").bind(c.id, user.id),
         env.DB.prepare("DELETE FROM space_invites WHERE id = ?").bind(inv.id),
       ]);
+      await notify(env, [inv.invited_by], { kind: "request", from: user.id, link: `/classes/${c.id}`, title: `${user.name} joined ${where}` });
       return json({ ok: true, to: `/classes/${c.id}` });
     }),
 

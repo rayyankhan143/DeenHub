@@ -5,7 +5,7 @@ import { HOME, SECTIONS, TOOLS, TOOLS_HUB, sectionOf } from "../tabs.js";
 import "../tools/tools.css";
 import WinnerPopup from "../compete/WinnerPopup.jsx";
 import ReplyPopup from "../desk/ReplyPopup.jsx";
-import InvitePopup from "../spaces/InvitePopup.jsx";
+import Bell from "../notify/Bell.jsx";
 import ReportButton from "../desk/ReportButton.jsx";
 import { InstallBanner } from "../install/Install.jsx";
 import Welcome, { openIntro } from "../welcome/Welcome.jsx";
@@ -166,7 +166,7 @@ export default function Layout() {
         <header className="tbar">
           <Link to="/home" className="tbar-back">← Back to {BRAND}</Link>
           <span className="tbar-title">Tools</span>
-          <ThemeToggle />
+          <span className="sidebar-head-actions"><Bell /><ThemeToggle /></span>
         </header>
         <nav className="tnav" aria-label="Tools">
           <NavLink to="/tools" end>All tools</NavLink>
@@ -174,7 +174,6 @@ export default function Layout() {
         </nav>
         <WinnerPopup />
         <ReplyPopup />
-        <InvitePopup />
         <ReportButton />
         <PrayerAlert />
         <main id="main">
@@ -200,7 +199,7 @@ export default function Layout() {
       <aside className="sidebar" aria-label="Main">
         <div className="sidebar-head">
           <Logo to="/home" />
-          <ThemeToggle />
+          <span className="sidebar-head-actions"><Bell place="side" /><ThemeToggle /></span>
         </div>
         <nav className="sidebar-nav">
           <TabLink item={HOME} active={homeActive} />
@@ -234,13 +233,13 @@ export default function Layout() {
       <header className="topbar">
         <Logo to="/home" />
         <div className="topbar-actions">
+          <Bell />
           <ThemeToggle />
         </div>
       </header>
 
       <WinnerPopup />
       <ReplyPopup />
-      <InvitePopup />
       <ReportButton />
       <PrayerAlert />
       <InstallBanner />

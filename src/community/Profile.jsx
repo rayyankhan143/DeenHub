@@ -17,7 +17,7 @@ const VIS = [
 const joinedOn = (ts) => new Date(String(ts).replace(" ", "T") + "Z").toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
 // Profile page: about me, stats and certificates, shown according to the owner's privacy choice.
-// Family members the owner added can always see it.
+// People in the same family (/family) can always see it.
 export default function Profile() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -64,7 +64,7 @@ export default function Profile() {
         {!p.locked && (p.about
           ? <p className="pf-about">“{p.about}”</p>
           : mine && <p className="pf-about muted">Add a short About me so friends know what you're working on.</p>)}
-        {mine && vis && <p className="small muted pf-vis">{vis.icon} Your profile is <strong>{vis.label}</strong>. Family can always see it.</p>}
+        {mine && vis && <p className="small muted pf-vis">{vis.icon} Your profile is <strong>{vis.label}</strong>. People in your family (on the Family page) can always see it.</p>}
       </div>
 
       {mine && editing && <EditProfile p={p} onSaved={() => { setEditing(false); load(); }} />}
@@ -93,7 +93,6 @@ export default function Profile() {
           </div>
         </>
       )}
-      {mine && <Family p={p} reload={load} />}
     </section>
   );
 }
@@ -139,7 +138,7 @@ function EditProfile({ p, onSaved }) {
             <span className="muted small">{v.text}</span>
           </label>
         ))}
-        <p className="muted small">🏡 Family members you add below can always see your profile, whatever you pick here.</p>
+        <p className="muted small">🏡 People in your family (Family page) can always see your profile, whatever you pick here.</p>
       </fieldset>
       {msg && <div className="notice">{msg}</div>}
       <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
@@ -147,36 +146,3 @@ function EditProfile({ p, onSaved }) {
   );
 }
 const cityFix = (c) => String(c || "").trim().toLowerCase();
-
-function Family({ p, reload }) {
-  const [friends, setFriends] = useState(null);
-  const [msg, setMsg] = useState("");
-  useEffect(() => { api("/api/community/friends").then((d) => setFriends(d.friends)).catch(() => setFriends([])); }, []);
-  const inFamily = new Set((p.family || []).map((f) => f.id));
-  const act = async (path, user_id) => {
-    setMsg("");
-    try { await api(path, { user_id }); reload(); } catch (e) { setMsg(e.message); }
-  };
-  const others = (friends || []).filter((f) => !inFamily.has(f.id));
-  return (
-    <div className="card">
-      <h2 className="cm-h">🏡 My family</h2>
-      <p className="muted small">Family can always see your full profile, even when it's private. Pick from your friends.</p>
-      {(p.family || []).length === 0 && <p className="muted">Nobody added yet.</p>}
-      {(p.family || []).map((f) => (
-        <div key={f.id} className="cm-row">
-          <span className="avatar" aria-hidden="true">{f.name.charAt(0).toUpperCase()}</span>
-          <Link to={`/profile/${f.id}`} className="cm-name">{f.name}<span className="muted small">{f.deen_id}</span></Link>
-          <button type="button" className="link-btn" onClick={() => act("/api/community/family/remove", f.id)}>Remove</button>
-        </div>
-      ))}
-      {others.length > 0 && (
-        <div className="chips pf-chips">
-          {others.map((f) => <button type="button" key={f.id} className="chip" onClick={() => act("/api/community/family/add", f.id)}>+ {f.name}</button>)}
-        </div>
-      )}
-      {friends && friends.length === 0 && <p className="muted small">Add your family as friends first (Community → Friends), then add them here.</p>}
-      {msg && <div className="notice">{msg}</div>}
-    </div>
-  );
-}

@@ -1,4 +1,5 @@
 import { unlocksOf } from "../src/state/levels.js";
+import { notify } from "./notify.js";
 // Community: leaderboard, friends, public profiles, 1-on-1 chats and groups.
 // Messages are checked against a short list of severe words; a blocked message
 // is not sent and costs 50 XP. Everyday words ("love", "hell", "damn") are fine.
@@ -103,11 +104,12 @@ export function communityRoutes({ json, readJson, currentUser }) {
     return env.DB.prepare("SELECT c.* FROM conversations c JOIN conversation_members m ON m.conversation_id = c.id WHERE c.id = ? AND m.user_id = ?").bind(conv, user).first();
   }
 
-  // Who the viewer may see: friends, and people who added the viewer as family.
+  // Who the viewer may see: friends, and people in the same DeenNest family
+  // (a family is joined only by accepting an invite or a parent approving a code).
   async function circle(env, me) {
     const [{ results: f }, { results: fam }] = await env.DB.batch([
       env.DB.prepare("SELECT CASE WHEN user_id = ? THEN friend_id ELSE user_id END AS id FROM friendships WHERE status = 'accepted' AND (user_id = ? OR friend_id = ?)").bind(me.id, me.id, me.id),
-      env.DB.prepare("SELECT user_id AS id FROM family_links WHERE member_id = ?").bind(me.id),
+      env.DB.prepare("SELECT o.user_id AS id FROM family_members m JOIN family_members o ON o.family_id = m.family_id AND o.user_id != m.user_id WHERE m.user_id = ?").bind(me.id),
     ]);
     return { me, friends: new Set(f.map((r) => r.id)), family: new Set(fam.map((r) => r.id)) };
   }
@@ -191,7 +193,7 @@ export function communityRoutes({ json, readJson, currentUser }) {
     const base = {
       id: u.id, name: u.name, joined: u.created_at, deen_id: deenId(u.id),
       relation: id === me.id ? "me" : !rel ? "none" : rel.status === "accepted" ? "friends" : rel.user_id === me.id ? "sent" : "received",
-      is_family: c.family.has(u.id), // the viewer is in this person's family
+      is_family: c.family.has(u.id), // the viewer and this person are in the same family
       // LEVEL HOOK: level frame, title and chosen cosmetics come from the rewards
       // feature (GET /api/rewards/of?id=N); the page draws them around the avatar.
     };
@@ -208,12 +210,7 @@ export function communityRoutes({ json, readJson, currentUser }) {
       rank: rank.results[0].n, wins: wins.results[0].n, competitions: played.results[0].n, friends: friends.results[0].n,
       certificates: certs.results,
     };
-    if (id === me.id) {
-      // Only the owner sees their city and family list.
-      const { results: fam } = await env.DB.prepare("SELECT u.id, u.name FROM family_links f JOIN users u ON u.id = f.member_id WHERE f.user_id = ? ORDER BY u.name").bind(me.id).all();
-      p.city = u.city || "";
-      p.family = fam.map((f) => ({ ...f, deen_id: deenId(f.id) }));
-    }
+    if (id === me.id) p.city = u.city || ""; // only the owner sees their city
     return json({ profile: p });
   }
 
@@ -233,26 +230,8 @@ export function communityRoutes({ json, readJson, currentUser }) {
     return json({ ok: true });
   }
 
-  // ---------- family: people who can always see your profile ----------
-  async function addFamily(request, env) {
-    const [me, err] = await auth(request, env);
-    if (err) return err;
-    const id = Number((await readJson(request))?.user_id);
-    if (!id || id === me.id) return json({ error: "Pick someone else." }, 400);
-    if (!(await areFriends(env, me.id, id))) return json({ error: "Add them as a friend first, then you can add them to your family." }, 403);
-    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM family_links WHERE user_id = ?").bind(me.id).first();
-    if (n.n >= 20) return json({ error: "Your family list is full (20 people)." }, 400);
-    await env.DB.prepare("INSERT OR IGNORE INTO family_links (user_id, member_id) VALUES (?, ?)").bind(me.id, id).run();
-    return json({ ok: true });
-  }
-
-  async function removeFamily(request, env) {
-    const [me, err] = await auth(request, env);
-    if (err) return err;
-    const id = Number((await readJson(request))?.user_id);
-    await env.DB.prepare("DELETE FROM family_links WHERE user_id = ? AND member_id = ?").bind(me.id, id).run();
-    return json({ ok: true });
-  }
+  // The old "add to family" list on profiles (family_links) is gone: being in the
+  // same family (/family, by accepted invite or approved code) is what counts now.
 
   // ---------- friends ----------
   async function friends(request, env) {
@@ -294,8 +273,10 @@ export function communityRoutes({ json, readJson, currentUser }) {
     if (err) return err;
     const b = await readJson(request);
     const id = Number(b?.user_id);
-    if (b?.accept) await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE user_id = ? AND friend_id = ?").bind(id, me.id).run();
-    else await env.DB.prepare("DELETE FROM friendships WHERE user_id = ? AND friend_id = ?").bind(id, me.id).run();
+    if (b?.accept) {
+      const r = await env.DB.prepare("UPDATE friendships SET status = 'accepted' WHERE user_id = ? AND friend_id = ? AND status = 'pending'").bind(id, me.id).run();
+      if (r.meta?.changes) await notify(env, [id], { kind: "friend", title: `${me.name} accepted your friend request`, link: `/profile/${me.id}` });
+    } else await env.DB.prepare("DELETE FROM friendships WHERE user_id = ? AND friend_id = ?").bind(id, me.id).run();
     return json({ ok: true });
   }
 
@@ -490,8 +471,6 @@ export function communityRoutes({ json, readJson, currentUser }) {
     "GET /api/community/profile": profile,
     "GET /api/community/group-board": groupBoard,
     "POST /api/community/profile/update": updateProfile,
-    "POST /api/community/family/add": addFamily,
-    "POST /api/community/family/remove": removeFamily,
     "GET /api/community/friends": friends,
     "POST /api/community/friends/request": request_,
     "POST /api/community/friends/respond": respond,

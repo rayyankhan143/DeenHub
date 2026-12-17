@@ -10,6 +10,8 @@ import { BirthField, CodeBox, InviteForm, Loading, PendingInvites, PrayerWeek, R
 import { useAuth } from "../state/auth.jsx";
 import TaskForm, { KIND_LABEL, autoTicks, due, taskLink } from "./TaskForm.jsx";
 import PlanBadge from "../components/PlanBadge.jsx";
+import FamilyReport from "./FamilyReport.jsx";
+import { refreshBell } from "../notify/Bell.jsx";
 
 const KINDS = { prayers: "prayers", quran: "Quran pages", sunnah: "sunnah ticks" };
 
@@ -17,7 +19,7 @@ export default function Family() {
   const [data, load, error] = useLoad("/api/family");
   const [run, busy, msg] = useAction(load);
   if (!data) return <><Hero /><Loading error={error} /></>;
-  if (!data.family) return <><Hero /><NoFamily run={run} busy={busy} msg={msg} /></>;
+  if (!data.family) return <><Hero /><NoFamily data={data} run={run} busy={busy} msg={msg} /></>;
 
   const parent = data.family.role === "parent";
   const children = data.members.filter((m) => m.role === "child");
@@ -26,6 +28,8 @@ export default function Family() {
     <>
       <Hero name={data.family.name} />
       <div className="sp-wrap">
+        {parent && <JoinRequests list={data.join_requests} run={run} busy={busy} />}
+        {parent && children.length > 0 && <FamilyReport run={run} busy={busy} />}
         {parent ? (
           <section className="card sp-codes">
             <h2 className="sp-h">Add your family <span className="muted small">({data.members.length}/{data.max} people)</span></h2>
@@ -39,11 +43,14 @@ export default function Family() {
             <PendingInvites list={data.invites} run={run} busy={busy} />
           </section>
         ) : (
-          <p className="notice small">🏡 You're in <b>{data.family.name}</b>. Your parents can see the prayers and Quran pages you tick in the app, your streak and your goals. Nothing else (no chats, no messages).</p>
+          <p className="notice small">🏡 You're in <b>{data.family.name}</b>. Your parents can see the prayers and Quran pages you tick, your streak, goals, and your quiz scores. Never your chats or messages.</p>
         )}
 
         {parent && !children.length && <p className="card tl-empty">No children yet. Share the child code above: once they join, their week shows up here.</p>}
-        {(parent ? children : [me]).map((m) => <Member key={m.id} m={m} parent={parent} run={run} busy={busy} />)}
+        {!parent && <Member m={me} parent={false} run={run} busy={busy} />}
+        {parent && children.filter((m) => m.username).map((m) => (
+          <p key={m.id} className="small sp-login card">🔑 {m.name}'s login: <b>{m.username}</b> <ResetPassword run={run} busy={busy} path="/api/family/child-password" userId={m.id} /></p>
+        ))}
 
         <Shared data={data} parent={parent} kids={children} run={run} busy={busy} />
 
@@ -75,13 +82,26 @@ function Hero({ name }) {
   );
 }
 
-function NoFamily({ run, busy, msg }) {
+function NoFamily({ data, run, busy, msg }) {
   const { user, refresh } = useAuth();
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [birth, setBirth] = useState("");
   const needBirth = !user?.birth_date;
   const go = async (path, b) => { if (await run(path, { ...b, birth_date: birth }) && needBirth) refresh?.(); };
+  const waiting = data?.my_request;
+  if (waiting) {
+    return (
+      <div className="sp-wrap">
+        <section className="card">
+          <h2 className="sp-h">⏳ Waiting for a parent</h2>
+          <p>You asked to join <b>{waiting.name}</b> as a {waiting.role}. A parent in that family must accept. You'll get a 🔔 notification when they do.</p>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("/api/family/request/cancel", {})}>Cancel my request</button>
+        </section>
+        {msg && <p className="small muted" role="status">{msg}</p>}
+      </div>
+    );
+  }
   return (
     <div className="sp-wrap">
       {needBirth && <section className="card"><BirthField value={birth} onChange={setBirth} /></section>}
@@ -95,12 +115,12 @@ function NoFamily({ run, busy, msg }) {
       </form>
       <form className="card" onSubmit={(e) => { e.preventDefault(); go("/api/family/join", { code }); }}>
         <h2 className="sp-h">🔑 I have a code</h2>
-        <p className="small muted">Type the code your parent gave you.</p>
+        <p className="small muted">Type the code your parent gave you. They'll get a request to accept.</p>
         <label className="field"><span>Family code</span><input value={code} maxLength={8} placeholder="ABC123" autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase())} /></label>
-        <button className="btn btn-primary" disabled={busy || code.length < 6 || (needBirth && !birth)}>Join family</button>
+        <button className="btn btn-primary" disabled={busy || code.length < 6 || (needBirth && !birth)}>Ask to join</button>
       </form>
     </div>
-      <p className="small muted">Got an invite from your parent? It pops up when you open the app.</p>
+      <p className="small muted">Got an invite from your parent? Open the 🔔 bell at the top to accept it.</p>
       {msg && <p className="small muted" role="status">{msg}</p>}
     </div>
   );
@@ -132,9 +152,6 @@ function Member({ m, parent, run, busy }) {
       {m.learning?.stories?.length > 0 && (
         <p className="small sp-progs">{m.learning.stories.map((st) => <span key={st.id}>📜 {PROPHETS.find((p) => p.id === st.id)?.name || st.id}: {st.n} ch.</span>)}</p>
       )}
-      {parent && m.username && (
-        <p className="small sp-login">🔑 Login: <b>{m.username}</b> <ResetPassword run={run} busy={busy} path="/api/family/child-password" userId={m.id} /></p>
-      )}
       <p className="muted small">Only what's ticked in DeenNest shows here. A missing tick doesn't always mean a missed prayer.</p>
     </section>
   );
@@ -162,6 +179,7 @@ function Goals({ data, parent, kids, run, busy }) {
             {parent && (
               <div className="sp-goal-btns">
                 {g.reached && !g.given_at && <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => run("/api/family/goal/update", { id: g.id, action: "given" })}>I gave the reward</button>}
+                {!g.reached && !g.ended && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("/api/family/goal/update", { id: g.id, action: "remind" }, `Reminder sent to ${name(g.child_id)} ✓`)}>🔔 Remind</button>}
                 <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run("/api/family/goal/update", { id: g.id, action: "delete" })}>Remove</button>
               </div>
             )}
@@ -206,7 +224,8 @@ function Shared({ data, parent, kids, run, busy }) {
               <span className="sp-task-tick" aria-hidden="true">{parent ? t.done_by.length : t.done ? "✓" : ""}</span>
               <div className="sp-task-main">
                 <b>{t.title}</b>
-                <span className="muted small">{KIND_LABEL[t.kind]}{parent ? ` · for ${t.child_id ? name(t.child_id) : "everyone"}` : ""} {due(t) && `· ${due(t)}`}</span>
+                <span className="muted small">{KIND_LABEL[t.kind]}{parent ? ` · for ${t.child_id ? name(t.child_id) : "everyone"}` : ""} {due(t) && `· ${due(t)}`}
+                  {t.due_day && t.due_day < data.day && (parent ? forIds.length > t.done_by.length : !t.done) && <b className="sp-late"> · overdue</b>}</span>
                 {t.note && <p className="small sp-note">{t.note}</p>}
                 {parent && <p className="small muted">Done: {t.done_by.map(name).join(", ") || "not yet"}{forIds.length > t.done_by.length ? ` · Not yet: ${forIds.filter((i) => !t.done_by.includes(i)).map(name).join(", ")}` : ""}</p>}
                 <div className="sp-goal-btns">
@@ -227,6 +246,29 @@ function Shared({ data, parent, kids, run, busy }) {
           <label>With<select value={child} onChange={(e) => setChild(+e.target.value)}><option value={0}>All children</option>{kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select></label>
         </TaskForm>
       )}
+    </section>
+  );
+}
+
+// People who typed the family code and are waiting for a parent to say yes.
+function JoinRequests({ list, run, busy }) {
+  if (!list?.length) return null;
+  const answer = async (id, accept) => { await run("/api/family/request/answer", { id, accept }, accept ? "Added to the family ✓" : "Declined"); refreshBell(); };
+  return (
+    <section className="card sp-pending">
+      <h2 className="sp-h">🏡 Asking to join</h2>
+      <p className="small muted">They typed your family code. Only accept people you know.</p>
+      <ul className="sp-people">
+        {list.map((r) => (
+          <li key={r.id}>
+            <span><b>{r.name}</b> <span className="muted small">as a {r.role} · {r.deen_id}</span></span>
+            <span className="sp-goal-btns">
+              <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => answer(r.id, true)}>Accept</button>
+              <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => answer(r.id, false)}>Decline</button>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

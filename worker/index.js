@@ -26,6 +26,7 @@ import { TRACKER_TABLES, trackerRoutes } from "./trackers.js";
 import { LIVE_TABLES, LIVE_COLUMNS, liveRoutes } from "./livequiz.js";
 import { REWARD_TABLES, rewardRoutes } from "./rewards.js";
 import { SPACE_TABLES, SPACE_COLUMNS, USERNAME_DOMAIN, spaceRoutes, validBirth } from "./spaces.js";
+import { NOTIFY_TABLES, notifyRoutes, isQuizRoute, afterQuiz } from "./notify.js";
 import { SAFETY_TABLES, safetyRoutes, blocked, record, clearAttempts, clientIp, TOO_MANY_LOGINS, TOO_MANY_TRIES } from "./safety.js";
 
 const SESSION_COOKIE = "dh_session";
@@ -67,7 +68,7 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES, ...SPACE_TABLES, ...LIVE_TABLES, ...REPORT_TABLES, ...REWARD_TABLES].map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES, ...SPACE_TABLES, ...LIVE_TABLES, ...REPORT_TABLES, ...REWARD_TABLES, ...NOTIFY_TABLES].map((sql) => env.DB.prepare(sql)));
   // Columns added after launch. ALTER fails harmlessly if the column already exists.
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
@@ -372,6 +373,7 @@ Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex
   liveRoutes({ json, readJson, currentUser }),
   reportRoutes({ json, readJson, currentUser }),
   rewardRoutes({ json, currentUser }),
+  notifyRoutes({ json, readJson, currentUser }),
   safetyRoutes({ json, readJson, currentUser, hashPassword, randomHex, sha256, safeEqual, startSession, publicUser, readCookie, SESSION_COOKIE }));
 
 export default {
@@ -388,6 +390,22 @@ export default {
       }
       try {
         await ensureTables(env);
+        // Quiz hand-ins are also logged for parents and teachers (worker/notify.js).
+        if (request.method === "POST" && isQuizRoute(url.pathname)) {
+          const copy = request.clone();
+          const res = await handler(request, env, ctx);
+          if (res.ok) {
+            const out = res.clone();
+            const work = (async () => {
+              try {
+                const [user, sent, got] = await Promise.all([currentUser(copy, env), copy.json().catch(() => ({})), out.json()]);
+                await afterQuiz(env, user, url.pathname, sent, got);
+              } catch (e) { console.error("afterQuiz", e); }
+            })();
+            if (ctx?.waitUntil) ctx.waitUntil(work); else await work;
+          }
+          return res;
+        }
         return await handler(request, env, ctx);
       } catch (err) {
         console.error("API error", err);
