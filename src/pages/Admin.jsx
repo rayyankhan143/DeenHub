@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AdminCompetitions from "../compete/AdminCompetitions.jsx";
 import AdminDesk from "../desk/AdminDesk.jsx";
+import AdminReports from "../desk/AdminReports.jsx";
 import AdminUsers from "../desk/AdminUsers.jsx";
 import AdminRetakes from "../academy/AdminRetakes.jsx";
 import AdminCourses from "../spaces/AdminCourses.jsx";
@@ -129,6 +130,8 @@ export default function Admin() {
             <div className="card stat"><span className="stat-num">{t.logged_in}</span><span className="muted">Logged in now</span></div>
             <div className="card stat"><span className="stat-num">{t.early_names}</span><span className="muted">Early sign-up names</span></div>
           </div>
+
+          <AdminReports />
 
           <AdminDesk />
 

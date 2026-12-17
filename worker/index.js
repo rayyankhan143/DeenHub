@@ -16,6 +16,7 @@
 import { COMPETITION_TABLES, COMPETITION_COLUMNS, competitionRoutes } from "./competitions.js";
 import { BOOKMARK_TABLES, XP_TABLES, bookmarkRoutes, xpRoutes } from "./xp.js";
 import { DESK_TABLES, deskRoutes } from "./desk.js";
+import { REPORT_TABLES, reportRoutes } from "./reports.js";
 import { COMMUNITY_COLUMNS, COMMUNITY_TABLES, communityRoutes, deenId } from "./community.js";
 import { ACADEMY_TABLES, academyRoutes } from "./academy.js";
 import { PUSH_TABLES, pushRoutes, runPushCron } from "./push.js";
@@ -56,7 +57,7 @@ const SETUP = [
 let setupDone = false;
 async function ensureTables(env) {
   if (setupDone) return;
-  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES, ...SPACE_TABLES].map((sql) => env.DB.prepare(sql)));
+  await env.DB.batch([...SETUP, ...COMPETITION_TABLES, ...XP_TABLES, ...DESK_TABLES, ...BOOKMARK_TABLES, ...COMMUNITY_TABLES, ...ACADEMY_TABLES, ...PUSH_TABLES, ...STORY_TABLES, ...LEVEL_TABLES, ...TRACKER_TABLES, ...SAFETY_TABLES, ...SPACE_TABLES, ...REPORT_TABLES].map((sql) => env.DB.prepare(sql)));
   // Columns added after launch. ALTER fails harmlessly if the column already exists.
   for (const sql of [
     "ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0",
@@ -329,6 +330,7 @@ Object.assign(ROUTES, competitionRoutes({ json, readJson, currentUser, randomHex
   levelRoutes({ json, readJson, currentUser, randomHex }),
   trackerRoutes({ json, readJson, currentUser }),
   spaceRoutes({ json, readJson, currentUser }),
+  reportRoutes({ json, readJson, currentUser }),
   safetyRoutes({ json, readJson, currentUser, hashPassword, randomHex, sha256, safeEqual, startSession, publicUser, readCookie, SESSION_COOKIE }));
 
 export default {
