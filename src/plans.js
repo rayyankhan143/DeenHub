@@ -8,7 +8,8 @@
 export const TRIAL_ALL_UNLOCKED = true;
 
 // Anyone can start a free week of everything, no card needed, by pressing
-// "Start my free week" on /plan (users.trial_started_at). It never starts by itself.
+// "Start my free week" (the weekly popup, src/pages/TrialPopup.jsx, or the
+// prizes box on /rewards; users.trial_started_at). It never starts by itself.
 export const TRIAL_DAYS = 7;
 
 // Yearly = pay for 8 months, get 12.
@@ -56,7 +57,7 @@ export const yearly = (plan) => Math.round(plan.monthly * YEARLY_MONTHS * 100) /
 export const price = (n) => (n ? `$${n.toFixed(2)}` : "Free");
 
 // Pages that stay free. Every other app page is part of a paid plan.
-const FREE = ["/home", "/quran", "/hadith", "/duas", "/settings", "/profile", "/help", "/plan", "/install", "/learn", "/worship", "/together", "/bookmarks"];
+const FREE = ["/home", "/quran", "/hadith", "/duas", "/settings", "/profile", "/help", "/rewards", "/install", "/learn", "/worship", "/together", "/bookmarks"];
 
 // Which plan a page belongs to: "free", "plus", "family" or "teacher".
 export function planFor(path) {
@@ -76,9 +77,18 @@ export function trialDaysLeft(user, now = Date.now()) {
   return Math.max(0, Math.ceil((start + TRIAL_DAYS * 864e5 - now) / 864e5));
 }
 
-// The plan someone has right now. No payments yet, so it's "trial" during
-// their first week and "free" after. (A paid plan will be read from the account.)
+// Days of Plus left from a claimed prize (users.plus_until), 0 if none.
+export function plusDaysLeft(user, now = Date.now()) {
+  const at = user?.plus_until;
+  if (!at) return 0;
+  const end = Date.parse(String(at).replace(" ", "T") + (String(at).endsWith("Z") ? "" : "Z"));
+  return end ? Math.max(0, Math.ceil((end - now) / 864e5)) : 0;
+}
+
+// The plan someone has right now. No payments yet: "plus" while a claimed prize
+// lasts, "trial" during their free week, "free" otherwise.
 export function userPlan(user) {
+  if (plusDaysLeft(user) > 0) return "plus";
   return trialDaysLeft(user) > 0 ? "trial" : "free";
 }
 

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import SurprisePlayer, { primeAudio, untilNext } from "./Player.jsx";
 import { VIDEOS, todaysIndex } from "./videos.js";
+import { TRIAL_ALL_UNLOCKED } from "../plans.js";
 import "./surprise.css";
 
 function useTick(ms = 30000) {
@@ -26,7 +27,7 @@ export function SurpriseCard() {
     return () => { document.body.style.overflow = prev; };
   }, [open]);
   return (
-    <>
+    <div className="sv-wrap">
       <button type="button" className="sv-card anim-up" onClick={() => { primeAudio(); setOpen(true); }}>
         <span className="sv-thumb" aria-hidden="true">
           <span className="sv-ribbon v" /><span className="sv-ribbon h" />
@@ -45,7 +46,9 @@ export function SurpriseCard() {
         </div>,
         document.body,
       )}
-    </>
+      {/* While everything is unlocked, every video is open, not just today's. */}
+      {TRIAL_ALL_UNLOCKED && <Link className="sv-all" to="/surprise">🎬 Watch all {VIDEOS.length} surprise videos →</Link>}
+    </div>
   );
 }
 

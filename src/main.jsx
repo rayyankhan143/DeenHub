@@ -27,6 +27,7 @@ import { AuthProvider } from "./state/auth.jsx";
 import "./styles.css";
 import "./polish.css";
 import "./premium.css";
+import "./pages/prizes.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
