@@ -1,0 +1,14 @@
+{
+  // The OLD address (deenhub.rayyanuzairkhan.workers.dev).
+  // The app now lives on the Worker "deennest" (see ../wrangler.jsonc).
+  // In Cloudflare, the old Worker "deenhub" builds from this folder
+  // (Settings > Build > Root directory = redirect), so it only forwards
+  // visitors to the new address. No database, no cron, no app files here.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "deenhub",
+  "compatibility_date": "2026-11-01",
+  "main": "index.js",
+  "workers_dev": true,
+  // Remove the old every-minute prayer push, the new Worker sends those now
+  "triggers": { "crons": [] }
+}

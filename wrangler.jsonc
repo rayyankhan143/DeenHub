@@ -1,10 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "deenhub",
+  "name": "deennest",
   "compatibility_date": "2026-11-01",
   // Small Worker script for the /api/... routes (everything else is the app in dist/)
   "main": "worker/index.js",
-  // Production site: deenhub.<your-subdomain>.workers.dev
+  // Production site: deennest.<your-subdomain>.workers.dev (the old deenhub address redirects here, see redirect/)
   "workers_dev": true,
   // Preview links for test builds from other branches
   "preview_urls": true,
