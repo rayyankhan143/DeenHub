@@ -95,7 +95,7 @@ export function useAuth() {
 function Splash() {
   return (
     <div className="splash" aria-busy="true" aria-label="Loading">
-      <img src="/icon.svg" alt="" width="56" height="56" />
+      <img src="/logo-mark.png" alt="" width="56" height="56" />
     </div>
   );
 }

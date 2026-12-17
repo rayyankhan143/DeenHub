@@ -4,6 +4,7 @@ import { api } from "./api.js";
 import "./arena.css";
 import { BRAND } from "../brand.js";
 import PageHero from "../components/PageHero.jsx";
+import certLogo from "./certLogo.js";
 
 // Certificate Vault: every certificate the user has earned. Each one is drawn
 // as an A4 landscape picture (SVG), so it looks the same on screen, when
@@ -119,6 +120,7 @@ export function CertificateArt({ cert, name }) {
       ))}
 
       {/* Header */}
+      <image href={certLogo} x={W / 2 - 18} y="52" width="36" height="36" />
       <text x={W / 2} y="118" textAnchor="middle" fontFamily="Amiri, 'Amiri Quran', 'Traditional Arabic', serif" fontSize="30" fill={emerald}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</text>
       <text x={W / 2} y="160" textAnchor="middle" fontFamily="'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif" fontSize="15" fontWeight="800" letterSpacing="6" fill={g1}>{BRAND.toUpperCase()} · {k.sub.toUpperCase()}</text>
       <text x={W / 2} y="222" textAnchor="middle" fontFamily="Fraunces, Georgia, 'Times New Roman', serif" fontSize="50" fontWeight="600" fill={ink}>{k.head}</text>
