@@ -7,8 +7,8 @@ import ContactForm from "../desk/ContactForm.jsx";
 import { BRAND, BRAND_YEAR } from "../brand.js";
 import { StoriesShowcase, SurpriseShowcase, WorshipShowcase } from "./LandingShowcase.jsx";
 import { PROPHETS } from "../stories/prophets.js";
-import { InAppNotice, InstallBanner, InstallSteps, ShareAppButton } from "../install/Install.jsx";
-import { useInstall } from "../install/install.js";
+import { InAppNotice, InstallSteps, ShareAppButton } from "../install/Install.jsx";
+import { chromeIntentUrl, inAppBrowser, useInstall } from "../install/install.js";
 import "../install/install.css";
 
 const LIVE_STORIES = PROPHETS.filter((p) => p.live).length;
@@ -240,15 +240,99 @@ const FAQ = [
 ];
 
 // The public front page. Visitors see only this until they log in or sign up.
-// "Get the app" in the top bar: installs straight away where the browser
-// allows it (Android, Chrome/Edge on computers), otherwise jumps to the steps.
-function InstallNavButton() {
+// The landing page's main action: "Download the app".
+// Android (Chrome etc.): opens the real install box. Inside WhatsApp's own
+// browser on Android: reopens the page in Chrome. iPhone and computers: a
+// sheet with the steps for that device. Already installed: opens the app.
+const DownloadCtx = { open: () => {} };
+
+function useDownload() {
   const ins = useInstall();
+  const go = () => {
+    if (ins.installed) { window.location.href = "/home"; return; }
+    if (ins.platform === "android" && inAppBrowser()) { window.location.href = chromeIntentUrl(); return; }
+    if (ins.canPrompt) { ins.prompt(); return; }
+    DownloadCtx.open();
+  };
+  return { ins, go };
+}
+
+const DlGlyph = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 3v12M7 10l5 5 5-5" /><path d="M5 20h14" />
+  </svg>
+);
+
+function DownloadButton({ className = "", sub = true, label = "Download the app" }) {
+  const { ins, go } = useDownload();
+  if (ins.installed) return <Link to="/home" className={"btn btn-gold lp-dl " + className}><DlGlyph /><span className="lp-dl-text"><b>Open {BRAND}</b></span></Link>;
+  return (
+    <button type="button" className={"btn btn-gold lp-dl " + className} onClick={go}>
+      <DlGlyph />
+      <span className="lp-dl-text">
+        <b>{label}</b>
+        {sub && <small>Free · Android &amp; iPhone · no app store</small>}
+      </span>
+    </button>
+  );
+}
+
+// "Get the app" in the top bar.
+function InstallNavButton() {
+  const { ins, go } = useDownload();
   if (ins.installed) return null;
-  if (ins.canPrompt) {
-    return <button type="button" className="btn btn-ghost lp-install-btn" onClick={() => ins.prompt()}><span aria-hidden="true">📲</span><span className="lp-hide-xs">Get the app</span></button>;
-  }
-  return <a href="#install" className="btn btn-ghost lp-install-btn" aria-label="Get the app"><span aria-hidden="true">📲</span><span className="lp-hide-xs">Get the app</span></a>;
+  return <button type="button" className="btn btn-ghost lp-install-btn" onClick={go}><DlGlyph /><span className="lp-hide-xs">Download</span></button>;
+}
+
+// The steps sheet (iPhone, computers, or when the browser can't install by itself).
+function DownloadSheet() {
+  const [open, setOpen] = useState(false);
+  const ins = useInstall();
+  useEffect(() => { DownloadCtx.open = () => setOpen(true); return () => { DownloadCtx.open = () => {}; }; }, []);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [open]);
+  if (!open) return null;
+  const ios = ins.platform.startsWith("ios");
+  return (
+    <div className="lp-sheet-wrap" onClick={() => setOpen(false)}>
+      <div className="lp-sheet card" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="in-x lp-sheet-x" aria-label="Close" onClick={() => setOpen(false)}>×</button>
+        <div className="lp-sheet-head">
+          <img src="/icon-192.png" alt="" width="56" height="56" />
+          <div>
+            <h2 id="sheet-title">Download {BRAND}</h2>
+            <p className="muted small">{ios ? "On iPhone it takes 3 taps, about 10 seconds." : "It takes about 10 seconds."}</p>
+          </div>
+        </div>
+        <InAppNotice />
+        <InstallSteps platform={ins.platform} />
+      </div>
+    </div>
+  );
+}
+
+// Sticky "Download" bar at the bottom on phones, once the hero button has scrolled away.
+function StickyDownload() {
+  const { ins } = useDownload();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const on = () => setShow(window.scrollY > 520);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  if (ins.installed) return null;
+  return (
+    <aside className={"lp-sticky" + (show ? " on" : "")} aria-label={`Download ${BRAND}`} aria-hidden={!show}>
+      <img src="/icon-192.png" alt="" width="40" height="40" />
+      <div className="lp-sticky-text"><b>{BRAND} app</b><small>Free · works offline</small></div>
+      <DownloadButton sub={false} label="Download" className="lp-sticky-btn" />
+    </aside>
+  );
 }
 
 // Install DeenHub without an account: one-tap install where possible, plus
@@ -264,10 +348,8 @@ function InstallSection() {
           <p className="muted">No app store and no account needed to install. Its own icon, full screen, quick to open, and the Quran keeps working without internet.</p>
           {ins.installed ? (
             <p className="lp-install-done">✓ {BRAND} is installed on this device.</p>
-          ) : ins.canPrompt ? (
-            <button type="button" className="btn btn-gold lp-btn-lg" onClick={() => ins.prompt()}>📲 Install the app</button>
           ) : (
-            <p className="small muted">Follow the steps for your device. It takes about 10 seconds.</p>
+            <DownloadButton className="lp-dl-xl" />
           )}
           <ul className="lp-install-perks">
             <li>✓ Free, no sign-up to install</li><li>✓ Updates by itself</li><li>✓ Prayer alerts on your phone</li>
@@ -332,8 +414,8 @@ export default function Landing() {
               Quran with recitation, authentic Hadith, animated Stories of the Prophets, a new surprise video every day, competitions, duas, prayer times and an Islamic academy. All in one calm, beautiful app.
             </p>
             <div className="lp-cta">
-              <Link to="/signup" className="btn btn-gold lp-btn-lg">Start free <span aria-hidden="true">→</span></Link>
-              <a href="#features" className="btn lp-btn-glass lp-btn-lg">See what’s inside</a>
+              <DownloadButton className="lp-dl-xl lp-dl-glow" />
+              <Link to="/signup" className="btn lp-btn-glass lp-btn-lg">Start free in the browser <span aria-hidden="true">→</span></Link>
             </div>
             <ul className="lp-trust">
               <li>✓ 114 surahs with audio</li>
@@ -487,17 +569,21 @@ export default function Landing() {
           <p className="arabic lp-final-ar" lang="ar">رَبِّ زِدْنِى عِلْمًا</p>
           <p className="lp-final-tr">“My Lord, increase me in knowledge.” · Ta-Ha 20:114</p>
           <h2 id="final-title">Begin today. It’s free.</h2>
-          <Link to="/signup" className="btn btn-gold lp-btn-lg">Create your account <span aria-hidden="true">→</span></Link>
+          <div className="lp-final-cta">
+            <DownloadButton className="lp-dl-xl" />
+            <Link to="/signup" className="btn lp-btn-glass lp-btn-lg">Create your account <span aria-hidden="true">→</span></Link>
+          </div>
         </div>
       </section>
 
-      <InstallBanner landing />
+      <StickyDownload />
+      <DownloadSheet />
 
       <footer className="lp-foot">
         <div className="lp-foot-inner">
           <div><Logo /><p className="muted small">Everything for your Deen, in one place.</p></div>
           <nav aria-label="Footer">
-            <a href="#features">Features</a><a href="#stories">Stories</a><a href="#surprise">Daily video</a><a href="#academy">Academy</a><a href="#schools">For schools</a><a href="#install">Get the app</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+            <a href="#features">Features</a><a href="#stories">Stories</a><a href="#surprise">Daily video</a><a href="#academy">Academy</a><a href="#schools">For schools</a><a href="#install">Download the app</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
           </nav>
           <p className="muted small">© {BRAND_YEAR} {BRAND} · Quran data from quran.com</p>
         </div>
