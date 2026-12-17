@@ -24,7 +24,7 @@ export function Reveal({ items }) {
       {items.map(([front, back], i) => (
         <button key={i} type="button" className={`ia-rcard ${open[i] ? "open" : ""}`} aria-expanded={!!open[i]}
           onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}>
-          <span className="ia-rfront" dir="auto">{front}</span>
+          <span className={`ia-rfront ${/[\u0600-\u06ff]/.test(front) ? "arabic ia-rfront-ar" : ""}`} dir="auto">{front}</span>
           {open[i] ? <span className="ia-rback" dir="auto">{back}</span> : <span className="ia-rhint">Tap to reveal</span>}
         </button>
       ))}
@@ -74,7 +74,7 @@ export function Sort({ v }) {
           const ok = p === it.bin;
           return (
             <li key={it.i} className={p === undefined ? "" : ok ? "right" : "wrong"}>
-              <span className="ia-sort-text" dir="auto">{it.text}</span>
+              <span className={`ia-sort-text ${/^[\u0600-\u06ff]/.test(it.text) ? "arabic ia-sort-ar" : ""}`} dir="auto">{it.text}</span>
               {p === undefined ? (
                 <span className="ia-bins">
                   {v.bins.map((b, bi) => (
