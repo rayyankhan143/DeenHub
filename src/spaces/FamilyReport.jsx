@@ -182,17 +182,32 @@ export default function FamilyReport({ run, busy }) {
 
 function Cheer({ child, run, busy }) {
   const [text, setText] = useState("");
-  const send = async (t, kind = "cheer") => { if (await run("/api/family/cheer", { child_id: child.id, text: t, kind }, `Sent to ${child.name} ✓`)) setText(""); };
+  // Which button was just sent ("own" = the Send box), shown as "Sent ✓" for a few seconds.
+  const [sent, setSent] = useState(null);
+  const [failed, setFailed] = useState("");
+  const send = async (t, kind = "cheer", key = t) => {
+    if (sent) return;
+    setFailed("");
+    if (await run("/api/family/cheer", { child_id: child.id, text: t, kind }, `Sent to ${child.name} ✓`)) {
+      setText(""); setSent(key);
+      setTimeout(() => setSent(null), 3500);
+    } else setFailed("Couldn't send. Please try again.");
+  };
+  const chip = (t, kind, label) => {
+    const done = sent === t;
+    return <button key={t} type="button" className={"chip" + (done ? " chip-sent" : "")} disabled={busy || !!sent} onClick={() => send(t, kind)}>{done ? `✓ Sent to ${child.name}` : label}</button>;
+  };
   return (
     <div className="fr-cheer-box">
       <h3 className="sp-h3">💚 Encourage {child.name}</h3>
-      <p className="small muted">It arrives in their 🔔 bell.</p>
-      <div className="fr-cheer">{PRAISE.map((t) => <button key={t} type="button" className="chip" disabled={busy} onClick={() => send(t)}>{t}</button>)}</div>
-      <div className="fr-cheer">{NUDGE.map((t) => <button key={t} type="button" className="chip" disabled={busy} onClick={() => send(t, "nudge")}>🔔 {t}</button>)}</div>
-      <form className="fr-cheer-row" onSubmit={(e) => { e.preventDefault(); if (text.trim()) send(text.trim()); }}>
+      <p className="small muted">It arrives in their Inbox.</p>
+      <div className="fr-cheer">{PRAISE.map((t) => chip(t, "cheer", t))}</div>
+      <div className="fr-cheer">{NUDGE.map((t) => chip(t, "nudge", `🔔 ${t}`))}</div>
+      <form className="fr-cheer-row" onSubmit={(e) => { e.preventDefault(); if (text.trim()) send(text.trim(), "cheer", "own"); }}>
         <input value={text} maxLength={200} placeholder="Or write your own…" aria-label={`Message to ${child.name}`} onChange={(e) => setText(e.target.value)} />
-        <button className="btn btn-primary btn-sm" disabled={busy || !text.trim()}>Send</button>
+        <button className={"btn btn-primary btn-sm" + (sent === "own" ? " chip-sent" : "")} disabled={busy || !!sent || !text.trim()}>{sent === "own" ? "Sent ✓" : busy ? "Sending…" : "Send"}</button>
       </form>
+      <p className="small" role="status" aria-live="polite">{sent ? `✓ Sent. ${child.name} will see it in their Inbox.` : failed}</p>
     </div>
   );
 }

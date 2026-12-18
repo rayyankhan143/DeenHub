@@ -257,3 +257,5 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 .plan-pick { font: inherit; padding: 4px 6px; border-radius: 8px; }
 .plan-badge.plan-admin { background: color-mix(in srgb, #c0392b 14%, transparent); color: #b03a2e; border-color: color-mix(in srgb, #c0392b 30%, transparent); }
 .plan-badge.plan-free { background: transparent; color: var(--muted, inherit); border-color: var(--line); }
+/* Family "Encourage" buttons: a clear sent state */
+.chip.chip-sent, .btn.chip-sent { background: var(--accent); color: var(--accent-fg, #fff); border-color: transparent; opacity: 1; }
