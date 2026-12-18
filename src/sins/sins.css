@@ -42,3 +42,14 @@
 .sn-tumble { animation: sn-tumble 1.1s cubic-bezier(.5, 0, .7, 1) both; transform-box: fill-box; transform-origin: center; }
 @keyframes sn-tumble { to { transform: translate(var(--tx), var(--ty)) rotate(var(--r)); } }
 @media (prefers-reduced-motion: reduce) { .sn-bounce, .sn-spin, .sn-circle, .sn-flap, .sn-dot { animation: none; } }
+/* people (src/sins/People.jsx) */
+.sn-legA, .sn-legB { animation: sn-leg .62s ease-in-out infinite alternate; transform-box: view-box; }
+.sn-legB { animation-direction: alternate-reverse; }
+@keyframes sn-leg { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+.sn-breathe { animation: sn-breathe 3.4s ease-in-out infinite; transform-origin: 0 0; }
+@keyframes sn-breathe { 50% { transform: scaleY(1.012); } }
+.sn-talk { animation: sn-talk 1.6s ease-in-out infinite; }
+@keyframes sn-talk { 50% { transform: rotate(-14deg); } }
+.sn-skirt { animation: sn-skirt .62s ease-in-out infinite alternate; transform-origin: 0 -150px; }
+@keyframes sn-skirt { to { transform: skewX(4deg); } }
+@media (prefers-reduced-motion: reduce) { .sn-legA, .sn-legB, .sn-breathe, .sn-talk, .sn-skirt { animation: none; } }

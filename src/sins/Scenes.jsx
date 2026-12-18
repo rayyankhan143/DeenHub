@@ -2,9 +2,12 @@
 // it is (at), who is there (cast), what things (props) and a few effects (fx);
 // this file draws that with the Surprise drawing kit (src/surprise/Kit.jsx).
 // People have a soft light where the face would be, as everywhere in the app.
-import { Glow, Ground, Moon, Mv, Particles, Person, Rays, Sky, Stars, Sun, Town, W, H } from "../surprise/Kit.jsx";
+import { Glow, Ground, Moon, Mv, Particles, Rays, Sky, Stars, Sun, Town, W, H } from "../surprise/Kit.jsx";
+import { Figure } from "./People.jsx";
 
 const FLOOR = 820;
+// People are drawn a little larger than the old robed figures, so the camera feels closer.
+const FIG = 1.28;
 
 // Everyone keeps the same colours in every shot.
 const WHO = {
@@ -229,6 +232,23 @@ const FX_OVER = {
   sparkle: () => <Particles n={40} seed={81} color="#ffe6b0" cls="a-rise" r1={4} />,
 };
 
+// Light and depth for the rooms: a beam from the window with dust in it, warm
+// lamp spill, and a soft vignette, drawn over the people so they sit in the room.
+const INDOOR = new Set(["living", "kitchen", "bedroom", "classroom", "shop"]);
+const BEAM = { living: [980, 200, 260], kitchen: [640, 180, 300], bedroom: [980, 180, 260], classroom: [1500, 120, 160], shop: [1300, 80, 200] };
+function Light({ at }) {
+  const [x, y, w] = BEAM[at];
+  const night = at === "bedroom";
+  return (
+    <g style={{ pointerEvents: "none" }}>
+      <path d={`M${x} ${y} L${x + w} ${y} L${x + w - 380} ${FLOOR + 60} L${x - 520} ${FLOOR + 60} Z`} fill={night ? "#9fb6ff" : "#fff3c8"} opacity={night ? 0.07 : 0.16} filter="url(#sv-blur)" />
+      <Particles n={22} seed={x} color={night ? "#cfd9ff" : "#fff6dc"} cls="a-drift" r0={1} r1={2.2} y0={y} y1={FLOOR} />
+      <rect x="-300" y="-300" width={W + 600} height={H + 600} fill="url(#sv-vig)" opacity=".75" />
+      <rect x="-300" y={FLOOR - 40} width={W + 600} height="140" fill="#000" opacity=".06" />
+    </g>
+  );
+}
+
 export function renderSinShot(shot) {
   const place = (PLACES[shot.at] || PLACES.glow)();
   const fx = shot.fx || [];
@@ -246,9 +266,10 @@ export function renderSinShot(shot) {
       })}
       {(shot.cast || []).map((c, i) => {
         const base = WHO[c.k] || WHO.boy;
-        const el = <Person x={c.x} y={floor} {...base} s={c.s || base.s} pose={c.pose || "stand"} arms={c.arms} flip={c.flip} walk={c.walk} />;
+        const el = <Figure who={c.k} x={c.x} y={floor} s={FIG * (c.s ? c.s / base.s : 1)} pose={c.pose || "stand"} arms={c.arms} flip={c.flip} walk={c.walk} glasses={c.glasses} sad={has("rain") && !c.walk} />;
         return c.to != null ? <Mv key={i} tx={c.to - c.x}>{el}</Mv> : <g key={i}>{el}</g>;
       })}
+      {INDOOR.has(shot.at) && <Light at={shot.at} />}
       {fx.filter((f) => typeof f === "object").map((f, i) => (f.think ? <Think key={i} x={f.x} y={f.y} icon={f.think} /> : <Speak key={i} x={f.x} y={f.y} />))}
       {fx.filter((f) => typeof f === "string" && FX_OVER[f]).map((f) => <g key={f}>{FX_OVER[f]()}</g>)}
     </>

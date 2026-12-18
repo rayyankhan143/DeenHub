@@ -17,7 +17,7 @@
 //   at     the place: living | kitchen | bedroom | classroom | yard | shop |
 //          street | mosque | garden | night | glow
 //   cam    in | out | left | right | up | down | still
-//   cast   people: P(who, x, { to, pose, flip, walk, s }) who = boy | girl |
+//   cast   people: P(who, x, { to, pose, arms, flip, walk, s, glasses }) who = boy | girl |
 //          boy2 | girl2 | mum | dad | teacher | grandpa | shopkeeper
 //   props  things: O(what, x, y, { to, s, fall })
 //   fx     "rain" | "glow" | "hearts" | "sparkle" | "shake" | "stars" |
@@ -162,15 +162,15 @@ export const SIN_VIDEOS = [
     sources: ["Quran 49:11", "Sahih al-Bukhari 10"],
     talk: ["Is it still bullying if you only laugh and don't say anything?", "What can you do when you see someone being teased?"],
     shots: [
-      { at: "yard", cam: "right", say: "A new boy joined the school. He wore very big, very round glasses.", cast: [P("boy2", 520, { to: 760, walk: true })] },
-      { at: "yard", cam: "in", say: "Some boys pointed and laughed: Four eyes! Owl face! Hamza laughed too, louder than anyone.", cast: [P("boy", 1000, { arms: "raise", flip: true }), P("boy", 1180, { flip: true, s: 0.66 }), P("boy2", 620)], fx: [S(1000, 520)] },
-      { at: "yard", cam: "still", say: "The new boy sat alone by the wall, holding his glasses in his hands.", cast: [P("boy2", 760, { pose: "sit" })], fx: ["rain"] },
+      { at: "yard", cam: "right", say: "A new boy joined the school. He wore very big, very round glasses.", cast: [P("boy2", 520, { to: 760, walk: true, glasses: true })] },
+      { at: "yard", cam: "in", say: "Some boys pointed and laughed: Four eyes! Owl face! Hamza laughed too, louder than anyone.", cast: [P("boy", 1000, { arms: "raise", flip: true }), P("boy", 1180, { flip: true, s: 0.66 }), P("boy2", 620, { glasses: true })], fx: [S(1000, 520)] },
+      { at: "yard", cam: "still", say: "The new boy sat alone by the wall, holding his glasses in his hands.", cast: [P("boy2", 760, { pose: "sit", glasses: true })], fx: ["rain"] },
       { at: "classroom", cam: "in", say: "The teacher saw it all. Hamza, come and sit with me for a moment.", cast: [P("teacher", 1000, { flip: true, pose: "sit" }), P("boy", 760)], fx: [S(1000, 560)] },
       { at: "glow", say: "Allah says, do not let any people mock others. Perhaps they are better than them.", ar: { ayat: ["49:11"], ref: "Surah al-Hujurat 49:11" } },
       { at: "glow", say: "And the Prophet ﷺ said:", ar: { text: "الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ", en: "A Muslim is the one from whose tongue and hand the Muslims are safe.", ref: "Sahih al-Bukhari 10" } },
       { at: "classroom", cam: "still", say: "The teacher said: your break time tomorrow is with me. And you'll think about how to put this right.", cast: [P("teacher", 1000, { flip: true }), P("boy", 760, { pose: "cover" })] },
-      { at: "yard", cam: "in", say: "Next day, Hamza walked up to the new boy. I'm sorry I laughed at you. I'm Hamza. Want to play football?", cast: [P("boy", 600, { to: 720, walk: true, arms: "give" }), P("boy2", 960, { flip: true })], props: [O("ball", 840, 800)], fx: [S(720, 560)] },
-      { at: "yard", cam: "out", say: "His name was Yahya, and he was the best goalkeeper in the school. Those big glasses saw every ball.", cast: [P("boy", 600, { arms: "raise" }), P("boy2", 1000, { arms: "raise", flip: true })], props: [O("ball", 800, 600)], fx: ["sparkle", "hearts"] },
+      { at: "yard", cam: "in", say: "Next day, Hamza walked up to the new boy. I'm sorry I laughed at you. I'm Hamza. Want to play football?", cast: [P("boy", 600, { to: 720, walk: true, arms: "give" }), P("boy2", 960, { flip: true, glasses: true })], props: [O("ball", 840, 800)], fx: [S(720, 560)] },
+      { at: "yard", cam: "out", say: "His name was Yahya, and he was the best goalkeeper in the school. Those big glasses saw every ball.", cast: [P("boy", 600, { arms: "raise" }), P("boy2", 1000, { arms: "raise", flip: true, glasses: true })], props: [O("ball", 800, 600)], fx: ["sparkle", "hearts"] },
     ],
   },
   {
