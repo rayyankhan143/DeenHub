@@ -7,7 +7,8 @@ import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import SurprisePlayer, { primeAudio } from "../surprise/Player.jsx";
-import { MADE_UP, SIN_VIDEOS, SMALL_SINS, findSin, sinOpening } from "./lessons.js";
+import { MADE_UP, SIN_CHECKS, SIN_GIFT_GROUP, SIN_VIDEOS, SMALL_SINS, findSin, sinOpening } from "./lessons.js";
+import { GiftPopup, SIN_GROUPS, markSinChecked, sinsChecked } from "../gifts/Gifts.jsx";
 import { renderSinShot } from "./Scenes.jsx";
 import { useLoad } from "../spaces/bits.jsx";
 import { api } from "../compete/api.js";
@@ -70,8 +71,66 @@ function Talk({ item }) {
   );
 }
 
+// Two quick questions after a video. Both right = this video counts toward
+// the next gift (every SIN_GIFT_GROUP videos unwrap one gift video).
+const mix = (arr, seed) => arr.map((a, i) => [a, (i * 7 + seed * 13) % 11]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
+function QuickCheck({ video }) {
+  const qs = SIN_CHECKS[video.id] || [];
+  const [picked, setPicked] = useState({});
+  const [already] = useState(() => sinsChecked().has(video.id));
+  const [gift, setGift] = useState(null);
+  const [done, setDone] = useState(already);
+  if (!qs.length) return null;
+  const pick = (qi, a) => {
+    if (picked[qi] === qs[qi][1][0]) return;
+    const next = { ...picked, [qi]: a };
+    setPicked(next);
+    if (!done && qs.every((q, i) => next[i] === q[1][0])) {
+      setDone(true);
+      const g = markSinChecked(video.id);
+      if (g) setGift(g);
+    }
+  };
+  return (
+    <div className="card sn-check">
+      <b>❓ Two quick questions {done ? "✓" : ""}</b>
+      {already && <p className="small muted">You've answered these before. Well done!</p>}
+      {qs.map(([q, answers], qi) => (
+        <div key={q} className="q">
+          <span>{qi + 1}. {q}</span>
+          <div className="opts">
+            {mix(answers, qi + video.id.length).map((a) => {
+              const chosen = picked[qi] === a;
+              const cls = chosen ? (a === answers[0] ? "right" : "wrong") : "";
+              return <button type="button" key={a} className={cls} onClick={() => pick(qi, a)}>{a}{chosen ? (a === answers[0] ? " ✓" : " ✗ try again") : ""}</button>;
+            })}
+          </div>
+        </div>
+      ))}
+      {done && !already && !gift && <p className="small">✓ Counted toward your next gift video. 🎁</p>}
+      {gift && <GiftPopup id={gift} onClose={() => setGift(null)} />}
+    </div>
+  );
+}
+
+// "2 of 4 done toward your next gift" strip for the Sins page.
+function GiftProgress() {
+  const checked = sinsChecked();
+  const g = SIN_GROUPS.find((x) => !x.ids.every((id) => checked.has(id)));
+  const got = SIN_GROUPS.filter((x) => x.ids.every((id) => checked.has(id))).length;
+  if (!g) return <p className="gift-strip"><span>🎁</span><span>You unwrapped all {SIN_GROUPS.length} Sins gifts! <Link to="/gifts">Watch them again →</Link></span></p>;
+  const n = g.ids.filter((id) => checked.has(id)).length;
+  const names = g.ids.map((id) => SIN_VIDEOS.find((v) => v.id === id)?.sin).join(", ");
+  return (
+    <p className="gift-strip"><span>🎁</span><span>
+      <b>{n} of {SIN_GIFT_GROUP}</b> done toward your next gift video ({names}). Watch each one and answer its 2 questions.
+      {got > 0 && <> <Link to="/gifts">Your gifts ({got}) →</Link></>}
+    </span></p>
+  );
+}
+
 function VideoLesson({ video }) {
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(() => seenList().includes(video.id));
   return (
     <div className="sn-lesson">
       <SurprisePlayer
@@ -87,6 +146,7 @@ function VideoLesson({ video }) {
         onEnd={() => { setDone(true); markDone(video.id); }}
       />
       {done && <p className="sn-done">✓ Watched. Well done for learning this!</p>}
+      {done ? <QuickCheck video={video} /> : <p className="small muted">🎁 Watch to the end, then answer 2 quick questions to count toward a gift video.</p>}
       <Talk item={video} />
       <ShareBox item={video} />
     </div>
@@ -137,6 +197,7 @@ export default function Sins() {
       <p className="sn-note card">🧡 These are <b>made-up stories written with AI</b>. The people in them are invented; the Quran and hadith in them are real, with their references. Every story ends with saying sorry, fixing it and Allah's forgiveness, so children learn without being scared.</p>
 
       <h2 className="sec-title">The big ones · animated videos</h2>
+      <GiftProgress />
       <div className="sn-grid">
         {SIN_VIDEOS.map((v, i) => (
           <div key={v.id} className="card sn-card anim-up" style={{ "--d": `${i * 30}ms` }}>
@@ -146,7 +207,7 @@ export default function Sins() {
             <div>
               <small className="sn-kicker">{v.sin}{seen.has(v.id) ? " · watched ✓" : ""}</small>
               <b>{v.title}</b>
-              <Link className="small" to={`/sins/${v.id}`}>Open, talk questions and share →</Link>
+              <Link className="small" to={`/sins/${v.id}`}>{sinsChecked().has(v.id) ? "Questions done ✓ · talk and share →" : "Open, 2 questions, talk and share →"}</Link>
             </div>
           </div>
         ))}
@@ -166,7 +227,7 @@ export default function Sins() {
         <div className="sv-overlay" role="dialog" aria-modal="true" aria-label={open.title} onClick={(e) => e.target === e.currentTarget && setOpen(null)}>
           <SurprisePlayer video={open} autoplay kicker="Sins lesson" opening={sinOpening} renderShot={renderSinShot} seenKey="deenhub_sins_last"
             note={`${MADE_UP}: the people and events are invented; only the Quran and hadith are real.`}
-            endNote={<p className="next">{MADE_UP}. <Link to={`/sins/${open.id}`} onClick={() => setOpen(null)} style={{ color: "#f3d58e" }}>Talk questions and sharing →</Link></p>}
+            endNote={<p className="next">{MADE_UP}. <Link to={`/sins/${open.id}`} onClick={() => setOpen(null)} style={{ color: "#f3d58e" }}>Answer 2 quick questions for your gift 🎁 →</Link></p>}
             onEnd={() => markDone(open.id)} onClose={() => setOpen(null)} />
         </div>,
         document.body,

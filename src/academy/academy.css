@@ -216,3 +216,16 @@
 }
 .ia-rfront-ar { font-size: 1.35rem; line-height: 1.9; font-weight: 400; }
 .ia-sort-ar { font-size: 1.3rem; font-weight: 400; }
+
+/* Units (Dec 2026): lessons grouped in units, each ending with a gift exam */
+.ac-unit { display: grid; gap: 10px; margin: 0 0 22px; }
+.ac-unit-title { margin: 6px 0 0; font-size: 1.1rem; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ac-unit-title span { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+.ac-unit-title em { font-style: normal; color: var(--accent); }
+.ac-unit.locked .ac-lessons { opacity: .6; }
+.ac-lesson.locked { cursor: default; }
+.ac-lesson.locked:hover { transform: none; border-color: var(--line); }
+.ac-unit-exam { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1px solid rgba(224, 184, 90, .6); background: linear-gradient(90deg, rgba(179, 36, 58, .08), rgba(224, 184, 90, .14)); }
+.ac-unit-exam > div { flex: 1; display: grid; gap: 2px; }
+.ac-unit-exam.locked { opacity: .7; }
+.ac-gift-ico { font-size: 1.8rem; }

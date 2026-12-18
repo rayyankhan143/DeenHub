@@ -6,6 +6,8 @@ on:
     paths:
       - "src/stories/**"
       - "src/surprise/videos.js"
+      - "src/surprise/videosMore.js"
+      - "src/gifts/gifts.js"
       - "src/sins/lessons.js"
       - "scripts/narration*"
       - ".github/workflows/narration.yml"

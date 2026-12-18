@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PROPHETS } from "../stories/prophets.js";
-import { COURSES } from "../academy/courses.js";
+import { COURSES, UNITS } from "../academy/courses.js";
 import { Loading, useLoad } from "./bits.jsx";
 
 const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
@@ -29,11 +29,12 @@ export function refName(kind, ref) {
     const c = COURSES.find((x) => x.id === a);
     return c?.lessons.find((l) => l.id === b)?.title || `${c?.title || a} lesson`;
   }
+  if (kind === "academy-unit") { const u = (UNITS[a] || []).find((x) => x.id === b); return `${COURSES.find((x) => x.id === a)?.title || a}: unit exam${u ? `, ${u.title}` : ""}`; }
   if (kind === "academy-exam") return `${COURSES.find((x) => x.id === a)?.title || a}: final exam`;
   if (kind === "course") return "Course final quiz";
   return ref;
 }
-const KIND_ICON = { story: "📜", academy: "🎓", "academy-exam": "🏅", course: "📘" };
+const KIND_ICON = { story: "📜", academy: "🎓", "academy-exam": "🏅", "academy-unit": "🎁", course: "📘" };
 const dayLabel = (d) => new Date(d + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" });
 const mins = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
 

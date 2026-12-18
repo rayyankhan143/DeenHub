@@ -8,6 +8,7 @@
 import { readdirSync, writeFileSync, readFileSync, mkdirSync, unlinkSync } from "node:fs";
 import { VIDEOS, openingFor, respell } from "../src/surprise/videos.js";
 import { SIN_VIDEOS, sinOpening } from "../src/sins/lessons.js";
+import { GIFTS, giftOpening } from "../src/gifts/gifts.js";
 import { forSpeech, voiceKey, VOICE } from "../src/stories/script.js";
 
 const DIR = "public/surprise-voice";
@@ -18,8 +19,9 @@ if (mode === "list") {
   const lines = new Map();
   const en = (t) => { const spoken = forSpeech(respell(t)); if (spoken) lines.set(voiceKey(spoken), { text: spoken }); };
   // The Sins videos (src/sins/) use the same player and voice folder.
-  for (const v of [...VIDEOS, ...SIN_VIDEOS]) {
-    en(SIN_VIDEOS.includes(v) ? sinOpening(v) : openingFor(v));
+  // So do the Sins videos (src/sins/) and the Gift videos (src/gifts/).
+  for (const v of [...VIDEOS, ...SIN_VIDEOS, ...GIFTS]) {
+    en(SIN_VIDEOS.includes(v) ? sinOpening(v) : GIFTS.includes(v) ? giftOpening(v) : openingFor(v));
     for (const s of v.shots) {
       if (s.say) en(s.say);
       if (s.ar?.text) lines.set(voiceKey(`AR|${s.ar.text}`), { text: s.ar.text, ar: true });

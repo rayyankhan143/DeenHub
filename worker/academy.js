@@ -1,7 +1,7 @@
 // Academy: lesson quizzes, final exams (one try, then a retake must be approved
 // by an admin), and certificates. Course content lives in src/academy and is
 // shared with the app; scoring happens here so marks can't be faked.
-import { CERT_PCT, HIFZ, PASS_MARK, examQuestions, findCourse } from "../src/academy/courses.js";
+import { CERT_PCT, COURSE_GIFTS, COURSE_XP, HIFZ, PASS_MARK, UNIT_PASS_PCT, examQuestions, findCourse, unitQuestions, unitsOf } from "../src/academy/courses.js";
 
 export const ACADEMY_TABLES = [
   `CREATE TABLE IF NOT EXISTS academy_progress (
@@ -23,6 +23,18 @@ export const ACADEMY_TABLES = [
     taken_at TEXT DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, course)
   )`,
+  // Unit exams (retries allowed; the best pass is kept). Passing opens the
+  // next unit and that unit's Gift video.
+  `CREATE TABLE IF NOT EXISTS academy_units (
+    user_id INTEGER NOT NULL,
+    course TEXT NOT NULL,
+    unit TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    pct INTEGER NOT NULL,
+    passed_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, course, unit)
+  )`,
   `CREATE TABLE IF NOT EXISTS academy_retakes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
@@ -37,7 +49,7 @@ export const ACADEMY_TABLES = [
 
 const LESSON_XP = 10;
 const HIFZ_XP = 15;
-const EXAM_XP = 50;
+const EXAM_XP = COURSE_XP; // finishing a whole course
 
 export function academyRoutes({ json, readJson, currentUser, randomHex }) {
   async function needUser(request, env) {
@@ -49,16 +61,18 @@ export function academyRoutes({ json, readJson, currentUser, randomHex }) {
   async function progress(request, env) {
     const [user, err] = await needUser(request, env);
     if (err) return err;
-    const [p, e, r] = await env.DB.batch([
+    const [p, e, r, u] = await env.DB.batch([
       env.DB.prepare("SELECT course, lesson, score, total FROM academy_progress WHERE user_id = ?").bind(user.id),
       env.DB.prepare("SELECT course, score, total, pct, taken_at FROM academy_exams WHERE user_id = ?").bind(user.id),
       env.DB.prepare("SELECT course, status, created_at FROM academy_retakes WHERE user_id = ? ORDER BY id").bind(user.id),
+      env.DB.prepare("SELECT course, unit, score, total, pct, passed_at FROM academy_units WHERE user_id = ?").bind(user.id),
     ]);
-    const lessons = {}, exams = {}, retakes = {};
+    const lessons = {}, exams = {}, retakes = {}, units = {};
+    for (const row of u.results) (units[row.course] ||= {})[row.unit] = { score: row.score, total: row.total, pct: row.pct, passed_at: row.passed_at };
     for (const row of p.results) (lessons[row.course] ||= {})[row.lesson] = { score: row.score, total: row.total };
     for (const row of e.results) exams[row.course] = row;
     for (const row of r.results) retakes[row.course] = row.status; // latest wins
-    return json({ lessons, exams, retakes });
+    return json({ lessons, exams, retakes, units });
   }
 
   async function addXp(env, userId, xp) {
@@ -115,6 +129,9 @@ export function academyRoutes({ json, readJson, currentUser, randomHex }) {
     if (!course) return json({ error: "Course not found." }, 404);
     const done = await env.DB.prepare("SELECT COUNT(*) AS n FROM academy_progress WHERE user_id = ? AND course = ?").bind(user.id, course.id).first();
     if ((done?.n || 0) < course.lessons.length) return json({ error: "Pass every lesson quiz first, then the final exam opens." }, 403);
+    const unitRows = await env.DB.prepare("SELECT unit FROM academy_units WHERE user_id = ? AND course = ?").bind(user.id, course.id).all();
+    const unitsDone = new Set(unitRows.results.map((x) => x.unit));
+    if (!unitsOf(course.id).every((x) => unitsDone.has(x.id))) return json({ error: "Pass every unit exam first, then the final exam opens." }, 403);
     const qs = examQuestions(course);
     const answers = b.answers && typeof b.answers === "object" ? b.answers : {};
     const score = qs.filter((q) => answers[q.key] === q.answer).length;
@@ -133,7 +150,8 @@ export function academyRoutes({ json, readJson, currentUser, randomHex }) {
     if (pct >= CERT_PCT && !before) {
       xp = EXAM_XP;
       await addXp(env, user.id, xp);
-      if (course.certificate) {
+      {
+        // Every course now gives a certificate when it is finished.
         certificate = "DH-" + randomHex(5).toUpperCase();
         const day = new Date().toISOString().slice(0, 10);
         await env.DB.prepare("INSERT INTO certificates (user_id, kind, title, detail, rank, code) VALUES (?, 'academy', ?, ?, NULL, ?)")
@@ -142,7 +160,34 @@ export function academyRoutes({ json, readJson, currentUser, randomHex }) {
     }
     // Which questions were right, so the app can show the review.
     const correct = Object.fromEntries(qs.map((q) => [q.key, answers[q.key] === q.answer]));
-    return json({ score, total, pct, passed: pct >= CERT_PCT, certificate, xp, correct });
+    return json({ score, total, pct, passed: pct >= CERT_PCT, certificate, xp, correct, gift: pct >= CERT_PCT ? COURSE_GIFTS[course.id] || null : null });
+  }
+
+  // A unit exam: every lesson of the unit passed first; retries allowed.
+  async function unit(request, env) {
+    const [user, err] = await needUser(request, env);
+    if (err) return err;
+    const b = (await readJson(request)) || {};
+    const course = findCourse(String(b.course || ""));
+    const u = course && unitsOf(course.id).find((x) => x.id === b.unit);
+    if (!u) return json({ error: "Unit not found." }, 404);
+    const { results } = await env.DB.prepare("SELECT lesson FROM academy_progress WHERE user_id = ? AND course = ?").bind(user.id, course.id).all();
+    const done = new Set(results.map((x) => x.lesson));
+    if (!u.lessons.every((l) => done.has(l))) return json({ error: "Pass every lesson in this unit first, then its exam opens." }, 403);
+    const qs = unitQuestions(course, u.id);
+    const answers = b.answers && typeof b.answers === "object" ? b.answers : {};
+    const score = qs.filter((q) => answers[q.key] === q.answer).length;
+    const total = qs.length;
+    const pct = Math.round((score / total) * 100);
+    const passed = pct >= UNIT_PASS_PCT;
+    let first = false;
+    if (passed) {
+      const res = await env.DB.prepare("INSERT OR IGNORE INTO academy_units (user_id, course, unit, score, total, pct) VALUES (?, ?, ?, ?, ?, ?)").bind(user.id, course.id, u.id, score, total, pct).run();
+      first = !!res.meta?.changes;
+      if (!first) await env.DB.prepare("UPDATE academy_units SET score = ?, total = ?, pct = ? WHERE user_id = ? AND course = ? AND unit = ? AND pct < ?").bind(score, total, pct, user.id, course.id, u.id, pct).run();
+    }
+    const correct = Object.fromEntries(qs.map((q) => [q.key, answers[q.key] === q.answer]));
+    return json({ score, total, pct, passed, first, gift: passed ? u.gift : null, correct });
   }
 
   async function retake(request, env) {
@@ -200,6 +245,7 @@ export function academyRoutes({ json, readJson, currentUser, randomHex }) {
     "POST /api/academy/lesson": lesson,
     "POST /api/academy/memorized": memorized,
     "POST /api/academy/exam": exam,
+    "POST /api/academy/unit": unit,
     "POST /api/academy/retake": retake,
     "GET /api/admin/retakes": adminList,
     "POST /api/admin/retakes/decide": adminDecide,

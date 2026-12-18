@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Defs, W, H } from "./Kit.jsx";
 import { OPENING, SHOTS } from "./Shots.jsx";
+import { renderStage } from "./Stage.jsx";
 import { msToNext, openingFor, respell } from "./videos.js";
 import { ayahAudio, forSpeech, loadSource, voiceKey } from "../stories/script.js";
 import { setAmbience } from "../stories/Cinema.jsx";
@@ -40,7 +41,7 @@ export function untilNext() {
 
 // Also used by the Sins lessons (src/sins/), which pass their own opening line,
 // labels, end note and drawings (renderShot gives [camera, drawing] for a shot).
-export default function SurprisePlayer({ video, onClose, autoplay = false, opening = openingFor, kicker = "Today's Surprise", intro = "A one-minute surprise", endNote, note, renderShot, onEnd, seenKey = "deenhub_surprise_seen" }) {
+export default function SurprisePlayer({ video, onClose, autoplay = false, opening = openingFor, kicker = "Today's Surprise", intro = "A one-minute surprise", endNote, note, renderShot, onEnd, seenKey = "deenhub_surprise_seen", variant = "", badge = null, endLabel = "The lesson" }) {
   const steps = useMemo(() => [
     { opening: true, say: opening(video), art: "__opening", min: 4.5 },
     ...video.shots,
@@ -190,7 +191,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false, openi
   const inShot = shotKeyRef.current === `${i}:${take}` ? Math.max(0, elapsed - shotStartRef.current) : 0;
   // A shot is [camera, drawing]; a drawing can be a function of the time
   // into the shot (seconds) and the shot's length, for JavaScript motion.
-  const raw = (step.opening ? OPENING : (renderShot ? renderShot(step, inShot) : SHOTS[step.art])) || OPENING;
+  const raw = (step.opening ? OPENING : renderShot ? renderShot(step, inShot) : step.at ? renderStage(step, inShot) : SHOTS[step.art]) || OPENING;
   const [cam, el] = typeof raw[1] === "function" ? [raw[0], raw[1](inShot, step.est)] : raw;
   const shown = ended ? total : started ? doneBefore + Math.min(inShot, step.est) : 0;
 
@@ -203,7 +204,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false, openi
   const showAr = step.ar && (phase === "ar" || phase === "hold" || !step.say);
 
   return (
-    <div className="sv-player">
+    <div className={`sv-player ${variant}`}>
       <div className="sv-top">
         <div><small>{kicker} · {video.kind}</small><h2>{started ? video.title : intro}</h2></div>
         {onClose && <button className="sv-x" onClick={onClose} aria-label="Close">✕</button>}
@@ -219,7 +220,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false, openi
         </div>
         <div className="sv-grain" />
         {step.opening && started && (
-          <div className="sv-title"><small>{video.kind}</small><b>{video.title}</b><span className="arabic" lang="ar">{video.ar}</span></div>
+          <div className="sv-title">{badge}<small>{video.kind}</small><b>{video.title}</b><span className="arabic" lang="ar">{video.ar}</span></div>
         )}
         {showAr && (
           <div className="sv-ar">
@@ -232,7 +233,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false, openi
         {!started && <button className="sv-tap" onClick={start} aria-label="Play"><span>▶</span></button>}
         {ended && (
           <div className="sv-end">
-            <small style={{ color: "#f3d58e", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" }}>The lesson</small>
+            <small style={{ color: "#f3d58e", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase" }}>{endLabel}</small>
             <h3>{video.title}</h3>
             <p>{video.lesson}</p>
             <p className="src">Sources: {video.sources.join(" · ")}</p>

@@ -48,6 +48,20 @@ Object.assign(LOOKS, {
   oldman: OLD("#b6a68a", "#5a4a3a", "#e8e0cf", { sk: 2, h: 468 }),
   woman: OLD("#6a5a4a", null, null, { girl: true, scarf: "#4a3a2e", h: 452 }),
   woman2: OLD("#6e5a6a", null, null, { girl: true, scarf: "#3e3040", sk: 2, h: 448 }),
+  // more people of long ago, for the Gift videos and the newer Surprise videos
+  scholar: OLD("#2f3e5a", "#1d2638", "#f4efe2", { sk: 2 }),
+  sultan: OLD("#7a2a3a", "#c9a24a", "#fbf3dc"),
+  guard: OLD("#5a4a3a", "#2a2018", "#8a7a64", { sk: 3, h: 492 }),
+  merchant: OLD("#4f6a3a", "#c98a3a", "#f2e6c8", { sk: 0 }),
+  traveller: OLD("#a8885a", "#4a5a6a", "#e8dcc0"),
+  admiral: OLD("#2a4a6a", "#8a2a2a", "#f0ead8", { sk: 0 }),
+  crew: OLD("#4a5a6a", null, "#c8c0b0", { sk: 0 }),
+  doctor: OLD("#e8e2d2", "#3a5a4a", "#ffffff", { sk: 1 }),
+  lady: OLD("#3f5a6a", null, null, { girl: true, scarf: "#e8dcc4", sk: 2, h: 452 }),
+  lady2: OLD("#7a4a3a", null, null, { girl: true, scarf: "#2a3a4a", sk: 1, h: 448 }),
+  oldkid: OLD("#c8b890", null, "#efe6d0", { kid: true, h: 330, garment: "tunic" }),
+  oldkid2: OLD("#8aa0b0", null, "#e4e8ea", { kid: true, h: 320, sk: 2, garment: "tunic" }),
+  oldgirl: OLD("#9a5a6a", null, null, { kid: true, girl: true, scarf: "#e8c8a8", h: 318, garment: "tunic" }),
 });
 
 // Arms: [shoulder, elbow] in degrees for the back arm (b) and the front

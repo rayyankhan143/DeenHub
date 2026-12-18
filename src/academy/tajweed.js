@@ -6,6 +6,7 @@
 export default {
   id: "tajweed",
   title: "Tajweed Academy",
+  certificate: true,
   emoji: "🎙️",
   blurb: "Recite the Quran the way it was revealed: where each letter comes from, its qualities, heavy and light letters, the rules of noon, meem and madd, qalqalah and where to stop. Listen to every rule recited.",
   note: "These rules follow the reading of Ḥafṣ ʿan ʿĀṣim. Tajweed is learnt by ear: use the ▶ Listen buttons, repeat after the reciter, and check your recitation with a qualified teacher.",

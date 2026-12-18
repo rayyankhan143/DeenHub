@@ -91,6 +91,7 @@ export async function parentsOf(env, childId) {
 const QUIZ_ROUTES = {
   "/api/academy/lesson": (b) => ({ kind: "academy", ref: `${b.course}:${b.lesson}` }),
   "/api/academy/exam": (b) => ({ kind: "academy-exam", ref: String(b.course || "") }),
+  "/api/academy/unit": (b) => ({ kind: "academy-unit", ref: `${b.course}:${b.unit}` }),
   "/api/stories/chapter": (b) => ({ kind: "story", ref: `${b.story}:${Number(b.chapter)}` }),
   "/api/stories/boss/submit": () => null, // logged by story only: the boss has its own table
   "/api/courses/exam": (b) => ({ kind: "course", ref: String(b.id || b.course_id || "") }),

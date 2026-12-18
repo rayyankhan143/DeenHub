@@ -4,6 +4,7 @@
 export default {
   id: "seerah",
   title: "Seerah Academy",
+  certificate: true,
   emoji: "🕌",
   blurb: "The life of the Prophet ﷺ in detail: Makkah before Islam, his birth, the revelation, Madinah, Badr, Uḥud, the Trench, the conquest, his family and his character.",
   note: "Dates before the Hijrah are approximate. Sources: the Quran, Sahih al-Bukhari, Sahih Muslim, and the classical seerah of Ibn Hisham.",

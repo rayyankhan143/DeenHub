@@ -4,6 +4,7 @@
 export default {
   id: "meanings",
   title: "Quranic Meanings",
+  certificate: true,
   emoji: "📖",
   blurb: "Understand what you recite: Al-Fātiḥah word by word, Āyat al-Kursī, the short surahs, the 25 prophets named in the Quran and their stories, and the root words behind Quranic vocabulary.",
   note: "Ayah numbers follow the standard Madinah muṣḥaf. Tap any reference in the Quran tab to read the exact words with translation.",
