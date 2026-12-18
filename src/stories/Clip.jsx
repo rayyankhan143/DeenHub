@@ -9,7 +9,7 @@ import { findProphet } from "./prophets.js";
 import { STORIES } from "./all.js";
 import Scene from "./Scenes.jsx";
 import { ayahAudio, loadSource } from "./narrator.js";
-import { forSpeech, scriptFor, voiceKey } from "./script.js";
+import { forSpeech, scriptFor, unmarkSpeech, voiceKey } from "./script.js";
 import { BRAND } from "../brand.js";
 
 const CW = 1080, CH = 1920, MAX = 58;
@@ -148,11 +148,11 @@ function drawFrame(ctx, t, { imgs, tl, meta, source }) {
     ctx.font = `600 30px ${UI}`;
     ctx.fillText(`Quran ${now.key} · recited by Mishary Alafasy`, CW / 2, box + 400);
   } else if (now) {
-    const words = now.text.replace(/\{SAW\}/g, "ﷺ").split(/\s+/);
+    const words = unmarkSpeech(now.text, "ﷺ").split(/\s+/);
     const shown = Math.ceil(words.length * Math.min(1, (t - now.at) / Math.max(0.5, now.dur * 0.92)));
     ctx.textAlign = "left";
     ctx.font = `500 46px ${UI}`;
-    const lines = wrap(ctx, now.text.replace(/\{SAW\}/g, "ﷺ"), CW - 128);
+    const lines = wrap(ctx, unmarkSpeech(now.text, "ﷺ"), CW - 128);
     let n = 0;
     const lh = 66;
     const maxLines = 8;

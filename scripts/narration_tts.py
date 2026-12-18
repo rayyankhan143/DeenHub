@@ -31,12 +31,15 @@ PAUSE = {".": 520, "!": 520, "?": 560, ":": 380, ";": 360, '"': 260, "—": 300}
 
 # The salawat after the Prophet's name (ﷺ) is said in Arabic by an Arabic voice.
 SALLA = ("صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ", "ar-SA-HamedNeural", "-8%", "-4Hz")
+# Short Arabic phrases come marked as {AR:<Arabic text>} (ARABIC_PHRASES in
+# src/stories/script.js) and are said by the same Arabic voice.
+MARK = re.compile(r'("|\{SAW\}|\{AR:[^}]*\})')
 
 def pieces(text):
     """[(words, pause_after_ms)]: split at sentence ends, colons/semicolons and quotes."""
     out = []
-    for part in re.split(r'("|\{SAW\})', text):
-        if part == "{SAW}":
+    for part in MARK.split(text):
+        if part == "{SAW}" or part.startswith("{AR:"):
             if out: out[-1][1] = max(out[-1][1], 140)
             out.append([part, 160])
             continue
@@ -46,6 +49,8 @@ def pieces(text):
         for bit in re.split(r"(?<=[.!?;:—])\s+", part):
             bit = bit.strip(" ,")
             if not re.search(r"[A-Za-z0-9]", bit):
+                # a full stop or comma right after an Arabic piece: keep its pause
+                if out and bit: out[-1][1] = max(out[-1][1], PAUSE.get(bit[-1], 0))
                 continue
             end = bit.rstrip()[-1]
             out.append([bit, PAUSE.get(end, 0)])
@@ -55,8 +60,9 @@ def pieces(text):
 TRIM = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse"
 
 async def say(words, name, path):
-    if words == "{SAW}":
-        await edge_tts.Communicate(SALLA[0], SALLA[1], rate=SALLA[2], pitch=SALLA[3]).save(path)
+    if words == "{SAW}" or words.startswith("{AR:"):
+        arabic = SALLA[0] if words == "{SAW}" else words[4:-1]
+        await edge_tts.Communicate(arabic, SALLA[1], rate=SALLA[2], pitch=SALLA[3]).save(path)
     else:
         await edge_tts.Communicate(words, name, rate=voice["rate"], pitch=voice["pitch"]).save(path)
     if os.path.getsize(path) < 800:
