@@ -17,12 +17,18 @@ const NIGHT = (k, seed, rays = 0.12) => <>{B(k, "night", { stars: 300, seed, ray
 // An army: a row of dark figures with spears.
 const Army = (k, x, n = 9, o = {}) => {
   const gap = o.gap ?? 80, s = o.s ?? 0.5, y = o.y ?? 800;
+  if (/st-walk/.test(o.cls || "")) {
+    // marching: every soldier walks in on his own feet, spear and all
+    const dir = x > 800 ? -1 : 1, f = (k.narrow ? 140 : 320) * -dir;
+    return <g>{Array.from({ length: n }, (_, i) => { const fx = x + (i - (n - 1) / 2) * gap; const px = k.X(fx); const ss = s * (0.92 + (i % 3) * 0.06); return <k.Walk key={i} from={f} delay={0.3 + (dir > 0 ? n - 1 - i : i) * 0.16} speed={190 * k.S(ss)}><k.Figure x={fx} y={y + (i % 2) * 14} s={ss} fill={o.fill || FOE} glow={false} /><path d={`M${px + 20} ${y - 30} L${px + 34} ${y - 360 * s}`} stroke="#6a6a6a" strokeWidth="4" /></k.Walk>; })}</g>;
+  }
   return <g className={o.cls || ""}>{People(k, x, n, { s, gap, y, fill: o.fill || FOE, d: o.d })}{Array.from({ length: n }, (_, i) => { const px = k.X(x + (i - (n - 1) / 2) * gap * (k.narrow ? 0.7 : 1)); return <path key={i} d={`M${px + 20} ${y - 30} L${px + 34} ${y - 360 * s}`} stroke="#6a6a6a" strokeWidth="4" className="st-appear" style={{ animationDelay: `${(o.d ?? 0) + i * 0.1}s` }} />; })}</g>;
 };
 // Jalut: a huge dark figure in armour.
 const Giant = (k, x = 1150, o = {}) => <g className={o.cls || ""}>{Dark(k, x, { s: o.s ?? 1.7, y: o.y ?? 800 })}<path d={`M${k.X(x) - 60} ${(o.y ?? 800) - (o.s ?? 1.7) * 330 * (k.narrow ? 0.75 : 1)} q60 -70 120 0 z`} fill="#4a4a52" /></g>;
 // A slung stone flying in an arc.
-const Stone = (k, x0, x1, y = 520) => <><path d={`M${k.X(x0)} ${y + 120} Q${k.X((x0 + x1) / 2)} ${y - 160} ${k.X(x1)} ${y}`} stroke="#fff4d6" strokeWidth="4" fill="none" strokeDasharray="1600" className="st-draw" opacity=".7" /><circle cx={k.X(x1)} cy={y} r="14" fill="url(#st-stone)" className="st-appear" style={{ animationDelay: "1.6s" }} /><circle cx={k.X(x1)} cy={y} r="80" fill="#fff4d6" opacity=".25" className="st-ripple" style={{ animationDelay: "1.6s" }} /></>;
+// (flies on a real arc with gravity, hits, and drops to the ground)
+const Stone = (k, x0, x1, y = 520) => <><k.Throw tx={k.X(x1) - k.X(x0)} ty={-120} peak={200} T={1.1} delay={0.5} drop={800 - (y + 120) - 14}><circle cx={k.X(x0)} cy={y + 120} r="34" fill="url(#st-glow)" opacity=".7" /><circle cx={k.X(x0)} cy={y + 120} r="14" fill="url(#st-stone)" /></k.Throw><circle cx={k.X(x1)} cy={y} r="80" fill="#fff4d6" opacity=".25" className="st-ripple" style={{ animationDelay: "1.6s" }} /></>;
 // The Ark of the Covenant (at-Tabut) carried by light.
 const Chest = (k, x = 800, y = 560, s = 1) => <g className="st-float"><circle cx={k.X(x)} cy={y} r={260 * s} fill="url(#st-glow)" className="st-pulse" /><rect x={k.X(x) - 150 * s} y={y - 60 * s} width={300 * s} height={130 * s} rx="10" fill="#b8893a" stroke="#f3d58e" strokeWidth="4" /><rect x={k.X(x) - 160 * s} y={y - 80 * s} width={320 * s} height={26 * s} rx="6" fill="#d4a94c" /><rect x={k.X(x) - 220 * s} y={y + 20 * s} width={440 * s} height={12 * s} rx="6" fill="#8a6a2a" />{Angel(k, x - 240 * s, y - 60, 26)}{Angel(k, x + 240 * s, y - 60, 26, 0.4)}</g>;
 // A river running across the scene.

@@ -2,6 +2,8 @@
 // People are shown only as faceless silhouettes; angels only as light;
 // Iblis only as fire and smoke.
 import { useMemo } from "react";
+import { StillCtx } from "../anim/clock.js";
+import { Walk, Throw, Fall, useGait, robePath, Feet, walkFrom, paceList, NarrowCtx, syncNarrow } from "./Live.jsx";
 import { MORE } from "./ScenesMore.jsx";
 import { PROPHET_SCENES } from "./ScenesProphets.jsx";
 import { FAMILY_SCENES } from "./ScenesFamily.jsx";
@@ -19,6 +21,7 @@ const W = 1600, H = 900;
 let NARROW = false;
 const X = (x) => (NARROW ? 800 + (x - 800) * 0.34 : x);
 const S = (s) => (NARROW ? s * 0.62 : s);
+syncNarrow((n) => { NARROW = n; });
 
 function rng(seed) {
   return () => {
@@ -82,15 +85,39 @@ const KNEEL = "M-14 -150 C-46 -146 -60 -120 -62 -84 C-64 -50 -84 -24 -96 0 L84 0
 const KCLOTH = "M6 -212 C-18 -212 -28 -194 -28 -174 C-29 -160 -38 -150 -56 -138 C-30 -143 -12 -144 6 -144 C24 -144 42 -143 64 -138 C48 -150 40 -160 40 -174 C40 -194 30 -212 6 -212 Z";
 const BOW = "M-88 0 C-92 -56 -60 -104 -2 -102 C46 -100 76 -84 84 -60 C90 -40 82 -18 70 0 Z";
 const BCLOTH = "M66 -96 C44 -96 34 -80 36 -62 C38 -44 58 -26 92 -14 C104 -26 108 -50 100 -70 C94 -86 82 -96 66 -96 Z";
-export function Figure({ x, y, s = 1, pose = "stand", fill = "url(#st-figure)", className = "", glow = true }) {
+// Motion classes that used to slide a figure with CSS are now real walking
+// (see Live.jsx): st-walk = walks in to its place, st-run-lr = runs back and
+// forth, st-pushback = steps back. d = delay (s), from = start offset (px).
+const MOVES = /\b(st-walk|st-run-lr|st-pushback)\b/;
+export function Figure(props) {
+  const { className = "", d = 0, from, dir } = props;
+  const m = className.match(MOVES);
+  if (m) {
+    const rest = className.replace(MOVES, "").trim();
+    const me = <FigureBody {...props} className={rest} />;
+    const v = 190 * S(props.s ?? 1);
+    if (m[1] === "st-pushback") return <Walk go={[[0.4 + d, NARROW ? -30 : -60]]} speed={v * 0.45} back fade={false}>{me}</Walk>;
+    if (m[1] === "st-run-lr") return <Walk go={paceList(NARROW ? 120 : 260, 0.3 + d)} speed={v} run fade={false}>{me}</Walk>;
+    const f = from ?? walkFrom(props.x, dir);
+    return <Walk from={NARROW ? f * 0.45 : f} delay={0.3 + d} speed={v}>{me}</Walk>;
+  }
+  return <FigureBody {...props} />;
+}
+function FigureBody({ x, y, s = 1, pose = "stand", fill = "url(#st-figure)", className = "", glow = true }) {
   x = X(x); s = S(s);
-  const body = pose === "kneel" ? KNEEL : pose === "bow" ? BOW : ROBE;
+  const gait = useGait(s);
+  const walking = gait && pose === "stand";
+  const light = typeof fill === "string" && fill.includes("st-figure");
+  const hb = walking ? Math.min(gait.feet[0].x, gait.feet[1].x, 0) * 0.35 : 0;
+  const hf = walking ? Math.max(gait.feet[0].x, gait.feet[1].x, 0) * 0.35 : 0;
+  const body = pose === "kneel" ? KNEEL : pose === "bow" ? BOW : walking ? robePath(hb, hf) : ROBE;
   const cloth = pose === "kneel" ? KCLOTH : pose === "bow" ? BCLOTH : CLOTH;
   return (
-    <g className="pz-near"><g className={className}><g transform={`translate(${x} ${y}) scale(${s})`}>
+    <g className="pz-near"><g className={className}><g transform={`translate(${x} ${y}) scale(${walking && gait.dir < 0 ? -s : s} ${s})`}>
       <ellipse cx="0" cy="2" rx={pose === "bow" ? 110 : 100} ry="12" fill="#000" opacity=".35" filter="url(#st-soft)" />
       {glow && <ellipse cx="0" cy={pose === "stand" ? -140 : -80} rx="130" ry="180" fill="url(#st-glow)" opacity=".35" />}
-      <g className="st-breathe">
+      {walking && !light && <Feet g={gait} fill={fill} />}
+      <g className={walking ? "" : "st-breathe"} transform={walking ? `translate(0 ${Math.round(gait.dip * 10) / 10}) rotate(${Math.round(gait.lean * 10) / 10} 0 0)` : undefined}>
         <path d={body} fill={fill} />
         <path d={body} fill="url(#st-shade)" />
         <path d={body} fill="url(#st-shade-v)" />
@@ -949,7 +976,7 @@ function Art({ art }) {
 }
 
 // The shared pieces handed to the scenes in ScenesMore.jsx.
-const HELP = { W, H, X, S, rng, Figure, Orb, Flame, Ground, Tree, Rays, Smoke, Stars, Sky, get narrow() { return NARROW; } };
+const HELP = { W, H, X, S, rng, Figure, Walk, Throw, Fall, Orb, Flame, Ground, Tree, Rays, Smoke, Stars, Sky, get narrow() { return NARROW; } };
 
 // The same finishing layer on every scene: drifting dust in the light, a warm
 // light leak, a vignette and a fine film grain.
@@ -975,10 +1002,11 @@ export default function Scene({ art, narrow }) {
   // the front layer everything else. Each layer is its own GPU layer, so the
   // camera can glide them at different speeds smoothly (parallax).
   return (
+    <NarrowCtx.Provider value={NARROW}>
     <div className="st-scene">
       <svg className="st-svg st-far-layer" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <Defs />
-        <g className="st-cam"><Art art={art} /></g>
+        <StillCtx.Provider value><g className="st-cam"><Art art={art} /></g></StillCtx.Provider>
       </svg>
       <svg className="st-svg st-main-layer" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <Defs />
@@ -989,5 +1017,6 @@ export default function Scene({ art, narrow }) {
         <Finish />
       </svg>
     </div>
+    </NarrowCtx.Provider>
   );
 }

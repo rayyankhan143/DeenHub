@@ -188,7 +188,10 @@ export default function SurprisePlayer({ video, onClose, autoplay = false, openi
   const doneBefore = steps.slice(0, i).reduce((a, s) => a + s.est, 0);
   // seconds into this shot (0 until its run has started, so a new shot never flashes its end)
   const inShot = shotKeyRef.current === `${i}:${take}` ? Math.max(0, elapsed - shotStartRef.current) : 0;
-  const [cam, el] = step.opening ? OPENING : (renderShot ? renderShot(step, inShot) : SHOTS[step.art]) || OPENING;
+  // A shot is [camera, drawing]; a drawing can be a function of the time
+  // into the shot (seconds) and the shot's length, for JavaScript motion.
+  const raw = (step.opening ? OPENING : (renderShot ? renderShot(step, inShot) : SHOTS[step.art])) || OPENING;
+  const [cam, el] = typeof raw[1] === "function" ? [raw[0], raw[1](inShot, step.est)] : raw;
   const shown = ended ? total : started ? doneBefore + Math.min(inShot, step.est) : 0;
 
   // Caption under the picture: the narration line, or the meaning of the Arabic.

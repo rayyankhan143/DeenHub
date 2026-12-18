@@ -5,7 +5,7 @@
 // People have a soft light where the face would be, as everywhere in the app.
 import { Glow, Moon, Particles, Rays, Sky, Stars, Sun, W, H, rng } from "../surprise/Kit.jsx";
 import { Bike, Figure, Seat, solve } from "./People.jsx";
-import { G, arcs, backOut, clamp, ease, easeIn, easeOut, keys, lerp, num, smooth, span } from "./motion.js";
+import { G, arcs, backOut, clamp, ease, easeIn, easeOut, keys, lerp, num, smooth, span } from "../anim/motion.js";
 
 const FLOOR = 820; // where feet touch the floor, indoors and out
 const WALL = 640; // where the back wall meets the floor
@@ -530,7 +530,7 @@ const CAMS = {
   down: [[800, 420, 1.12], [800, 540, 1.14]],
   still: [[800, 522, 1.12], [800, 516, 1.16]],
 };
-function camera(spec, t, T, actors) {
+export function camera(spec, t, T, actors) {
   let cx, cy, z;
   const k = smooth(t / Math.max(1, T));
   if (spec && typeof spec === "object") {

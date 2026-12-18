@@ -9,7 +9,7 @@
 //   - poses blend into each other (stand, sit, kneel, cover, give, ...)
 //   - turning round squeezes the body through side-on, like a real turn
 // The hand positions are returned too, so props can be held.
-import { clamp, ease, easeIn, ik, steps, lerp, num, plan, rad, span, timeline, travel, wobble } from "./motion.js";
+import { clamp, ease, easeIn, ik, steps, lerp, num, plan, rad, span, timeline, travel, wobble } from "../anim/motion.js";
 
 const SKIN = ["#c68b62", "#b07850", "#d9a27a", "#8d5a3b"];
 
@@ -29,6 +29,26 @@ export const LOOKS = {
   grandpa: { h: 480, skin: SKIN[2], hair: "#e2ded6", cap: "#ffffff", top: "#f2ede2", bottom: "#f2ede2", shoe: "#4a3220", sole: "#1a1008", garment: "kurta", vest: "#7a6248", cane: true },
   shopkeeper: { h: 492, skin: SKIN[3], hair: "#14100c", cap: "#f2efe6", top: "#9fb6c4", bottom: "#3a3f48", shoe: "#2a1a10", sole: "#111", garment: "kurta", apron: "#f2efe6" },
 };
+
+// People of long ago, for the Surprise videos: ankle-length robes, a cloak,
+// a head-cloth (men) or khimar (women), sandals. Where the face would be
+// there is only a soft, warm light (light: true). Prophets and companions are
+// never drawn as people at all (only as light, in the videos themselves).
+const OLD = (top, cloak, cloth, o = {}) => ({ h: 480, skin: SKIN[o.sk ?? 1], top, bottom: top, cloak, cloth, shoe: "#6a4426", sole: "#3a2414", garment: "dress", light: true, ...o });
+Object.assign(LOOKS, {
+  walker: OLD("#cdb896", "#7a5634", "#efe3c8"),
+  t1: OLD("#c9b48e", "#5d4128", "#eee2c6"),
+  t2: OLD("#a9b9c4", "#33424e", "#e8edf0", { sk: 2 }),
+  t3: OLD("#c7a88a", "#6a3a2a", "#f3e9da", { sk: 3 }),
+  man: OLD("#d9cdb6", "#2f4a3e", "#f2ecdf"),
+  worker: OLD("#8a7a5a", null, "#d8cfbc", { sk: 3 }),
+  folk: OLD("#7a6a5a", "#4a3e32", "#b8ad9a"),
+  folk2: OLD("#8a6e58", null, "#cbbfa8", { sk: 2 }),
+  sailor: OLD("#8a7a5a", null, "#cfc4ae", { sk: 3 }),
+  oldman: OLD("#b6a68a", "#5a4a3a", "#e8e0cf", { sk: 2, h: 468 }),
+  woman: OLD("#6a5a4a", null, null, { girl: true, scarf: "#4a3a2e", h: 452 }),
+  woman2: OLD("#6e5a6a", null, null, { girl: true, scarf: "#3e3040", sk: 2, h: 448 }),
+});
 
 // Arms: [shoulder, elbow] in degrees for the back arm (b) and the front
 // arm (f). 0 hangs straight down, -90 points forward, -180 straight up.
@@ -306,6 +326,16 @@ function Arm({ arm, F, L, dark, kid, cane, H }) {
   );
 }
 
+// Where the face would be: only a soft, warm light (no eyes, no mouth).
+function FaceLight({ r, cx = 0 }) {
+  return (
+    <g>
+      <ellipse cx={cx} cy={r * 0.05} rx={r * 1.5} ry={r * 1.6} fill="url(#sv-halo)" />
+      <ellipse cx={cx} cy={r * 0.05} rx={r * 0.62} ry={r * 0.76} fill="url(#sv-face)" opacity=".95" />
+    </g>
+  );
+}
+
 function Head({ s }) {
   const { L, F, H, head, neck, tilt, lean } = s;
   const r = F.r;
@@ -317,10 +347,21 @@ function Head({ s }) {
         {girl ? (
           <>
             <path d={`M${-r * 0.2} ${-r * 1.16} C${r * 1.15} ${-r * 1.2} ${r * 1.38} ${r * 0.2} ${r * 1.12} ${r * 1.3} C${r * 0.6} ${r * 1.72} ${-r * 1.05} ${r * 1.78} ${-r * 1.38} ${r * 1.36} C${-r * 1.55} ${r * 0.3} ${-r * 1.3} ${-r * 1.08} ${-r * 0.2} ${-r * 1.16} Z`} fill={L.scarf} />
-            <ellipse cx={r * 0.26} cy={r * 0.02} rx={r * 0.7} ry={r * 0.82} fill={L.skin} />
-            <ellipse cx={r * 0.38} cy={r * 0.02} rx={r * 0.5} ry={r * 0.62} fill="url(#sv-face)" opacity=".5" />
+            {L.light ? <FaceLight r={r} cx={r * 0.26} /> : <>
+              <ellipse cx={r * 0.26} cy={r * 0.02} rx={r * 0.7} ry={r * 0.82} fill={L.skin} />
+              <ellipse cx={r * 0.38} cy={r * 0.02} rx={r * 0.5} ry={r * 0.62} fill="url(#sv-face)" opacity=".5" />
+            </>}
             <path d={`M${-r * 0.2} ${-r * 1.16} C${r * 1.15} ${-r * 1.2} ${r * 1.38} ${r * 0.2} ${r * 1.12} ${r * 1.3} C${r * 0.95} ${r * 0.4} ${r * 0.95} ${-r * 0.78} ${r * 0.1} ${-r * 0.86} C${-r * 0.6} ${-r * 0.8} ${-r * 0.9} ${-r * 0.2} ${-r * 0.85} ${r * 0.5} C${-r * 1.2} ${-r * 0.4} ${-r * 1.0} ${-r * 1.1} ${-r * 0.2} ${-r * 1.16} Z`} fill={L.scarf} />
             <path d={`M${-r * 1.3} ${r * 0.2} C${-r * 1.2} ${r * 1.2} ${r * 0.2} ${r * 1.7} ${r * 1.1} ${r * 1.3}`} stroke="#000" strokeOpacity=".12" strokeWidth={r * 0.08} fill="none" />
+          </>
+        ) : L.cloth ? (
+          <>
+            {/* head-cloth over the head, falling behind to the shoulders */}
+            <path d={`M${-r * 0.1} ${-r * 1.2} C${r * 1.05} ${-r * 1.22} ${r * 1.2} ${-r * 0.3} ${r * 1.02} ${r * 0.1} C${r * 0.9} ${r * 0.6} ${r * 0.7} ${r * 1.2} ${r * 0.35} ${r * 1.45} L${-r * 1.55} ${r * 1.7} C${-r * 1.4} ${r * 0.8} ${-r * 1.35} ${r * 0.1} ${-r * 1.2} ${-r * 0.4} C${-r * 1.0} ${-r * 1.0} ${-r * 0.6} ${-r * 1.18} ${-r * 0.1} ${-r * 1.2} Z`} fill={L.cloth} />
+            <FaceLight r={r} cx={r * 0.32} />
+            <path d={`M${-r * 0.1} ${-r * 1.2} C${r * 1.05} ${-r * 1.22} ${r * 1.2} ${-r * 0.3} ${r * 1.02} ${r * 0.1} C${r * 0.72} ${-r * 0.7} ${-r * 0.1} ${-r * 0.82} ${-r * 0.5} ${-r * 0.3} C${-r * 0.7} ${r * 0.2} ${-r * 0.7} ${r * 0.8} ${-r * 0.45} ${r * 1.5} L${-r * 1.55} ${r * 1.7} C${-r * 1.4} ${r * 0.8} ${-r * 1.35} ${r * 0.1} ${-r * 1.2} ${-r * 0.4} C${-r * 1.0} ${-r * 1.0} ${-r * 0.6} ${-r * 1.18} ${-r * 0.1} ${-r * 1.2} Z`} fill={L.cloth} />
+            <path d={`M${-r * 1.1} ${-r * 0.62} C${-r * 0.5} ${-r * 1.0} ${r * 0.5} ${-r * 1.0} ${r * 1.0} ${-r * 0.62}`} stroke="#1a1410" strokeWidth={r * 0.16} fill="none" strokeLinecap="round" />
+            <path d={`M${-r * 0.1} ${-r * 1.2} C${r * 1.05} ${-r * 1.22} ${r * 1.2} ${-r * 0.3} ${r * 1.02} ${r * 0.1} L${-r * 1.55} ${r * 1.7} C${-r * 1.4} ${r * 0.8} ${-r * 1.35} ${r * 0.1} ${-r * 1.2} ${-r * 0.4} Z`} fill="url(#sv-shade)" opacity=".45" />
           </>
         ) : (
           <>
@@ -387,9 +428,17 @@ function Torso({ s }) {
     const a = R([hip[0] - sw * 0.95, top + 0.02 * H]), b = R([hip[0] - hw * 1.1, hip[1] + 0.06 * H]), c = R([hip[0] + hw * 1.2, hip[1] + 0.06 * H]), e = R([hip[0] + sw, top + 0.02 * H]), m = R([hip[0] + sw * 0.2, top + 0.16 * H]);
     return `M${P(a)} L${P(b)} L${P(c)} L${P(e)} L${P(m)} Z`;
   })();
+  const cloak = L.cloak && L.garment === "dress" && (() => {
+    const feetY = Math.max(legA.ankle[1], legB.ankle[1]) - 0.012 * H;
+    const bx = Math.min(legA.ankle[0], legB.ankle[0], hip[0] - hw * 1.5) - 0.05 * H;
+    const fx = Math.max(legA.ankle[0], legB.ankle[0], hip[0]) - 0.01 * H;
+    const shb = R([hip[0] - sw * 1.0, top + F.r * 0.1]), shf = R([hip[0] + sw * 0.55, top - 0.005 * H]);
+    return `M${P(shb)} C${P(R([hip[0] - sw * 1.25, top + 0.12 * H]))} ${P([bx, lerp(hip[1], feetY, 0.4)])} ${P([bx, feetY])} L${P([lerp(bx, fx, 0.6), feetY + 0.006 * H])} C${P([hip[0] + hw * 0.2, lerp(hip[1], feetY, 0.5)])} ${P(R([hip[0] + sw * 0.25, top + 0.2 * H]))} ${P(shf)} Z`;
+  })();
   return (
     <g>
       <path d={d} fill={L.top} stroke="#000" strokeOpacity=".14" strokeWidth="2.5" strokeLinejoin="round" />
+      {cloak && <><path d={cloak} fill={L.cloak} /><path d={cloak} fill="url(#sv-shade)" opacity=".5" /></>}
       {L.stripe && <path d={`M${P(R([hip[0] - hw * 1.02, top + 0.11 * H]))} L${P(R([hip[0] + hw * 1.12, top + 0.11 * H]))}`} stroke={L.stripe} strokeWidth={0.018 * H} opacity=".85" />}
       {jacket && <path d={jacket} fill={L.jacket} />}
       {vest && <path d={vest} fill={L.vest} />}
