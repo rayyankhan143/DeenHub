@@ -8,7 +8,6 @@ import { BACKGROUNDS, COLORS, FRAMES, LEVELS, LEVEL_EMOJIS, TITLES, levelOf, unl
 import { useAuth } from "../state/auth.jsx";
 import { HallOfFame } from "../compete/perks.jsx";
 import { VIDEOS, todaysIndex } from "../surprise/videos.js";
-import Prizes from "./Prizes.jsx";
 import "../components/levels.css";
 import "../compete/arena.css";
 
@@ -82,7 +81,10 @@ export default function Rewards() {
         </div>
       </section>
 
-      <Prizes />
+      <div className="rw-links">
+        <Link to="/prizes" className="btn btn-ghost btn-sm">🏆 My prizes</Link>
+        <Link to="/plan" className="btn btn-ghost btn-sm">💎 My plan</Link>
+      </div>
 
       {msg && <p className={"notice small" + (msg.bad ? " bad" : "")} role="status" style={{ marginTop: 12 }}>{msg.text}</p>}
 

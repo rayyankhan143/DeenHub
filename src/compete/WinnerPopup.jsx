@@ -31,7 +31,7 @@ export default function WinnerPopup() {
         {wins.length > 1 && <p className="muted small">…and {wins.length - 1} more win{wins.length > 2 ? "s" : ""}!</p>}
         <div className="win-actions">
           {w.rank <= 3 && <Link to="/certificates" className="btn btn-ghost" onClick={close}>See certificate</Link>}
-          {w.plan_prize && <Link to="/rewards#prizes" className="btn btn-ghost" onClick={close}>See my prize</Link>}
+          {w.plan_prize && <Link to="/prizes" className="btn btn-ghost" onClick={close}>See my prize</Link>}
           <button type="button" className="btn btn-primary" onClick={close}>Alhamdulillah!</button>
         </div>
       </div>

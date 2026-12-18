@@ -135,10 +135,10 @@ function ProfileMenu({ onClose, withTools = false }) {
         <button type="button" className="pm-link pm-intro" role="menuitem" onClick={() => { onClose?.(); openIntro(); }}>
           <span aria-hidden="true">👋</span>Intro
         </button>
-        <Link to="/rewards#plan" className="pm-link" role="menuitem" onClick={onClose}>
+        <Link to="/plan" className="pm-link" role="menuitem" onClick={onClose}>
           <span aria-hidden="true">💎</span>My plan<span className="pm-badge">{planName(user)}</span>
         </Link>
-        <Link to="/rewards#prizes" className="pm-link" role="menuitem" onClick={onClose}>
+        <Link to="/prizes" className="pm-link" role="menuitem" onClick={onClose}>
           <span aria-hidden="true">🏆</span>My prizes{toClaim > 0 && <span className="pm-badge pm-badge-gold">{toClaim} to claim</span>}
         </Link>
         {user?.role === "admin" && (

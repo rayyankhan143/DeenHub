@@ -61,7 +61,7 @@ export default function TrialPopup() {
               <button type="button" className="btn btn-ghost" onClick={close}>Maybe later</button>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={start}>Start my free week</button>
             </div>
-            <p className="small"><Link to="/rewards#plan" onClick={close}>See my plan →</Link></p>
+            <p className="small"><Link to="/plan" onClick={close}>See my plan →</Link></p>
           </>
         )}
       </div>
