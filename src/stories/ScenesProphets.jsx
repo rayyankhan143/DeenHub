@@ -2,6 +2,7 @@
 // Scenes.jsx: people only as faceless silhouettes, angels only as light, and
 // the Prophet Muhammad ﷺ is never drawn at all (his scenes show only places
 // and words). The shared pieces arrive as `k`.
+import { useLegs } from "./Live.jsx";
 import { Label, Glyph, Crowd, Statue, House, Book, Sea, Rain, Clouds, Mountain, SunMoon, Rings, Animals } from "./ScenesMore.jsx";
 
 /* ---------------- Building blocks ---------------- */
@@ -35,9 +36,9 @@ function Dunes({ k, y = 760, tint = 0 }) {
   );
 }
 
-const P = (k, x = 800, o = {}) => <k.Figure x={x} y={o.y ?? 790} s={o.s ?? 0.95} pose={o.pose || "stand"} className={o.cls || ""} />;
-const Dark = (k, x, o = {}) => <k.Figure x={x} y={o.y ?? 790} s={o.s ?? 0.9} pose={o.pose || "stand"} fill="url(#st-dark-figure)" glow={false} className={o.cls || ""} />;
-const People = (k, x, n = 5, o = {}) => <Crowd k={k} x={x} n={n} y={o.y ?? 790} s={o.s ?? 0.55} gap={o.gap ?? 90} fill={o.fill || "#2a2422"} pose={o.pose} className={o.cls || ""} d={o.d ?? 0} />;
+const P = (k, x = 800, o = {}) => <k.Figure x={x} y={o.y ?? 790} s={o.s ?? 0.95} pose={o.pose || "stand"} className={o.cls || ""} from={o.from} d={o.d} />;
+const Dark = (k, x, o = {}) => <k.Figure x={x} y={o.y ?? 790} s={o.s ?? 0.9} pose={o.pose || "stand"} fill="url(#st-dark-figure)" glow={false} className={o.cls || ""} from={o.from} d={o.d} />;
+const People = (k, x, n = 5, o = {}) => <Crowd k={k} x={x} n={n} y={o.y ?? 790} s={o.s ?? 0.55} gap={o.gap ?? 90} fill={o.fill || "#2a2422"} pose={o.pose} className={o.cls || ""} d={o.d ?? 0} from={o.from} />;
 const T = (k, text, o = {}) => <Label k={k} x={o.x ?? 800} y={o.y ?? 150} size={o.size ?? 34} fill={o.fill ?? "#f3d58e"} d={o.d ?? 1}>{text}</Label>;
 // Long lines shrink so they fit, most of all on phones.
 const AR = (k, text, o = {}) => <Glyph k={k} text={text} y={o.y ?? 300} size={(o.size ?? 100) * Math.max(k.narrow ? 0.5 : 0.6, Math.min(1, (k.narrow ? 13 : 30) / text.replace(/[\u064B-\u0652\u0670]/g, "").length))} fill={o.fill} d={o.d} />;
@@ -132,18 +133,33 @@ function Cliff({ k, x = 800, y = 800, w = 1100, h = 460, doors = 4, color = "#b5
   );
 }
 
-function Camel({ k, x = 800, y = 790, s = 1, glow = false, cls = "", dir = 1, fill = "#e9c98a" }) {
+// A camel. With cls "st-walk" it walks in on four legs that really step
+// (the two legs on one side together, the way camels pace).
+const CAMEL_LEGS = [[-80, -125, 125], [55, -125, 125], [-55, -125, 125], [80, -125, 125]];
+function Camel(props) {
+  const { k, cls = "", dir = 1, s = 1, x = 800 } = props;
+  if (/\bst-walk\b/.test(cls)) {
+    const f = (dir > 0 ? -1 : 1) * (k.narrow ? 140 : 320);
+    return <k.Walk from={f} delay={0.3} speed={150 * k.S(s)}><CamelBody {...props} cls={cls.replace("st-walk", "").trim()} /></k.Walk>;
+  }
+  return <CamelBody {...props} x={x} />;
+}
+function CamelBody({ k, x = 800, y = 790, s = 1, glow = false, cls = "", dir = 1, fill = "#e9c98a" }) {
   x = k.X(x); s = k.S(s);
+  const g = useLegs(s, CAMEL_LEGS, { stride: 120 });
+  const legs = g ? g.legs : CAMEL_LEGS.map(([lx, hy, L]) => ({ x: lx, y: hy, L, ang: 0, up: 0 }));
   return (
     <g className={cls}>
-      <g transform={`translate(${x} ${y}) scale(${s * dir} ${s})`}>
+      <g transform={`translate(${x} ${y}) scale(${s * (g && g.moved ? g.dir : dir)} ${s})`}>
         {glow && <ellipse cx="0" cy="-170" rx="300" ry="240" fill="url(#st-glow)" opacity=".6" className="st-pulse" />}
-        {[-80, -55, 55, 80].map((lx) => <rect key={lx} x={lx - 7} y="-125" width="14" height="125" rx="6" fill={fill} />)}
+        {legs.map((l, i) => <rect key={i} x={l.x - 7} y="-125" width="14" height="125" rx="6" fill={fill} opacity={i < 2 ? 0.8 : 1} transform={l.ang || l.up ? `translate(0 ${Math.round(-l.up)}) rotate(${Math.round(l.ang * 10) / 10} ${l.x} -125)` : undefined} />)}
+        <g transform={g ? `translate(0 ${Math.round(g.bob * 10) / 10})` : undefined}>
         <ellipse cx="0" cy="-150" rx="115" ry="50" fill={fill} />
         <path d="M-70 -170 C-50 -260 30 -260 55 -170 Z" fill={fill} />
         <path d="M85 -165 C120 -175 128 -230 138 -262 L166 -260 C160 -222 150 -170 112 -128 Z" fill={fill} />
         <ellipse cx="166" cy="-262" rx="30" ry="15" fill={fill} />
         <path d="M-112 -150 C-130 -130 -132 -100 -126 -86" stroke={fill} strokeWidth="7" fill="none" />
+        </g>
       </g>
     </g>
   );
@@ -390,7 +406,7 @@ export const PROPHET_SCENES = {
   "sl-water": (k) => <>{B(k, "day", { sun: [1300, 200], ground: "#5a3a22", gy: 800 })}<Spring k={k} x={800} y={820} big={false} /><Camel k={k} x={500} y={820} s={0.8} />{People(k, 1150, 3, { y: 820, s: 0.55 })}{T(k, "a day each", { y: 150 })}</>,
   "sl-turns": (k) => <>{B(k, "night", { stars: 150, seed: 413, moon: [1300, 160] })}<k.Ground color="#2a1a10" y={800} />{["🐪", "👥", "🐪", "👥", "🐪", "👥"].map((e, i) => <text key={i} x={k.X(300 + i * 200)} y={500} fontSize={k.narrow ? 40 : 64} textAnchor="middle" className="st-appear" style={{ animationDelay: `${i * 0.4}s` }}>{e}</text>)}</>,
   "sl-noharm": (k) => <>{B(k, "dusk", { stars: 60, seed: 414 })}<k.Ground color="#2a1a10" y={800} /><Camel k={k} x={800} y={800} s={1.1} glow /><Rings x={k.X(800)} y={600} /></>,
-  "sl-grazing": (k) => <>{B(k, "day", { sun: [1300, 200] })}<Cliff k={k} doors={3} /><g className="st-walk" style={{ "--fx": "700px" }}><Camel k={k} x={500} y={860} s={0.7} glow /></g></>,
+  "sl-grazing": (k) => <>{B(k, "day", { sun: [1300, 200] })}<Cliff k={k} doors={3} /><Camel k={k} x={500} y={860} s={0.7} glow cls="st-walk" dir={-1} /></>,
   "sl-resent": (k) => <>{B(k, "fire")}<Cliff k={k} doors={2} color="#6a2a16" /><Camel k={k} x={500} y={860} s={0.6} glow />{[1050, 1250].map((x) => <k.Figure key={x} x={x} y={860} s={1} fill="#50241a" glow={false} />)}</>,
   "sl-nine": (k) => <>{B(k, "night", { stars: 100, seed: 415 })}<k.Ground color="#140a06" y={800} />{Array.from({ length: 9 }, (_, i) => <k.Figure key={i} x={240 + i * 140} y={800} s={0.75} fill="#50241a" glow={false} />)}{T(k, "nine", { y: 180, fill: "#ff9a7a" })}</>,
   "sl-sentforth": (k) => <>{B(k, "fire")}<k.Ground color="#140806" y={800} /><k.Figure x={800} y={800} s={1.5} fill="#4a1e14" glow={false} className="st-approach" />{People(k, 800, 8, { s: 0.4, gap: 170, y: 830, fill: "#50241a" })}</>,
@@ -501,7 +517,7 @@ export const PROPHET_SCENES = {
   "lt-travel": (k) => <>{B(k, "dusk", { stars: 100, seed: 613 })}<Dunes k={k} tint={1} /><g className="st-walk" style={{ "--fx": "-500px" }}>{Angel(k, 900, 560, 36)}{Angel(k, 1020, 540, 36, 0.4)}{Angel(k, 1140, 570, 36, 0.8)}</g><City k={k} x={1450} w={300} n={3} /></>,
   "lt-arrive": (k) => <>{B(k, "dusk", { stars: 60, seed: 614 })}<k.Ground color="#2a2014" y={800} /><House k={k} x={300} s={1.1} />{P(k, 600, { s: 0.9, cls: "st-tremble" })}{Angel(k, 1000, 500)}{Angel(k, 1150, 480, 34, 0.4)}{T(k, "a hard day", { y: 160 })}</>,
   "lt-unknown": (k) => <>{B(k, "night", { stars: 100, seed: 615 })}<k.Ground color="#2a2014" y={800} />{P(k, 550)}{Angel(k, 950, 500, 40)}{Angel(k, 1150, 480, 40, 0.4)}{T(k, "we come with the truth", { y: 160 })}</>,
-  "lt-rushing": (k) => <>{B(k, "fire")}<k.Ground color="#140806" y={800} /><House k={k} x={300} s={1.1} /><g className="st-walk" style={{ "--fx": "400px" }}>{People(k, 1050, 9, { s: 0.6, gap: 70, fill: "#4a1e14" })}</g></>,
+  "lt-rushing": (k) => <>{B(k, "fire")}<k.Ground color="#140806" y={800} /><House k={k} x={300} s={1.1} />{People(k, 1050, 9, { s: 0.6, gap: 70, fill: "#4a1e14", cls: "st-walk", from: 400 })}</>,
   "lt-guests": (k) => <>{B(k, "fire")}<k.Ground color="#140806" y={800} /><Door k={k} x={450} s={0.9} />{P(k, 450, { s: 0.85 })}{People(k, 1100, 7, { s: 0.6, gap: 70, fill: "#4a1e14" })}</>,
   "lt-daughters": (k) => <>{B(k, "fire")}<k.Ground color="#140806" y={800} /><Door k={k} x={450} s={0.9} />{P(k, 450, { s: 0.85 })}{People(k, 1100, 7, { s: 0.6, gap: 70, fill: "#4a1e14" })}{T(k, "fear Allah", { y: 160 })}</>,
   "lt-strong": (k) => <>{B(k, "night", { stars: 60, seed: 616 })}<k.Ground color="#140806" y={800} />{P(k, 500, { s: 0.85, pose: "kneel" })}{People(k, 1100, 8, { s: 0.65, gap: 70, fill: "#4a1e14" })}</>,
@@ -540,7 +556,7 @@ export const PROPHET_SCENES = {
   "is-ibdua": (k) => <>{B(k, "night", { stars: 280, seed: 706, rays: 0.12 })}<Mountain k={k} x={800} w={1400} h={380} color="#2e2218" />{P(k, 800, { s: 0.6, y: 560, pose: "kneel" })}{AR(k, "رَبَّنَا إِنِّي أَسْكَنتُ مِن ذُرِّيَّتِي", { y: 200, size: 70 })}</>,
   "is-thirst": (k) => <>{B(k, "desert", { sun: [800, 220, 110] })}<Hill k={k} x={800} y={900} w={1600} h={90} color="#6b4a2a" />{P(k, 700, { s: 0.8, pose: "kneel" })}{Glow(k, 880, 790, 90)}<text x={k.X(1000)} y={830} fontSize={k.narrow ? 34 : 48} textAnchor="middle" opacity=".5">🫙</text></>,
   "is-safa": (k) => <>{B(k, "desert", { sun: [1300, 200] })}<Hill k={k} x={300} h={420} w={700} color="#5a3a22" /><Hill k={k} x={1350} h={340} w={600} color="#4a2e1a" />{P(k, 300, { s: 0.6, y: 520 })}{T(k, "Safa", { x: 300, y: 600, fill: "#fff4d6" })}{Glow(k, 800, 860, 70)}</>,
-  "is-run": (k) => <>{B(k, "desert", { sun: [1300, 200] })}<Hill k={k} x={200} h={380} w={500} color="#5a3a22" /><Hill k={k} x={1400} h={380} w={500} color="#4a2e1a" /><g className="st-run-lr" style={{ "--rx": `${k.narrow ? 300 : 800}px` }}>{P(k, 400, { s: 0.6, y: 860 })}</g>{T(k, "Safa", { x: 200, y: 640 })}{T(k, "Marwah", { x: 1400, y: 640 })}</>,
+  "is-run": (k) => <>{B(k, "desert", { sun: [1300, 200] })}<Hill k={k} x={200} h={380} w={500} color="#5a3a22" /><Hill k={k} x={1400} h={380} w={500} color="#4a2e1a" /><k.Walk go={[0.6, 4.6, 8.6, 12.6, 16.6, 20.6, 24.6].map((t, i) => [t, i % 2 ? 0 : k.narrow ? 300 : 800])} speed={170} fade={false}>{P(k, 400, { s: 0.6, y: 860 })}</k.Walk>{T(k, "Safa", { x: 200, y: 640 })}{T(k, "Marwah", { x: 1400, y: 640 })}</>,
   "is-seven": (k) => <>{B(k, "dusk", { stars: 60, seed: 707 })}<Hill k={k} x={200} h={380} w={500} color="#4a2e1a" /><Hill k={k} x={1400} h={380} w={500} color="#4a2e1a" />{Array.from({ length: 7 }, (_, i) => T(k, String(i + 1), { x: 380 + i * 140, y: 300, size: 54, d: i * 0.4 }))}</>,
   "is-symbols": (k) => <>{B(k, "night", { stars: 200, seed: 708 })}<Hill k={k} x={200} h={380} w={500} color="#3a2a1e" /><Hill k={k} x={1400} h={380} w={500} color="#3a2a1e" />{People(k, 800, 9, { s: 0.4, gap: 110, y: 860, fill: "url(#st-figure)" })}{AR(k, "إِنَّ الصَّفَا وَالْمَرْوَةَ مِن شَعَائِرِ اللَّهِ", { y: 220, size: 64 })}</>,
   "is-voice": (k) => <>{B(k, "dusk", { stars: 100, seed: 709 })}<Hill k={k} x={1300} h={380} w={600} color="#4a2e1a" />{P(k, 1300, { s: 0.6, y: 520 })}<Rings x={k.X(700)} y={760} c="#fff4d6" /></>,

@@ -2,6 +2,7 @@
 // people only as faceless silhouettes, no faces anywhere. The shared pieces
 // (Figure, Sky, Stars…) are passed in as `k` so this file doesn't import
 // Scenes.jsx back.
+import { useGait } from "./Live.jsx";
 
 const FONT = "Plus Jakarta Sans, sans-serif";
 const AR = "Amiri Quran, Amiri, serif";
@@ -15,12 +16,18 @@ function Glyph({ k, text, y = 300, size = 110, fill = "#f3d58e", d = 0.6 }) {
   return <text x="800" y={y} textAnchor="middle" direction="rtl" fill={fill} fontSize={k.narrow ? size * 0.62 : size} fontFamily={AR} className="st-salam" style={{ animationDelay: `${d}s` }}>{text}</text>;
 }
 
-function Crowd({ k, x, y = 780, n = 5, s = 0.55, gap = 90, fill = "#2a2422", pose = "stand", className = "", d = 0 }) {
+// A row of people. Walking, running and stepping back are done per person
+// (each with its own feet and a small delay), so a crowd never slides as one.
+const MOVE = /\b(st-walk|st-run-lr|st-pushback)\b/;
+function Crowd({ k, x, y = 780, n = 5, s = 0.55, gap = 90, fill = "#2a2422", pose = "stand", className = "", d = 0, from }) {
+  const m = className.match(MOVE);
+  const rest = className.replace(MOVE, "").trim();
+  const dir = x > 800 ? -1 : 1;
   return (
-    <g className={className}>
+    <g className={rest}>
       {Array.from({ length: n }, (_, i) => (
-        <g key={i} className="st-appear" style={{ animationDelay: `${d + i * 0.12}s` }}>
-          <k.Figure x={x + (i - (n - 1) / 2) * gap} y={y + (i % 2) * 14} s={s * (0.92 + (i % 3) * 0.06)} pose={pose} fill={fill} glow={false} />
+        <g key={i} className={m ? "" : "st-appear"} style={m ? undefined : { animationDelay: `${d + i * 0.12}s` }}>
+          <k.Figure x={x + (i - (n - 1) / 2) * gap} y={y + (i % 2) * 14} s={s * (0.92 + (i % 3) * 0.06)} pose={pose} fill={fill} glow={false} className={m ? m[1] : ""} from={from} dir={from != null ? (from > 0 ? -1 : 1) : dir} d={d + (dir > 0 ? n - 1 - i : i) * 0.18 + ((i * 37) % 10) / 40} />
         </g>
       ))}
     </g>
@@ -225,13 +232,21 @@ function Path({ k }) {
 
 const Rings = ({ x = 800, y = 450, c = "#f3d58e", n = 3 }) => Array.from({ length: n }, (_, i) => <circle key={i} cx={x} cy={y} r="300" fill="none" stroke={c} strokeWidth="2" className="st-ripple" style={{ animationDelay: `${i * 1.2}s` }} />);
 
+// An animal drawn as one picture rises and falls a little with each step.
+function Plod({ children }) {
+  const g = useGait(0.3);
+  if (!g) return children;
+  const u = Math.max(g.feet[0].up, g.feet[1].up);
+  return <g transform={`translate(0 ${-Math.round(u * 0.25 * 10) / 10})`}>{children}</g>;
+}
+
 function Animals({ k, items, y = 800, fromX = 1500, toX = 900 }) {
   return (
     <g>
       {items.map((e, i) => (
-        <g key={i} className="st-walk" style={{ "--fx": `${k.X(fromX) - k.X(toX) + i * 40}px`, animationDelay: `${i * 0.5}s` }}>
-          <text x={k.X(toX) + (i % 2) * 60 - (i >> 1) * 4} y={y - (i % 2) * 6} fontSize={k.narrow ? 46 : 64} textAnchor="middle">{e}</text>
-        </g>
+        <k.Walk key={i} from={k.X(fromX) - k.X(toX) + i * 40} delay={0.3 + i * 0.5} speed={k.narrow ? 70 : 130}>
+          <Plod><text x={k.X(toX) + (i % 2) * 60 - (i >> 1) * 4} y={y - (i % 2) * 6} fontSize={k.narrow ? 46 : 64} textAnchor="middle" transform={fromX > toX ? undefined : `scale(-1 1) translate(${-2 * (k.X(toX) + (i % 2) * 60 - (i >> 1) * 4)} 0)`}>{e}</text></Plod>
+        </k.Walk>
       ))}
     </g>
   );
@@ -800,7 +815,7 @@ export const MORE = {
   madman: (k) => (
     <>
       <k.Sky kind="fire" /><rect width="1600" height="900" fill="#000" opacity=".35" /><k.Ground color="#120605" y={790} />
-      <g className="st-pushback">{Nuh(k, { x: 420, y: 790, s: 0.85 })}</g>
+      {Nuh(k, { x: 420, y: 790, s: 0.85, className: "st-pushback" })}
       <Crowd k={k} x={1100} y={800} n={6} s={0.6} gap={100} fill="#2a1612" className="st-tremble" />
     </>
   ),
@@ -839,7 +854,7 @@ export const MORE = {
       <k.Sky kind="fire" /><rect width="1600" height="900" fill="#000" opacity=".4" /><k.Ground color="#120605" y={790} />
       {Nuh(k, { x: 420, y: 790 })}
       <Crowd k={k} x={1150} y={800} n={5} s={0.6} gap={100} fill="#2a1612" />
-      {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={k.X(1100)} cy={560} r="16" fill="#6a5a4a" className="st-throw" style={{ "--tx": `${k.X(480) - k.X(1100) + (i % 3) * 30}px`, "--ty": `${-40 + (i % 2) * 40}px`, animationDelay: `${i * 0.5}s` }} />)}
+      {Array.from({ length: 6 }, (_, i) => <k.Throw key={i} tx={k.X(560) - k.X(1100) + (i % 3) * 40} ty={222 + (i % 2) * 8} delay={0.5 + i * 0.55} T={1.1} peak={150 + (i % 3) * 30}><circle cx={k.X(1100)} cy={560} r="16" fill="#6a5a4a" /></k.Throw>)}
     </>
   ),
   bringit: (k) => (

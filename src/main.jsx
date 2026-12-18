@@ -12,6 +12,7 @@ import "./stories/stories.css";
 import "./stories/extras.css";
 import "./stories/cinema.css";
 import "./surprise/surprise.css";
+import "./sins/sins.css";
 import "./daily/daily.css";
 import "./pages/home.css";
 import "./academy/academy.css";

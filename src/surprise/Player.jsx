@@ -38,11 +38,13 @@ export function untilNext() {
   return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
 }
 
-export default function SurprisePlayer({ video, onClose, autoplay = false }) {
+// Also used by the Sins lessons (src/sins/), which pass their own opening line,
+// labels, end note and drawings (renderShot gives [camera, drawing] for a shot).
+export default function SurprisePlayer({ video, onClose, autoplay = false, opening = openingFor, kicker = "Today's Surprise", intro = "A one-minute surprise", endNote, note, renderShot, onEnd, seenKey = "deenhub_surprise_seen" }) {
   const steps = useMemo(() => [
-    { opening: true, say: openingFor(video), art: "__opening", min: 4.5 },
+    { opening: true, say: opening(video), art: "__opening", min: 4.5 },
     ...video.shots,
-  ].map((s) => ({ ...s, est: Math.max(s.min || 4, (s.say ? estSay(s.say) : 0) + (s.ar ? estAr(s.ar) : 0)) + 0.3 })), [video]);
+  ].map((s) => ({ ...s, est: Math.max(s.min || 4, (s.say ? estSay(s.say) : 0) + (s.ar ? estAr(s.ar) : 0)) + 0.3 })), [video, opening]);
   const total = steps.reduce((a, s) => a + s.est, 0);
 
   const [i, setI] = useState(0);
@@ -57,6 +59,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false }) {
   const [take, setTake] = useState(0); // bumped by Restart, so the shot starts over
   const pausedRef = useRef(false);
   const shotStartRef = useRef(0);
+  const shotKeyRef = useRef(""); // which shot shotStartRef belongs to
   const runRef = useRef(null);
   const step = steps[i];
 
@@ -107,6 +110,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false }) {
     runRef.current = run;
     const shotStart = clock.current.t;
     shotStartRef.current = shotStart;
+    shotKeyRef.current = `${i}:${take}`;
     (async () => {
       const have = await loadRecorded();
       if (step.say) {
@@ -139,7 +143,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false }) {
       await waitFor(Math.max(0.8, left), run);
       if (run.cancelled) return;
       if (i + 1 < steps.length) setI(i + 1);
-      else { setEnded(true); setAmbience(null); try { localStorage.setItem("deenhub_surprise_seen", video.id); } catch { /* ignore */ } }
+      else { setEnded(true); setAmbience(null); onEnd?.(video); try { localStorage.setItem(seenKey, video.id); } catch { /* ignore */ } }
     })();
     return () => { run.cancelled = true; };
   }, [i, take, started, ended, step, steps.length, play, waitFor, video.id]);
@@ -181,9 +185,13 @@ export default function SurprisePlayer({ video, onClose, autoplay = false }) {
   }
   function start() { primeAudio(); setStarted(true); }
 
-  const [cam, el] = step.opening ? OPENING : SHOTS[step.art] || OPENING;
   const doneBefore = steps.slice(0, i).reduce((a, s) => a + s.est, 0);
-  const inShot = Math.max(0, elapsed - shotStartRef.current);
+  // seconds into this shot (0 until its run has started, so a new shot never flashes its end)
+  const inShot = shotKeyRef.current === `${i}:${take}` ? Math.max(0, elapsed - shotStartRef.current) : 0;
+  // A shot is [camera, drawing]; a drawing can be a function of the time
+  // into the shot (seconds) and the shot's length, for JavaScript motion.
+  const raw = (step.opening ? OPENING : (renderShot ? renderShot(step, inShot) : SHOTS[step.art])) || OPENING;
+  const [cam, el] = typeof raw[1] === "function" ? [raw[0], raw[1](inShot, step.est)] : raw;
   const shown = ended ? total : started ? doneBefore + Math.min(inShot, step.est) : 0;
 
   // Caption under the picture: the narration line, or the meaning of the Arabic.
@@ -197,7 +205,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false }) {
   return (
     <div className="sv-player">
       <div className="sv-top">
-        <div><small>Today's Surprise · {video.kind}</small><h2>{started ? video.title : "A one-minute surprise"}</h2></div>
+        <div><small>{kicker} · {video.kind}</small><h2>{started ? video.title : intro}</h2></div>
         {onClose && <button className="sv-x" onClick={onClose} aria-label="Close">✕</button>}
       </div>
 
@@ -228,7 +236,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false }) {
             <h3>{video.title}</h3>
             <p>{video.lesson}</p>
             <p className="src">Sources: {video.sources.join(" · ")}</p>
-            <p className="next">A new surprise for everyone in {untilNext()} (midnight Makkah time)</p>
+            {endNote || <p className="next">A new surprise for everyone in {untilNext()} (midnight Makkah time)</p>}
             <div className="row">
               <button className="sv-btn main" onClick={restart}>↺ Watch again</button>
               {onClose && <button className="sv-btn" onClick={onClose}>Close</button>}
@@ -258,7 +266,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false }) {
           sayWords.map((w, n) => <span key={n} className={`word ${n < lit || !started ? "on" : ""}`}>{w} </span>)
         ) : null}
       </div>
-      <p className="sv-note">Our narration retells the reports in simple words; the Arabic and its meaning are the exact sources. People are shown with light in place of faces, and the Prophet ﷺ is never drawn.</p>
+      <p className="sv-note">{note}{note ? " " : ""}Our narration retells the reports in simple words; the Arabic and its meaning are the exact sources. People are shown with light in place of faces, and the Prophet ﷺ is never drawn.</p>
     </div>
   );
 }
