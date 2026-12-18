@@ -30,6 +30,7 @@ import "./styles.css";
 import "./polish.css";
 import "./premium.css";
 import "./pages/prizes.css";
+import "./gifts/gifts.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

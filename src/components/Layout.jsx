@@ -29,6 +29,7 @@ const PROFILE_LINKS = [
   { path: "/rewards", label: "Levels & rewards", emoji: "⭐" },
   { path: "/bookmarks", label: "Bookmarks", emoji: "❤️" },
   { path: "/certificates", label: "Certificates", emoji: "📜" },
+  { path: "/gifts", label: "My gifts", emoji: "🎁" },
   { path: "/family", label: "My family", emoji: "🏡" },
   { path: "/classes", label: "My classes", emoji: "🧑‍🏫" },
   { path: "/settings", label: "Settings", emoji: "⚙️" },

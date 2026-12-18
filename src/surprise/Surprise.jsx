@@ -1,11 +1,12 @@
 // The Home card ("Today's Surprise") and the /surprise page.
 // Everyone in the world gets the same video each day; it changes at
-// midnight Makkah time. /surprise/1 ... /surprise/7 open a given video.
+// midnight Makkah time: video N on day N of the month, a bonus replay on
+// the 31st. /surprise/1 ... /surprise/30 open a given video.
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import SurprisePlayer, { primeAudio, untilNext } from "./Player.jsx";
-import { VIDEOS, todaysIndex } from "./videos.js";
+import { VIDEOS, isBonusDay, todaysIndex } from "./videos.js";
 import { TRIAL_ALL_UNLOCKED } from "../plans.js";
 import "./surprise.css";
 
@@ -34,7 +35,7 @@ export function SurpriseCard() {
           <span className="sv-gift">🎁</span>
         </span>
         <span>
-          <small>Today's Surprise · 1 minute</small>
+          <small>{isBonusDay() ? "Bonus day · a favourite again" : `Today's Surprise · video ${todaysIndex() + 1} of ${VIDEOS.length}`}</small>
           <b>{seen ? video.title : "Tap to unwrap today's video"}</b>
           <span className="sv-meta">{seen ? `${video.kind} · watched ✓ · ` : "The same surprise for the whole Ummah · "}new one in {untilNext()}</span>
         </span>

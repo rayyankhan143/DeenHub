@@ -1,0 +1,53 @@
+/* Gift videos: a warm gold-and-crimson "present" look, so they never look
+   like the daily Surprise (dark blue / gold). */
+.gift-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #2e7d4f; color: #fff; font-size: .72rem; font-weight: 800; letter-spacing: .12em; vertical-align: middle; }
+.sv-title .gift-badge { justify-self: center; margin-top: 4px; animation: a-in 1s 1.6s both; }
+
+.sv-player.gift .sv-stage { box-shadow: 0 0 0 3px #e0b85a, 0 0 0 7px #8e1f2f, 0 30px 80px rgba(0, 0, 0, .6); }
+.sv-player.gift .sv-title { background: radial-gradient(circle at 50% 45%, rgba(224, 184, 90, .22), transparent 60%); }
+.sv-player.gift .sv-title small { color: #ffd98a; }
+.sv-player.gift .sv-end { background: radial-gradient(circle at 50% 40%, rgba(224, 184, 90, .25), transparent 60%), rgba(40, 8, 16, .92); }
+
+.gift-overlay { background: radial-gradient(circle at 50% 30%, rgba(92, 20, 32, .97), rgba(10, 3, 6, .98) 70%); }
+
+/* the unwrap card */
+.gift-unwrap { width: min(440px, 100%); text-align: center; display: grid; gap: 10px; justify-items: center; color: #fff6e6; padding: 26px 20px; border-radius: 24px; background: linear-gradient(160deg, #5a1422, #2a0a12); box-shadow: 0 0 0 2px #e0b85a, 0 30px 80px rgba(0, 0, 0, .6); }
+.gift-unwrap small { color: #ffd98a; letter-spacing: .25em; text-transform: uppercase; font-weight: 800; font-size: .78rem; }
+.gift-unwrap h2 { margin: 0; color: #fff; font-size: clamp(1.3rem, 4vw, 1.8rem); }
+.gift-unwrap p { margin: 0; }
+.gift-unwrap .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.gift-unwrap a { color: #ffd98a; }
+.gift-box { position: relative; width: 110px; height: 104px; margin: 6px 0; }
+.gift-box .body { position: absolute; left: 10px; right: 10px; bottom: 0; height: 66px; border-radius: 8px; background: linear-gradient(90deg, transparent 42%, #e0b85a 42% 58%, transparent 58%), #b3243a; }
+.gift-box .lid { position: absolute; left: 0; right: 0; top: 18px; height: 24px; border-radius: 6px; background: linear-gradient(90deg, transparent 42%, #f0cd78 42% 58%, transparent 58%), #cf3049; animation: gift-lid 1.2s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.gift-box .bow { position: absolute; left: 50%; top: -6px; font-size: 34px; transform: translateX(-50%); animation: gift-lid 1.2s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes gift-lid { 0% { translate: 0 0; rotate: 0deg; } 60% { translate: 8px -26px; rotate: 14deg; } 100% { translate: 6px -18px; rotate: 10deg; } }
+@media (prefers-reduced-motion: reduce) { .gift-box .lid, .gift-box .bow { animation: none; } }
+
+/* /gifts page */
+.gift-count { padding: 12px 16px; margin: 0 0 14px; }
+.gift-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.gift-card { display: flex; gap: 14px; align-items: center; padding: 12px; }
+.gift-card b { display: block; font-size: 1.02rem; margin: 2px 0 4px; }
+.gift-card .muted a { font-weight: 600; }
+.gift-kind { color: #b3243a; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .7rem; }
+:root[data-theme="dark"] .gift-kind { color: #f08a9a; }
+.gift-thumb { position: relative; flex: 0 0 84px; height: 84px; border: 0; border-radius: 16px; cursor: pointer; font-size: 38px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(90deg, transparent 44%, #e0b85a 44% 56%, transparent 56%), linear-gradient(145deg, #b3243a, #5a1422); }
+.gift-card.open .gift-thumb { background: radial-gradient(circle at 50% 40%, rgba(224, 184, 90, .5), transparent 65%), linear-gradient(145deg, #5a1422, #2a0a12); box-shadow: 0 0 0 2px #e0b85a; }
+.gift-thumb i { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: #e0b85a; color: #3a0c16; font-size: 12px; font-style: normal; display: grid; place-items: center; }
+.gift-thumb:disabled { cursor: default; opacity: .75; }
+.gift-card.locked b { color: var(--muted, #777); }
+
+/* small "gift progress" strips used on the Sins page and Academy */
+.gift-strip { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 14px; background: linear-gradient(90deg, rgba(179, 36, 58, .1), rgba(224, 184, 90, .14)); border: 1px solid rgba(224, 184, 90, .5); margin: 0 0 12px; font-size: .92rem; }
+.gift-strip > span:first-child { font-size: 1.5rem; }
+.gift-strip a { font-weight: 700; }
+
+/* Sins quick questions */
+.sn-check { display: grid; gap: 10px; padding: 14px 16px; }
+.sn-check .q { display: grid; gap: 6px; }
+.sn-check .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.sn-check .opts button { border: 1px solid var(--line, #ddd); background: var(--surface, #fff); color: inherit; padding: 7px 12px; border-radius: 10px; cursor: pointer; font: inherit; font-size: .9rem; text-align: left; }
+.sn-check .opts button.right { background: #2e7d4f; color: #fff; border-color: #2e7d4f; }
+.sn-check .opts button.wrong { background: rgba(179, 36, 58, .12); border-color: #b3243a; }

@@ -19,6 +19,8 @@
 // only shown as a light. Angels are only shown as light.
 //
 // This file is also read by scripts/surprise.mjs, so it holds data only.
+// Videos 8 to 30 are in videosMore.js (staged as data, drawn by Stage.jsx).
+import { MORE_VIDEOS } from "./videosMore.js";
 
 export const VIDEOS = [
   {
@@ -152,21 +154,33 @@ export const VIDEOS = [
       { art: "tonight", say: "Say it tonight. And again, tomorrow morning." },
     ],
   },
+  ...MORE_VIDEOS,
 ];
 
 // How the English voice should say a few names (the screen keeps the normal
 // spelling). Applied before the stories' own respellings (script.js).
-const SAY = [[/\bKhadijah\b/g, "Khadeejah"], [/\bSa'd's\b/g, "Saad's"], [/\bSa'd\b/g, "Saad"], [/\bMu'adh\b/g, "Mu-aath"], [/\bHira\b/g, "Hiraa"], [/\bAshura\b/g, "Aashooraa"]];
+const SAY = [[/\bKhadijah\b/g, "Khadeejah"], [/\bSa'd's\b/g, "Saad's"], [/\bSa'd\b/g, "Saad"], [/\bMu'adh\b/g, "Mu-aath"], [/\bHira\b/g, "Hiraa"], [/\bAshura\b/g, "Aashooraa"], [/\bUwais\b/g, "Oo-wais"], [/\bThawr\b/g, "Thowr"], [/\bAbrahah\b/g, "Abraha"], [/\bHudaybiyah\b/g, "Hudaybiya"]];
 export const respell = (t = "") => SAY.reduce((a, [re, to]) => a.replace(re, to), t);
 
 // The opening line of every video.
 export const openingFor = (v) => `Today's surprise. ${v.title}.`;
 
 /* ---------- Which video is today's, for everyone ---------- */
-// Makkah time is UTC+3 all year, so midnight there is 21:00 UTC.
+// One video for each day of the month, by the date in Makkah (UTC+3, no
+// daylight saving, so midnight there is 21:00 UTC): day 1 shows video 1,
+// day 2 video 2 ... day 30 video 30. Months of 29 or 30 days simply end
+// there. Day 31 is a bonus day that replays one video, a different one in
+// each 31-day month.
 const KSA = 3 * 3600e3, DAY = 86400e3;
-// The KSA day on which video 0 was first shown (8 December 2026).
-const START = Math.floor((Date.UTC(2026, 11, 8) + 0) / DAY);
 export const ksaDay = (now = Date.now()) => Math.floor((now + KSA) / DAY);
-export const todaysIndex = (now = Date.now()) => (((ksaDay(now) - START) % VIDEOS.length) + VIDEOS.length) % VIDEOS.length;
+export const ksaDate = (now = Date.now()) => new Date(now + KSA);
+export const BONUS_DAY = 31;
+export function todaysIndex(now = Date.now()) {
+  const d = ksaDate(now);
+  const day = d.getUTCDate();
+  const n = VIDEOS.length;
+  if (day <= n) return day - 1;
+  return (d.getUTCMonth() * 7 + d.getUTCFullYear()) % n;
+}
+export const isBonusDay = (now = Date.now()) => ksaDate(now).getUTCDate() > VIDEOS.length;
 export const msToNext = (now = Date.now()) => DAY - ((now + KSA) % DAY);

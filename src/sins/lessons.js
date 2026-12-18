@@ -330,3 +330,22 @@ export const sinTitle = (id) => { const s = findSin(id); return s ? `${s.icon} $
 
 // The opening line of every Sins video.
 export const sinOpening = (v) => `A made-up story about ${v.sin.toLowerCase()}. ${v.title}.`;
+
+// Two quick questions after each video (right answer written first; the page
+// mixes the order). Answering both right counts the video towards a Gift
+// video: every 4 videos in a row on the list (SIN_GIFT_GROUP) unwrap one.
+export const SIN_GIFT_GROUP = 4;
+export const SIN_CHECKS = {
+  lying: [["What did Zayd say broke the vase?", ["The cat", "The wind", "His sister", "The ball by itself"]], ["What did Mum say a lie breaks?", ["Trust", "The vase", "The window", "A promise to the cat"]]],
+  stealing: [["What did Amina take from the shop?", ["One sweet", "A drink", "A toy car", "Some crisps"]], ["How did Amina put it right?", ["She paid and said sorry herself", "She hid the wrapper", "Dad paid without telling anyone", "She gave the sweet to her friend"]]],
+  parents: [["What was Mum carrying when she asked Omar for help?", ["Heavy shopping bags", "A basket of washing", "A big box of books", "A tray of tea"]], ["What did Omar do to say sorry?", ["Made Mum a cup of tea", "Bought Mum flowers", "Cleaned his room", "Gave Mum his tablet"]]],
+  backbiting: [["What is backbiting?", ["Saying something true about someone that they would dislike", "Only telling lies about people", "Talking loudly at lunch", "Sitting with a new friend"]], ["What was special about Hana's lunch?", ["It was her grandmother's recipe", "It came from a shop", "It was very spicy", "Her friend made it"]]],
+  cheating: [["What did Bilal do the night before the test?", ["Played games instead of studying", "Studied with Dad", "Went to bed early", "Read a story"]], ["What mark did Bilal get on Friday, all his own?", ["Seven out of ten", "Ten out of ten", "Zero", "Five out of ten"]]],
+  mocking: [["Why did the boys laugh at the new boy?", ["His very big, round glasses", "His old shoes", "His lunch", "His bag"]], ["What turned out to be special about Yahya?", ["He was the best goalkeeper in the school", "He was the fastest runner", "He was the best at spelling", "He had the most friends"]]],
+  "bad-words": [["Where did Ali learn the bad word?", ["From an online game", "From his brother", "From a film", "From school"]], ["What did Dad say to do when you are angry?", ["Breathe and say a'udhu billah", "Shout into a pillow", "Throw something soft", "Go and play a game"]]],
+  promises: [["What did Maryam borrow from Noor?", ["Her favourite book", "Her bike", "Her pencil case", "Her doll"]], ["What did Maryam do from then on?", ["Promised less, said in sha Allah and kept every word", "Never borrowed anything again", "Bought Noor a new book", "Wrote her promises down"]]],
+  salah: [["Which prayer did Ibrahim miss?", ["Asr", "Fajr", "Dhuhr", "Isha"]], ["What did the hadith compare the five prayers to?", ["A river by your door", "Five bright stars", "A tall tree", "A key to a house"]]],
+  jealousy: [["What did Noor do to Layla's bicycle?", ["Let the air out of the tyre", "Hid the bell", "Scratched the paint", "Took the basket"]], ["What did Noor say when she said sorry?", ["Your bike is beautiful, ma sha Allah", "I wish it was mine", "It was an accident", "I'll buy you a new one"]]],
+  arrogance: [["What happened in the final race?", ["Talha looked back to laugh and tripped", "Musab won the race", "The race was cancelled", "Talha's shoe came off"]], ["What did Grandpa give Talha to do for a month?", ["Coach Musab", "Run every morning alone", "Give away his medals", "Stay off sports day"]]],
+  animals: [["Where did the children put the baby birds?", ["In a shoebox", "In a cage", "In their bedroom", "In a basket"]], ["What job did Grandpa give them every morning?", ["Fill a water bowl for the birds", "Feed the cat", "Clean the garden", "Build a bird house"]]],
+};
