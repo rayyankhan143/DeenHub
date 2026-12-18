@@ -84,3 +84,13 @@
 @media (min-width: 900px) { .fr-two { grid-template-columns: 1fr 1fr; } }
 .sp-late { color: #c46a1a; }
 .fr-tabs .chip.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+/* Sidebar foot: Tools and the Inbox icon side by side, above the profile button. */
+.foot-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+.foot-row .tools-btn { flex: 1; min-width: 0; }
+.foot-row .bell-wrap.row { margin-bottom: 0; flex: none; }
+.inbox-sq { position: relative; display: grid; place-items: center; width: 56px; height: 100%; min-height: 56px; border-radius: 16px; cursor: pointer;
+  color: var(--accent); background: var(--surface-solid); border: 1px solid var(--line); transition: border-color .15s ease, transform .15s ease; }
+.inbox-sq:hover, .inbox-sq[aria-expanded="true"] { border-color: var(--accent); transform: translateY(-1px); }
+.inbox-sq.has { background: var(--accent); color: #fff; border-color: var(--accent); }
+.inbox-sq.has svg { animation: inbox-nudge 2.4s ease-in-out 1; }
+.inbox-sq .bell-count { top: -6px; right: -6px; }

@@ -96,7 +96,7 @@ function ToolsButton({ onClick }) {
   return (
     <Link to={TOOLS_HUB.path} className="tools-btn" onClick={onClick}>
       <span className="tools-btn-icon" aria-hidden="true"><Icon width={18} height={18} /></span>
-      <span className="tools-btn-text"><b>Tools</b><small>Qibla, Zakat, Qada, Halal check…</small></span>
+      <span className="tools-btn-text"><b>Tools</b><small>Qibla, Zakat &amp; more</small></span>
       <span aria-hidden="true">→</span>
     </Link>
   );
@@ -232,8 +232,10 @@ export default function Layout() {
         </nav>
         <div className="sidebar-foot pm-wrap" ref={menuRef}>
           {menuOpen && <ProfileMenu onClose={() => setMenuOpen(false)} />}
-          <Bell place="side" />
-          <ToolsButton />
+          <div className="foot-row">
+            <ToolsButton />
+            <Bell place="side" />
+          </div>
           <button type="button" className="pm-btn card" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen((o) => !o)}>
             <span className="avatar" aria-hidden="true">{initial(user?.name)}</span>
             <span className="sidebar-user-text">

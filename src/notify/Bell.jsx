@@ -74,11 +74,10 @@ export default function Bell({ place = "top" }) {
   return (
     <div className={"bell-wrap" + (place === "side" ? " row" : "")} ref={wrap}>
       {place === "side" ? (
-        <button type="button" className={"inbox-row" + (count ? " has" : "")} aria-expanded={open} aria-haspopup="dialog"
-          aria-label={label} onClick={() => setOpen((o) => !o)}>
-          <span className="inbox-row-icon" aria-hidden="true"><Envelope size={18} /></span>
-          <span className="inbox-row-text"><b>Inbox</b><small>{count ? `${count} new` : "Requests and updates"}</small></span>
-          {count > 0 ? <span className="inbox-count">{count > 99 ? "99+" : count}</span> : <span aria-hidden="true" className="muted">›</span>}
+        <button type="button" className={"inbox-sq" + (count ? " has" : "")} aria-expanded={open} aria-haspopup="dialog"
+          aria-label={label} title="Inbox" onClick={() => setOpen((o) => !o)}>
+          <Envelope size={22} />
+          {count > 0 && <span className="bell-count">{count > 99 ? "99+" : count}</span>}
         </button>
       ) : (
         <button type="button" className={"bell-btn" + (count ? " has" : "")} aria-expanded={open} aria-haspopup="dialog"
