@@ -16,6 +16,7 @@
 import { PROGRAMS, findProgram } from "../src/spaces/programs.js";
 import { FAMILY_MAX } from "../src/plans.js";
 import { notify, parentsOf } from "./notify.js";
+import { findSin } from "../src/sins/lessons.js";
 
 // Logins a parent or teacher makes for a child/student have no email: the
 // person logs in with a username, stored as "<username>@user.deennest".
@@ -127,6 +128,13 @@ export const SPACE_TABLES = [
     link TEXT NOT NULL DEFAULT '',
     due_day TEXT NOT NULL DEFAULT '',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  )`,
+  // Sins lessons (src/sins/) a person has watched or read: shared ones tick themselves.
+  `CREATE TABLE IF NOT EXISTS sin_done (
+    user_id INTEGER NOT NULL,
+    sin TEXT NOT NULL,
+    done_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, sin)
   )`,
   `CREATE TABLE IF NOT EXISTS family_done (
     task_id INTEGER NOT NULL,
@@ -690,12 +698,29 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
       return json({ ok: true });
     }),
 
+    // A Sins lesson was watched (video) or read (card). If a parent shared it,
+    // the task ticks itself and the parents get a message (first time only).
+    "POST /api/sins/done": need(async (request, env, user) => {
+      const b = await body(request);
+      const item = findSin(String(b.id || ""));
+      if (!item) return json({ error: "Not found." }, 404);
+      const r = await env.DB.prepare("INSERT OR IGNORE INTO sin_done (user_id, sin) VALUES (?, ?)").bind(user.id, item.id).run();
+      if (r.meta?.changes) {
+        const fam = await myFamily(env, user.id);
+        const shared = fam?.role === "child" && await env.DB.prepare("SELECT 1 FROM family_tasks WHERE family_id = ? AND kind = 'sin' AND ref = ? AND child_id IN (0, ?)").bind(fam.id, item.id, user.id).first();
+        if (shared) {
+          await notify(env, (await parentsOf(env, user.id)).map((p) => p.id), { kind: "result", from: user.id, link: "/family", title: `${user.name} finished “${item.icon} ${item.title}”`, body: "Sins lesson you shared · ✅ done. A good moment to talk about it together." });
+        }
+      }
+      return json({ ok: true });
+    }),
+
     "POST /api/family/tick": need(async (request, env, user) => {
       const b = await body(request);
       const fam = await myFamily(env, user.id);
       const t = fam && await env.DB.prepare("SELECT * FROM family_tasks WHERE id = ? AND family_id = ? AND child_id IN (0, ?)").bind(Number(b.task_id), fam.id, user.id).first();
       if (!t) return json({ error: "Not found." }, 404);
-      if (t.kind === "story" || t.kind === "academy") return json({ error: "This one ticks itself when you finish it." }, 400);
+      if (t.kind === "story" || t.kind === "academy" || t.kind === "sin") return json({ error: "This one ticks itself when you finish it." }, 400);
       if (b.done) {
         const r = await env.DB.prepare("INSERT OR IGNORE INTO family_done (task_id, user_id) VALUES (?, ?)").bind(t.id, user.id).run();
         if (r.meta?.changes && fam.role === "child") {
@@ -770,7 +795,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
   };
 
   // ================= CLASSES =================
-  const TASK_KINDS = new Set(["story", "academy", "surah", "text", "exam"]);
+  const TASK_KINDS = new Set(["story", "academy", "surah", "text", "exam", "sin"]);
   // Check a task / shared item; exams only in classes.
   function checkTask(b, examOk) {
     const kind = String(b.kind || "");
@@ -780,6 +805,7 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
     let ref = clean(b.ref, 60);
     if (kind === "story" && !/^[a-z]{2,20}:\d{1,2}$/.test(ref)) return { error: "Pick a story and chapter." };
     if (kind === "academy" && !/^[a-z0-9-]{2,30}:[a-z0-9-]{1,40}$/.test(ref)) return { error: "Pick a lesson." };
+    if (kind === "sin" && !findSin(ref)) return { error: "Pick a Sins lesson." };
     if (kind === "surah") { const n = Number(ref); if (!(n >= 1 && n <= 114)) return { error: "Pick a surah." }; ref = String(n); }
     if (kind === "text" || kind === "exam") ref = "";
     const link = cleanLink(b.link);
@@ -807,19 +833,21 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
     if (!tasks.length || !userIds.length) return done;
     const qs = userIds.map(() => "?").join(",");
     const tq = tasks.map(() => "?").join(",");
-    const [ticks, stories, lessons, exams] = await Promise.all([
+    const [ticks, stories, lessons, sins, exams] = await Promise.all([
       env.DB.prepare(`SELECT task_id, user_id FROM ${tickTable} WHERE task_id IN (${tq})`).bind(...tasks.map((t) => t.id)).all(),
       tasks.some((t) => t.kind === "story") ? env.DB.prepare(`SELECT user_id, story, chapter FROM story_progress WHERE user_id IN (${qs})`).bind(...userIds).all() : { results: [] },
       tasks.some((t) => t.kind === "academy") ? env.DB.prepare(`SELECT user_id, course, lesson FROM academy_progress WHERE user_id IN (${qs})`).bind(...userIds).all() : { results: [] },
+      tasks.some((t) => t.kind === "sin") ? env.DB.prepare(`SELECT user_id, sin FROM sin_done WHERE user_id IN (${qs})`).bind(...userIds).all() : { results: [] },
       tickTable === "class_done" && tasks.some((t) => t.kind === "exam") ? env.DB.prepare(`SELECT task_id, user_id FROM class_exam_results WHERE task_id IN (${tq})`).bind(...tasks.map((t) => t.id)).all() : { results: [] },
     ]);
     for (const r of exams.results) ticks.results.push(r);
     const sp = new Set(stories.results.map((r) => `${r.user_id}|${r.story}:${r.chapter}`));
     const ap = new Set(lessons.results.map((r) => `${r.user_id}|${r.course}:${r.lesson}`));
+    const sn = new Set(sins.results.map((r) => `${r.user_id}|${r.sin}`));
     const tk = new Set(ticks.results.map((r) => `${r.user_id}|${r.task_id}`));
     for (const t of tasks) {
       for (const u of userIds) {
-        const ok = t.kind === "story" ? sp.has(`${u}|${t.ref}`) : t.kind === "academy" ? ap.has(`${u}|${t.ref}`) : tk.has(`${u}|${t.id}`);
+        const ok = t.kind === "story" ? sp.has(`${u}|${t.ref}`) : t.kind === "academy" ? ap.has(`${u}|${t.ref}`) : t.kind === "sin" ? sn.has(`${u}|${t.ref}`) : tk.has(`${u}|${t.id}`);
         if (ok) done.add(`${u}|${t.id}`);
       }
     }

@@ -6,6 +6,7 @@ on:
     paths:
       - "src/stories/**"
       - "src/surprise/videos.js"
+      - "src/sins/lessons.js"
       - "scripts/narration*"
       - ".github/workflows/narration.yml"
   workflow_dispatch:

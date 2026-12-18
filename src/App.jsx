@@ -54,6 +54,8 @@ const Fasts = page(() => import("./tools/Fasts.jsx"));
 const Halal = page(() => import("./tools/Halal.jsx"));
 const Stories = page(() => import("./stories/Stories.jsx"));
 const SurprisePage = page(() => import("./surprise/Surprise.jsx"));
+const Sins = page(() => import("./sins/Sins.jsx"));
+const SinLesson = page(() => import("./sins/Sins.jsx").then((m) => ({ default: m.SinLesson })));
 const Section = page(() => import("./pages/Section.jsx"));
 const Settings = page(() => import("./pages/Settings.jsx"));
 const InstallPage = page(() => import("./install/Install.jsx"));
@@ -97,6 +99,8 @@ export default function App() {
         <Route path="/academy/*" element={<Academy />} />
         <Route path="/stories/*" element={<Stories />} />
         <Route path="/surprise/:n?" element={<SurprisePage />} />
+        <Route path="/sins" element={<Sins />} />
+        <Route path="/sins/:id" element={<SinLesson />} />
         <Route path="/tools" element={<ToolsHub />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/qibla" element={<Qibla />} />

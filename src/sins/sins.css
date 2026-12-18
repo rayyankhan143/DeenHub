@@ -1,0 +1,44 @@
+/* Sins lessons (/sins) */
+.sn-page { display: grid; gap: 16px; }
+.sn-note { padding: 14px 16px; margin: 0; font-size: .95rem; }
+.sn-back { font-weight: 600; text-decoration: none; }
+.sn-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.sn-card { display: flex; gap: 14px; align-items: center; padding: 12px; }
+.sn-card b, .sn-mini b { display: block; font-size: 1.02rem; margin: 2px 0 4px; }
+.sn-kicker { color: var(--accent, #1f6f50); font-weight: 700; font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; }
+.sn-thumb { position: relative; flex: 0 0 84px; height: 84px; border: 0; border-radius: 16px; cursor: pointer; font-size: 40px;
+  background: radial-gradient(circle at 50% 40%, #f3d58e55, transparent 60%), linear-gradient(160deg, #123b2f, #0b1f2a); }
+.sn-thumb i { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: #f3d58e; color: #1a1030; font-size: 12px; font-style: normal; display: grid; place-items: center; }
+.sn-mini { display: flex; gap: 12px; align-items: center; padding: 12px 14px; text-decoration: none; color: inherit; }
+.sn-mini > span:first-child { font-size: 30px; }
+.sn-lesson { display: grid; gap: 14px; }
+.sn-done { margin: 0; font-weight: 700; color: var(--accent, #1f6f50); }
+.sn-talk ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.sn-talk, .sn-share { padding: 14px 16px; }
+.sn-share-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.sn-share-row select, .sn-share-row input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #ccc); background: var(--card, #fff); color: inherit; }
+.sn-share-row input { flex: 1 1 220px; }
+.sn-slide { position: relative; padding: 28px 24px 22px; max-width: 640px; margin: 0 auto; text-align: center; display: grid; gap: 10px; justify-items: center;
+  background: linear-gradient(170deg, var(--card, #fff), color-mix(in srgb, var(--amber, #e8b04a) 12%, var(--card, #fff))); }
+.sn-slide h2 { margin: 0; }
+.sn-slide-icon { font-size: 64px; line-height: 1; }
+.sn-tag { position: absolute; top: 10px; right: 12px; font-size: .7rem; opacity: .7; }
+.sn-story { font-size: 1.08rem; line-height: 1.6; margin: 0; }
+.sn-better { background: color-mix(in srgb, var(--accent, #1f6f50) 12%, transparent); border-radius: 14px; padding: 10px 14px; width: 100%; }
+.sn-better p { margin: 4px 0 0; }
+.sn-src { font-size: .85rem; opacity: .85; margin: 0; }
+
+/* animation bits used by src/sins/Scenes.jsx */
+.sn-bounce { animation: sn-bounce .7s ease-in infinite alternate; }
+@keyframes sn-bounce { from { transform: translateY(0); } to { transform: translateY(-120px); } }
+.sn-spin { animation: sn-spin 3s linear infinite; }
+@keyframes sn-spin { to { transform: rotate(360deg); } }
+.sn-circle { animation: sn-circle 4s linear infinite; }
+@keyframes sn-circle { 0% { transform: translate(0, 0); } 25% { transform: translate(160px, -40px); } 50% { transform: translate(260px, 40px); } 75% { transform: translate(100px, 80px); } 100% { transform: translate(0, 0); } }
+.sn-flap { transform-origin: -6px -6px; animation: sn-flap .3s ease-in-out infinite alternate; }
+@keyframes sn-flap { to { transform: scaleY(-.6); } }
+.sn-dot { animation: sn-dot 1s ease-in-out infinite; }
+@keyframes sn-dot { 50% { transform: translateY(-6px); opacity: .5; } }
+.sn-tumble { animation: sn-tumble 1.1s cubic-bezier(.5, 0, .7, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes sn-tumble { to { transform: translate(var(--tx), var(--ty)) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .sn-bounce, .sn-spin, .sn-circle, .sn-flap, .sn-dot { animation: none; } }

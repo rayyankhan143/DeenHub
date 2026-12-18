@@ -7,6 +7,7 @@
 // with a computer voice: the app plays real recitation for ayat.
 import { readdirSync, writeFileSync, readFileSync, mkdirSync, unlinkSync } from "node:fs";
 import { VIDEOS, openingFor, respell } from "../src/surprise/videos.js";
+import { SIN_VIDEOS, sinOpening } from "../src/sins/lessons.js";
 import { forSpeech, voiceKey, VOICE } from "../src/stories/script.js";
 
 const DIR = "public/surprise-voice";
@@ -16,8 +17,9 @@ const mode = process.argv[2] || "list";
 if (mode === "list") {
   const lines = new Map();
   const en = (t) => { const spoken = forSpeech(respell(t)); if (spoken) lines.set(voiceKey(spoken), { text: spoken }); };
-  for (const v of VIDEOS) {
-    en(openingFor(v));
+  // The Sins videos (src/sins/) use the same player and voice folder.
+  for (const v of [...VIDEOS, ...SIN_VIDEOS]) {
+    en(SIN_VIDEOS.includes(v) ? sinOpening(v) : openingFor(v));
     for (const s of v.shots) {
       if (s.say) en(s.say);
       if (s.ar?.text) lines.set(voiceKey(`AR|${s.ar.text}`), { text: s.ar.text, ar: true });
