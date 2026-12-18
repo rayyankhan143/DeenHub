@@ -10,7 +10,7 @@ export default {
     ["What can the word kifl mean?", ["A share or a pledge", "A sword or a shield", "A river or a sea", "A king or a judge"]],
     ["Why do most scholars say he was a prophet?", ["Allah lists him among prophets", "He wrote a book of law", "He ruled a great empire", "He built a famous mosque"]],
     ["Who should he not be mixed up with?", ["Dhul-Qarnayn", "Dhun-Nun", "Luqman", "Al-Khidr"]],
-    ["In Surah Sad, Allah says each of them was among the…", ["Best", "Richest", "Strongest", "Youngest"]],
+    ["In Surah Sad, Allah says each of them was among the…", ["Best", "Wisest", "Bravest", "Gentlest"]],
   ],
   3: [
     ["Who reported the story of his promise?", ["The early scholar Mujahid", "The Prophet's wife 'A'ishah", "The caliph 'Umar", "The scholar al-Bukhari"]],

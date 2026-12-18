@@ -71,6 +71,32 @@ const QURAN_SAY = "Quran";
 // this marker for "صلى الله عليه وسلم" (the browser fallback says it in English letters).
 export const SALLA_MARK = "{SAW}";
 const SALLA_SAY = SALLA_MARK;
+
+// Short Arabic phrases (ta'awwudh, basmalah, in sha Allah...) sound awful
+// when the English voice reads them from English letters. They are swapped
+// for a marker holding the real Arabic, and the recording script says that
+// piece with the Arabic voice (like ﷺ). Longest phrases first. The Arabic
+// text is only for the voice; the screen keeps the English spelling.
+export const ARABIC_PHRASES = [
+  [/\ba'?udhu billahi? min(?:a|ash)?[- ]?(?:ash-)?shaytan(?:i)?[- ]?(?:ar-|ir-)?rajim\b/gi, "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ", "a'udhu billahi minash-shaytanir-rajim"],
+  [/\ba'?udhu billahi?\b/gi, "أَعُوذُ بِاللَّهِ", "a'udhu billah"],
+  [/\bbismillahi awwalahu wa akhirahu\b/gi, "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ", "bismillahi awwalahu wa akhirahu"],
+  [/\bbismillah(?:i)?\b/gi, "بِسْمِ اللَّهِ", "bismillah"],
+  [/\bin shaa? Allah\b/gi, "إِنْ شَاءَ اللَّهُ", "in sha Allah"],
+  [/\bma shaa? Allah\b/gi, "مَا شَاءَ اللَّهُ", "ma sha Allah"],
+  [/\bal-?hamdu ?lillah\b/gi, "الْحَمْدُ لِلَّهِ", "al-hamdu lillah"],
+  [/\bLa ilaha illallah\b/gi, "لَا إِلَٰهَ إِلَّا اللَّهُ", "La ilaha illallah"],
+  [/\bHasbunallahu wa ni'mal wakil\b/gi, "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", "Hasbunallahu wa ni'mal wakil"],
+  [/\bInna lillahi wa inna ilayhi raji'un\b/gi, "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ", "Inna lillahi wa inna ilayhi raji'un"],
+  [/\bwa alaykum as-salam wa rahmatullah\b/gi, "وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللَّهِ", "wa alaykum as-salam wa rahmatullah"],
+  [/\bAs-salamu alaykum\b/gi, "السَّلَامُ عَلَيْكُمْ", "As-salamu alaykum"],
+  [/(?<![-\w])Amee?n\b/g, "آمِين", "Ameen"],
+];
+const AR_BACK = new Map(ARABIC_PHRASES.map(([, ar, en]) => [ar, en]));
+// For the browser's own voice and for captions: markers back to English letters.
+export const unmarkSpeech = (spoken = "", salla = "sallallahu alayhi wa sallam") =>
+  spoken.replace(/\{AR:([^}]*)\}/g, (_, ar) => AR_BACK.get(ar) || ar).replace(/\{SAW\}/g, salla);
+
 const SAY = [
   [/ﷺ/g, ", SALLA_SAY,"],
   [/\bAr-Rahman\b/g, "ar-Rah-maan"],
@@ -234,6 +260,7 @@ const SAY = [
 
 export function forSpeech(text = "") {
   let t = text;
+  for (const [re, ar] of ARABIC_PHRASES) t = t.replace(re, ` {AR:${ar}} `);
   for (const [re, to] of SAY) t = t.replace(re, to);
   return t
     .replace(/\(\s*,/g, "(").replace(/,\s*\)/g, ")")
@@ -243,6 +270,7 @@ export function forSpeech(text = "") {
     // Quotes stay (as a plain ") so the recording pauses around what was said.
     .replace(/[“”"]/g, '"').replace(/"\s*"/g, '"')
     .replace(/\s*·\s*/g, ", ")
+    .replace(/\}\s+(?=[,.!?:;"])/g, "}").replace(/"\s+\{/g, '"{')
     .replace(/\s+,/g, ",")
     .replace(/,\s*([,.!?:;])/g, "$1")
     .replace(/,\s*,/g, ",")

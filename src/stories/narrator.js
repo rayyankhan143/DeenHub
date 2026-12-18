@@ -3,7 +3,7 @@
 // GitHub Action). Anything not recorded yet falls back to the browser's own
 // voice (Web Speech API). The verses play as real recitation (Mishary
 // Alafasy, from quran.com's free audio).
-import { ayahAudio, forSpeech, scriptFor, voiceKey } from "./script.js";
+import { ayahAudio, forSpeech, scriptFor, unmarkSpeech, voiceKey } from "./script.js";
 export { ayahAudio, loadSource } from "./script.js";
 
 const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
@@ -75,7 +75,7 @@ export async function speak(text, run) {
     const ok = await playUrl(`/narration/${key}.mp3`, run);
     if (ok || run.cancelled) return;
   }
-  for (const c of chunks(spoken.replace(/"/g, "").replace(/\{SAW\}/g, "sallallahu alayhi wa sallam"))) {
+  for (const c of chunks(unmarkSpeech(spoken.replace(/"/g, "")))) {
     if (run.cancelled) return;
     await speakOne(c, run);
   }
