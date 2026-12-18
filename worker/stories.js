@@ -85,7 +85,7 @@ export function storyRoutes({ json, readJson, currentUser }) {
         if (cls.story !== story.id) return json({ error: "That class code is for a different story." }, 400);
       }
       // A teacher's class code opens the boss quiz even if the story isn't finished.
-      if (!UNLOCK_ALL && !code && !(await storyDone(env, user.id, story)) && !(await competitionStories(env)).includes(story.id)) {
+      if (!UNLOCK_ALL && user.role !== "admin" && !code && !(await storyDone(env, user.id, story)) && !(await competitionStories(env)).includes(story.id)) {
         return json({ error: "Finish the whole story first, then face the boss quiz." }, 403);
       }
       const pool = story.chapters.flatMap((c) => c.quiz.map((_, i) => [c.n, i]));
@@ -181,7 +181,8 @@ export function storyRoutes({ json, readJson, currentUser }) {
       const { results } = await env.DB.prepare("SELECT story, chapter, score, total FROM story_progress WHERE user_id = ?").bind(user.id).all();
       const progress = {};
       for (const r of results) (progress[r.story] ||= {})[r.chapter] = { score: r.score, total: r.total };
-      return json({ progress, open: await competitionStories(env) });
+      // Admins can open every story and chapter (testing); others follow the journey.
+      return json({ progress, open: user.role === "admin" ? PROPHETS.map((p) => p.id) : await competitionStories(env) });
     },
 
     "POST /api/stories/chapter": async (request, env) => {
@@ -196,7 +197,7 @@ export function storyRoutes({ json, readJson, currentUser }) {
       const done = (s, n) => results.some((r) => r.story === s && r.chapter === n);
       // The story before this one must be finished, and so must the chapter before.
       const idx = PROPHETS.findIndex((p) => p.id === story.id);
-      const free = UNLOCK_ALL || (await competitionStories(env)).includes(story.id);
+      const free = UNLOCK_ALL || user.role === "admin" || (await competitionStories(env)).includes(story.id);
       if (idx > 0 && !free) {
         const prev = STORIES[PROPHETS[idx - 1].id];
         if (prev && !prev.chapters.every((c) => done(prev.id, c.n))) return json({ error: "Finish the story before this one first." }, 403);

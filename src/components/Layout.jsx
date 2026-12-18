@@ -19,7 +19,8 @@ import { useUserState } from "../state/userState.jsx";
 import { MoonIcon, ShieldIcon, SunIcon } from "./Icons.jsx";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import { BRAND } from "../brand.js";
-import { userPlan } from "../plans.js";
+import { PLAN_LABEL, userPlan } from "../plans.js";
+import PlanGate from "./PlanGate.jsx";
 import { usePushRefresh } from "../state/push.js";
 
 // Navigation: Home + the 3 main tabs (SECTIONS in tabs.js). Everything personal
@@ -29,7 +30,6 @@ const PROFILE_LINKS = [
   { path: "/rewards", label: "Levels & rewards", emoji: "⭐" },
   { path: "/bookmarks", label: "Bookmarks", emoji: "❤️" },
   { path: "/certificates", label: "Certificates", emoji: "📜" },
-  { path: "/gifts", label: "My gifts", emoji: "🎁" },
   { path: "/family", label: "My family", emoji: "🏡" },
   { path: "/classes", label: "My classes", emoji: "🧑‍🏫" },
   { path: "/settings", label: "Settings", emoji: "⚙️" },
@@ -104,7 +104,7 @@ function ToolsButton({ onClick }) {
 }
 
 // What the "My plan" badge says. A claimed prize shows as Plus; the free week is a trial.
-const planName = (user) => ({ plus: "Plus", trial: "Free week" }[userPlan(user)] || "Free");
+const planName = (user) => PLAN_LABEL[userPlan(user)] || "Free";
 
 const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
 
@@ -194,7 +194,7 @@ export default function Layout() {
         <main id="main">
           <ErrorBoundary key={pathname}>
             <div className="page" key={pathname}>
-              <Outlet />
+              <PlanGate><Outlet /></PlanGate>
             </div>
           </ErrorBoundary>
         </main>
@@ -266,7 +266,7 @@ export default function Layout() {
       <main className="content" id="main">
         <ErrorBoundary key={pathname}>
           <div className="page" key={pathname}>
-            <Outlet />
+            <PlanGate><Outlet /></PlanGate>
           </div>
         </ErrorBoundary>
       </main>

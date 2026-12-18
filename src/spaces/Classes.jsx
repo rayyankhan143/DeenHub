@@ -11,6 +11,8 @@ import { CodeBox, InviteForm, Loading, PendingInvites, ResetPassword, useAction,
 import TaskForm, { KIND_LABEL, autoTicks, due, taskLink } from "./TaskForm.jsx";
 import { LiveBoard, LiveList, LiveNew } from "./LiveQuiz.jsx";
 import PlanBadge from "../components/PlanBadge.jsx";
+import { usePlan } from "../components/PlanGate.jsx";
+import { canStart } from "../plans.js";
 
 export default function Classes() {
   return (
@@ -32,6 +34,7 @@ function ClassList() {
   const [data, load, error] = useLoad("/api/classes");
   const [run, busy, msg] = useAction(load);
   const [name, setName] = useState("");
+  const plan = usePlan();
   const [code, setCode] = useState("");
   const nav = useNavigate();
   if (!data) return <Loading error={error} />;
@@ -58,9 +61,10 @@ function ClassList() {
         </form>
         <form className="card" onSubmit={async (e) => { e.preventDefault(); const r = await run("/api/classes/create", { name }); if (r?.id) nav(`/classes/${r.id}`); }}>
           <h2 className="sp-h">🧑‍🏫 Start a class</h2>
-          <p className="small muted">For a teacher, an imam or a parent running a study circle. Free.</p>
+          <p className="small muted">For a teacher, an imam or a parent running a study circle.</p>
           <label className="field"><span>Class name</span><input value={name} maxLength={50} placeholder="e.g. Year 5 Islamic Studies" onChange={(e) => setName(e.target.value)} /></label>
-          <button className="btn btn-primary" disabled={busy || !name.trim()}>Create class</button>
+          {!canStart("teacher", plan) && <p className="small notice">🔒 Starting a class needs the <Link to="/plan">Teacher plan</Link>. Joining a class with a code is free.</p>}
+          <button className="btn btn-primary" disabled={busy || !name.trim() || !canStart("teacher", plan)}>Create class</button>
         </form>
       </div>
       <LiveList />

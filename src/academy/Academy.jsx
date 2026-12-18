@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { api } from "../compete/api.js";
 import { useAuth } from "../state/auth.jsx";
-import { COURSES, COURSE_XP, CERT_PCT, HIFZ, PASS_MARK, UNIT_PASS_PCT, examQuestions, findCourse, unitIndexOf, unitQuestions, unitsOf } from "./courses.js";
-import { GiftPopup } from "../gifts/Gifts.jsx";
+import { COURSES, COURSE_GIFTS, COURSE_XP, CERT_PCT, HIFZ, PASS_MARK, UNIT_PASS_PCT, examQuestions, findCourse, unitIndexOf, unitQuestions, unitsOf } from "./courses.js";
+import { GiftAgain, GiftPopup } from "../gifts/Gifts.jsx";
 import { findGift } from "../gifts/gifts.js";
 import Hifz from "./Hifz.jsx";
 import { Ayah, Check, Diagram, Flow, Match, Order, Reveal, Schools, Sort, Steps } from "./Interactive.jsx";
@@ -150,7 +150,7 @@ function CoursePage() {
               <span className="ac-gift-ico" aria-hidden="true">🎁</span>
               <div>
                 <b>Unit {ui + 1} exam</b>
-                {res ? <span className="small">Passed {res.score}/{res.total} ({res.pct}%) · gift unwrapped: <Link to="/gifts">{gift?.title}</Link></span>
+                {res ? <span className="small">Passed {res.score}/{res.total} ({res.pct}%) · gift unwrapped: <GiftAgain id={gift?.id}>{gift?.title} ▶</GiftAgain></span>
                   : <span className="small muted">{unitQuestions(course, u.id).length} questions · {UNIT_PASS_PCT}% to pass (you can retry) · unlocks a gift video{lessonsDone ? "" : ` · pass the ${u.lessons.length} lessons first`}</span>}
               </div>
               {(lessonsDone || admin) && <Link to={`unit/${u.id}`} className={`btn btn-sm ${res ? "btn-ghost" : "btn-primary"}`}>{res ? "Try again" : "Start"}</Link>}
@@ -207,7 +207,7 @@ function ExamResult({ course, exam, retake, onChange }) {
     <div>
       <p className="ac-score"><strong>{exam.score}/{exam.total}</strong> ({exam.pct}%)</p>
       <p className={passed ? "ac-pass" : "ac-fail"}>{passed ? "✅ Passed" : `Below ${CERT_PCT}%`}</p>
-      {passed && <p><Link to="/certificates">📜 See your certificate</Link> · <Link to="/gifts">🎁 Your gift videos</Link></p>}
+      {passed && <p><Link to="/certificates">📜 See your certificate</Link>{COURSE_GIFTS[course.id] && <> · <GiftAgain id={COURSE_GIFTS[course.id]}>🎁 Watch your gift again</GiftAgain></>}</p>}
       <div className="ac-lock">🔒 This exam is locked after one try.</div>
       {retake === "pending" && <p className="muted">⏳ Your retake request is waiting for an admin.</p>}
       {retake === "rejected" && <p className="muted">Your last retake request was declined. You can ask again.</p>}

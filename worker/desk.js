@@ -1,5 +1,6 @@
 // Help desk (contact form -> admin inbox -> admin reply -> popup for the user)
 // and admin account controls (freeze / unfreeze, set a new password).
+import { PLAN_IDS } from "../src/plans.js";
 
 export const DESK_TABLES = [
   `CREATE TABLE IF NOT EXISTS tickets (
@@ -158,7 +159,7 @@ export function deskRoutes({ json, readJson, currentUser, hashPassword, randomHe
     const [, err] = await needAdmin(request, env);
     if (err) return err;
     const { results } = await env.DB.prepare(
-      "SELECT id, name, email, role, xp, is_locked, created_at, last_login_at FROM users ORDER BY id DESC LIMIT 500"
+      "SELECT id, name, email, role, xp, is_locked, created_at, last_login_at, plan, plus_until, trial_started_at FROM users ORDER BY id DESC LIMIT 500"
     ).all();
     // "Shared account?" flag: log ins from many different places in the last 7 days.
     let places = new Map();
@@ -189,6 +190,17 @@ export function deskRoutes({ json, readJson, currentUser, hashPassword, randomHe
     return json({ ok: true, locked: !!locked });
   }
 
+  // Give an account a plan, free of charge (no payments yet; also for test accounts).
+  async function adminPlan(request, env) {
+    const [, err] = await needAdmin(request, env);
+    if (err) return err;
+    const b = await readJson(request);
+    const plan = PLAN_IDS.includes(b?.plan) ? b.plan : null;
+    if (!plan) return json({ error: "Pick Free, Plus, Family or Teacher." }, 400);
+    await env.DB.prepare("UPDATE users SET plan = ? WHERE id = ?").bind(plan, Number(b?.id) || 0).run();
+    return json({ ok: true, plan });
+  }
+
   async function adminPassword(request, env) {
     const [, err] = await needAdmin(request, env);
     if (err) return err;
@@ -213,6 +225,7 @@ export function deskRoutes({ json, readJson, currentUser, hashPassword, randomHe
     "POST /api/admin/tickets/reply": adminReply,
     "GET /api/admin/users": adminUsers,
     "POST /api/admin/users/lock": adminLock,
+    "POST /api/admin/users/plan": adminPlan,
     "POST /api/admin/users/password": adminPassword,
   };
 }

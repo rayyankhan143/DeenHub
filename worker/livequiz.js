@@ -5,6 +5,7 @@
 // The teacher's board (/classes/quiz/:id) refreshes every few seconds and shows
 // every student's answers, score and time.
 import { cleanExam, newCode } from "./spaces.js";
+import { needPlan } from "./plans.js";
 
 export const LIVE_TABLES = [
   `CREATE TABLE IF NOT EXISTS live_quizzes (
@@ -84,6 +85,8 @@ export function liveRoutes({ json, readJson, currentUser }) {
     }),
 
     "POST /api/live/create": need(async (request, env, user) => {
+      const locked = await needPlan(env, user, "teacher");
+      if (locked) return json({ error: locked, need_plan: "teacher" }, 403);
       const b = await body(request);
       const title = clean(b.title, 90);
       if (!title) return json({ error: "Give the quiz a title." }, 400);

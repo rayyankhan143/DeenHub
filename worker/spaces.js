@@ -17,6 +17,7 @@ import { PROGRAMS, findProgram } from "../src/spaces/programs.js";
 import { FAMILY_MAX } from "../src/plans.js";
 import { notify, parentsOf } from "./notify.js";
 import { findSin } from "../src/sins/lessons.js";
+import { needPlan } from "./plans.js";
 
 // Logins a parent or teacher makes for a child/student have no email: the
 // person logs in with a username, stored as "<username>@user.deennest".
@@ -545,6 +546,8 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
     }),
 
     "POST /api/family/create": need(async (request, env, user) => {
+      const locked = await needPlan(env, user, "family");
+      if (locked) return json({ error: locked, need_plan: "family" }, 403);
       if (await myFamily(env, user.id)) return json({ error: "You're already in a family. Leave it first to start a new one." }, 400);
       const b = await body(request);
       const age = await ageNow(env, user, b);
@@ -983,6 +986,8 @@ export function spaceRoutes({ json, readJson, currentUser, hashPassword, randomH
     }),
 
     "POST /api/classes/create": need(async (request, env, user) => {
+      const locked = await needPlan(env, user, "teacher");
+      if (locked) return json({ error: locked, need_plan: "teacher" }, 403);
       const b = await body(request);
       const name = clean(b.name, 50);
       if (!name) return json({ error: "Give your class a name." }, 400);

@@ -374,6 +374,23 @@ export const GIFTS = [
       { at: "glow", cam: "in", fx: ["sparkle"], say: "Some people later claimed the map showed secret, impossible knowledge. But scholars who studied it found the answer in his own notes: careful copying from the best maps of his time." },
     ],
   },
+  {
+    id: "idrisi",
+    type: "adventure",
+    title: "The Map of the Whole World",
+    ar: "الإِدْرِيسِيّ",
+    mood: "gold",
+    lesson: "Al-Idrisi kept only what more than one traveller agreed on. Checking what you hear before you pass it on is how true knowledge is built.",
+    sources: ["al-Idrisi, Nuzhat al-mushtaq fi ikhtiraq al-afaq (\"The Book of Roger\", 1154), preface", "S. Maqbul Ahmad, \"Cartography of al-Sharif al-Idrisi\", The History of Cartography, vol. 2.1 (1992)"],
+    shots: [
+      { at: "city", sky: "day", cam: "right", fx: [{ label: "Ceuta and Córdoba · about 1100" }], cast: [P("traveller", 300, { go: [[0.4, 760]] })], say: "About the year 1100, a boy named Muhammad al-Idrisi was born in Ceuta, on the coast of North Africa. He grew up to study in Córdoba, in Muslim Spain." },
+      { at: "hall", cam: "in", fx: [{ label: "Palermo, Sicily · about 1138" }], cast: [P("sultan", 980, { flip: true, arms: "give" }), P("scholar", 620, { arms: "stand" })], say: "The king of Sicily, Roger the Second, invited him to his court in Palermo. The king wanted something no one had made before: a true description of the whole known world." },
+      { at: "port", sky: "day", cam: "left", props: [O("dhow", 700, 640, { s: 0.8, crew: true })], cast: [P("merchant", 1200, { arms: "talk" }), P("scholar", 1450, { flip: true, arms: "write" })], say: "For about fifteen years, travellers, sailors and merchants were questioned about the lands they had seen. Al-Idrisi wrote that they kept only what the reports agreed on." },
+      { at: "map", route: [[220, 400, "Spain"], [430, 440, "Sicily"], [560, 520, "Egypt"], [700, 560, "Makkah"], [820, 420, "Persia"], [1060, 470, "India"], [1380, 440, "China"]], cam: "still", say: "In 1154 the book was finished, with seventy maps joined into one picture of the world, from Spain to China. On his maps, south is at the top." },
+      { at: "hall", cam: "in", props: [O("glowball", 800, 560, { r: 170, o: 0.7 })], fx: ["sparkle"], say: "He also describes a great round map engraved on a disc of pure silver. But that silver map was lost long ago, and no one knows exactly what became of it." },
+      { at: "library", cam: "in", props: [O("book", 800, 760, { s: 0.8 })], cast: [P("scholar", 560, { pose: "floor", arms: "write" })], say: "His book was copied and studied for hundreds of years, and its copies still survive in libraries today." },
+    ],
+  },
 ];
 
 export const findGift = (id) => GIFTS.find((g) => g.id === id) || null;

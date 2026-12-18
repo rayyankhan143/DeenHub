@@ -332,9 +332,10 @@ export const sinTitle = (id) => { const s = findSin(id); return s ? `${s.icon} $
 export const sinOpening = (v) => `A made-up story about ${v.sin.toLowerCase()}. ${v.title}.`;
 
 // Two quick questions after each video (right answer written first; the page
-// mixes the order). Answering both right counts the video towards a Gift
-// video: every 4 videos in a row on the list (SIN_GIFT_GROUP) unwrap one.
-export const SIN_GIFT_GROUP = 4;
+// mixes the order). Answering both right on one of the 4 videos that carry a
+// gift (random for each account, see sinGiftLessons in src/gifts/Gifts.jsx)
+// unwraps it. Which ones is never shown.
+export const SIN_GIFT_COUNT = 4;
 export const SIN_CHECKS = {
   lying: [["What did Zayd say broke the vase?", ["The cat", "The wind", "His sister", "The ball by itself"]], ["What did Mum say a lie breaks?", ["Trust", "The vase", "The window", "A promise to the cat"]]],
   stealing: [["What did Amina take from the shop?", ["One sweet", "A drink", "A toy car", "Some crisps"]], ["How did Amina put it right?", ["She paid and said sorry herself", "She hid the wrapper", "Dad paid without telling anyone", "She gave the sweet to her friend"]]],

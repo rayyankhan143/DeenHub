@@ -7,8 +7,9 @@ import { createPortal } from "react-dom";
 import { Link, useParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import SurprisePlayer, { primeAudio } from "../surprise/Player.jsx";
-import { MADE_UP, SIN_CHECKS, SIN_GIFT_GROUP, SIN_VIDEOS, SMALL_SINS, findSin, sinOpening } from "./lessons.js";
-import { GiftPopup, SIN_GROUPS, markSinChecked, sinsChecked } from "../gifts/Gifts.jsx";
+import { MADE_UP, SIN_CHECKS, SIN_GIFT_COUNT, SIN_VIDEOS, SMALL_SINS, findSin, sinOpening } from "./lessons.js";
+import { GiftAgain, GiftPopup, SIN_GIFT_IDS, markSinChecked, sinGiftFor, sinGiftLessons, sinsChecked } from "../gifts/Gifts.jsx";
+import { useAuth } from "../state/auth.jsx";
 import { renderSinShot } from "./Scenes.jsx";
 import { useLoad } from "../spaces/bits.jsx";
 import { api } from "../compete/api.js";
@@ -71,15 +72,17 @@ function Talk({ item }) {
   );
 }
 
-// Two quick questions after a video. Both right = this video counts toward
-// the next gift (every SIN_GIFT_GROUP videos unwrap one gift video).
+// Two quick questions after a video. Both right on one of the 4 videos that
+// secretly carry a gift (random per account) unwraps it.
 const mix = (arr, seed) => arr.map((a, i) => [a, (i * 7 + seed * 13) % 11]).sort((x, y) => x[1] - y[1]).map((x) => x[0]);
 function QuickCheck({ video }) {
   const qs = SIN_CHECKS[video.id] || [];
   const [picked, setPicked] = useState({});
   const [already] = useState(() => sinsChecked().has(video.id));
+  const { user } = useAuth();
   const [gift, setGift] = useState(null);
   const [done, setDone] = useState(already);
+  const mine = already ? sinGiftFor(video.id, user?.id) : null;
   if (!qs.length) return null;
   const pick = (qi, a) => {
     if (picked[qi] === qs[qi][1][0]) return;
@@ -87,7 +90,7 @@ function QuickCheck({ video }) {
     setPicked(next);
     if (!done && qs.every((q, i) => next[i] === q[1][0])) {
       setDone(true);
-      const g = markSinChecked(video.id);
+      const g = markSinChecked(video.id, user?.id);
       if (g) setGift(g);
     }
   };
@@ -107,24 +110,22 @@ function QuickCheck({ video }) {
           </div>
         </div>
       ))}
-      {done && !already && !gift && <p className="small">✓ Counted toward your next gift video. 🎁</p>}
+      {done && !already && !gift && <p className="small">✓ Well done! No gift hidden in this one. Keep going, some videos hide a gift. 🎁</p>}
+      {mine && <p className="small">🎁 This video had a gift for you. <GiftAgain id={mine}>Watch it again ▶</GiftAgain></p>}
       {gift && <GiftPopup id={gift} onClose={() => setGift(null)} />}
     </div>
   );
 }
 
-// "2 of 4 done toward your next gift" strip for the Sins page.
+// "Some videos hide a gift" strip for the Sins page (never says which).
 function GiftProgress() {
+  const { user } = useAuth();
   const checked = sinsChecked();
-  const g = SIN_GROUPS.find((x) => !x.ids.every((id) => checked.has(id)));
-  const got = SIN_GROUPS.filter((x) => x.ids.every((id) => checked.has(id))).length;
-  if (!g) return <p className="gift-strip"><span>🎁</span><span>You unwrapped all {SIN_GROUPS.length} Sins gifts! <Link to="/gifts">Watch them again →</Link></span></p>;
-  const n = g.ids.filter((id) => checked.has(id)).length;
-  const names = g.ids.map((id) => SIN_VIDEOS.find((v) => v.id === id)?.sin).join(", ");
+  const got = sinGiftLessons(user?.id).filter((id) => checked.has(id)).length;
   return (
     <p className="gift-strip"><span>🎁</span><span>
-      <b>{n} of {SIN_GIFT_GROUP}</b> done toward your next gift video ({names}). Watch each one and answer its 2 questions.
-      {got > 0 && <> <Link to="/gifts">Your gifts ({got}) →</Link></>}
+      <b>{SIN_GIFT_COUNT} of these videos hide a gift video.</b> Watch to the end and answer the 2 questions to find out if yours has one.
+      {got > 0 && <> You found <b>{got} of {SIN_GIFT_IDS.length}</b>.</>}
     </span></p>
   );
 }
@@ -146,7 +147,7 @@ function VideoLesson({ video }) {
         onEnd={() => { setDone(true); markDone(video.id); }}
       />
       {done && <p className="sn-done">✓ Watched. Well done for learning this!</p>}
-      {done ? <QuickCheck video={video} /> : <p className="small muted">🎁 Watch to the end, then answer 2 quick questions to count toward a gift video.</p>}
+      {done ? <QuickCheck video={video} /> : <p className="small muted">🎁 Watch to the end, then answer 2 quick questions. Some videos hide a gift.</p>}
       <Talk item={video} />
       <ShareBox item={video} />
     </div>
@@ -227,7 +228,7 @@ export default function Sins() {
         <div className="sv-overlay" role="dialog" aria-modal="true" aria-label={open.title} onClick={(e) => e.target === e.currentTarget && setOpen(null)}>
           <SurprisePlayer video={open} autoplay kicker="Sins lesson" opening={sinOpening} renderShot={renderSinShot} seenKey="deenhub_sins_last"
             note={`${MADE_UP}: the people and events are invented; only the Quran and hadith are real.`}
-            endNote={<p className="next">{MADE_UP}. <Link to={`/sins/${open.id}`} onClick={() => setOpen(null)} style={{ color: "#f3d58e" }}>Answer 2 quick questions for your gift 🎁 →</Link></p>}
+            endNote={<p className="next">{MADE_UP}. <Link to={`/sins/${open.id}`} onClick={() => setOpen(null)} style={{ color: "#f3d58e" }}>Answer 2 quick questions: is there a gift? 🎁 →</Link></p>}
             onEnd={() => markDone(open.id)} onClose={() => setOpen(null)} />
         </div>,
         document.body,

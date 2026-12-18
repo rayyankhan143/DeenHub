@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../compete/api.js";
 import { useAuth } from "../state/auth.jsx";
-import { PLANS, TRIAL_ALL_UNLOCKED, TRIAL_DAYS, YEARLY_MONTHS, plusDaysLeft, trialDaysLeft, yearly } from "../plans.js";
+import { PLANS, TRIAL_ALL_UNLOCKED, TRIAL_DAYS, YEARLY_MONTHS, plusDaysLeft, trialDaysLeft, userPlan, yearly } from "../plans.js";
 
 const day = (t) => (t ? new Date(String(t).replace(" ", "T") + "Z").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "");
 const money = (n) => `$${n.toFixed(2)}`;
@@ -21,7 +21,8 @@ export default function Pricing() {
 
   const plus = plusDaysLeft(user);
   const week = trialDaysLeft(user);
-  const current = plus > 0 || week > 0 ? "plus" : "free";
+  const mine = userPlan(user);
+  const current = mine === "trial" ? "plus" : mine;
   const weekUnused = !user?.trial_started_at;
 
   const startWeek = async () => {
@@ -40,8 +41,8 @@ export default function Pricing() {
       if (weekUnused) return <button type="button" className="pr-btn pr-btn-main" disabled={busy} onClick={startWeek}>Try {TRIAL_DAYS} days free</button>;
       return <Link to="/prizes" className="pr-btn">Win it in the Arena</Link>;
     }
-    if (p.id === "family") return <Link to="/family" className="pr-btn">Create a family</Link>;
-    return <Link to="/classes" className="pr-btn">Create a class</Link>;
+    if (p.id === "family") return mine === "admin" || mine === "trial" ? <Link to="/family" className="pr-btn">Create a family</Link> : <Link to="/help" className="pr-btn">Ask us for Family</Link>;
+    return mine === "admin" || mine === "trial" ? <Link to="/classes" className="pr-btn">Create a class</Link> : <Link to="/help" className="pr-btn">Ask us for Teacher</Link>;
   };
 
   return (
@@ -56,6 +57,9 @@ export default function Pricing() {
       </header>
 
       {TRIAL_ALL_UNLOCKED && <p className="pr-banner">🎁 Right now everything in DeenNest is open to everyone, free. Nobody pays anything yet.</p>}
+      {mine === "admin" && <p className="pr-banner pr-banner-gold">🛡️ <b>You're an admin:</b> everything is open for you, always.</p>}
+      {(mine === "plus" || mine === "family" || mine === "teacher") && plus === 0 && <p className="pr-banner pr-banner-gold">💎 <b>{user?.shared_plan === "family" ? "Plus from your family" : user?.shared_plan === "class" ? "Plus from your teacher" : `Your plan: ${PLANS.find((x) => x.id === mine)?.name}`}</b>, given by DeenNest. Nothing to pay.</p>}
+      {!TRIAL_ALL_UNLOCKED && mine === "free" && <p className="pr-banner">Paid plans aren't on sale yet. Try the free week, win Plus in the Arena, or <Link to="/help">ask us</Link>.</p>}
       {plus > 0 && <p className="pr-banner pr-banner-gold">💎 <b>Plus is on</b> until {day(user.plus_until)} ({plus} day{plus === 1 ? "" : "s"} left), from a prize you claimed.</p>}
       {msg && <p className={"notice small" + (msg.bad ? " bad" : "")} role="status">{msg.text}</p>}
 

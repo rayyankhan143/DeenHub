@@ -10,6 +10,8 @@ import { BirthField, CodeBox, InviteForm, Loading, PendingInvites, PrayerWeek, R
 import { useAuth } from "../state/auth.jsx";
 import TaskForm, { KIND_LABEL, autoTicks, due, taskLink } from "./TaskForm.jsx";
 import PlanBadge from "../components/PlanBadge.jsx";
+import { usePlan } from "../components/PlanGate.jsx";
+import { canStart } from "../plans.js";
 import FamilyReport from "./FamilyReport.jsx";
 import { refreshBell } from "../notify/Bell.jsx";
 
@@ -85,6 +87,7 @@ function Hero({ name }) {
 function NoFamily({ data, run, busy, msg }) {
   const { user, refresh } = useAuth();
   const [name, setName] = useState("");
+  const plan = usePlan();
   const [code, setCode] = useState("");
   const [birth, setBirth] = useState("");
   const needBirth = !user?.birth_date;
@@ -111,7 +114,8 @@ function NoFamily({ data, run, busy, msg }) {
         <p className="small muted">Start your family. You'll get a code for your children to join with.</p>
         <label className="field"><span>Family name</span><input value={name} maxLength={40} placeholder="e.g. The Khan family" onChange={(e) => setName(e.target.value)} /></label>
         <p className="small muted">For parents (18 or older).</p>
-        <button className="btn btn-primary" disabled={busy || (needBirth && !birth)}>Start our family</button>
+        {!canStart("family", plan) && <p className="small notice">🔒 Starting a family needs the <Link to="/plan">Family plan</Link>. Joining a family with a code is free.</p>}
+        <button className="btn btn-primary" disabled={busy || (needBirth && !birth) || !canStart("family", plan)}>Start our family</button>
       </form>
       <form className="card" onSubmit={(e) => { e.preventDefault(); go("/api/family/join", { code }); }}>
         <h2 className="sp-h">🔑 I have a code</h2>

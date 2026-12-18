@@ -8,6 +8,7 @@ import { BACKGROUNDS, COLORS, FRAMES, LEVELS, LEVEL_EMOJIS, TITLES, levelOf, unl
 import { useAuth } from "../state/auth.jsx";
 import { HallOfFame } from "../compete/perks.jsx";
 import { VIDEOS, todaysIndex } from "../surprise/videos.js";
+import { VideoOverlay } from "../surprise/Surprise.jsx";
 import "../components/levels.css";
 import "../compete/arena.css";
 
@@ -63,6 +64,7 @@ export default function Rewards() {
 
   const initial = (user?.name || "?").trim()[0]?.toUpperCase();
   const tomorrow = todaysIndex(Date.now() + 864e5);
+  const [early, setEarly] = useState(false);
 
   return (
     <>
@@ -144,7 +146,8 @@ export default function Rewards() {
           <div className="card">
             <h3>🎬 Early access</h3>
             <p className="small">Tomorrow's Surprise video is ready for you a day early.</p>
-            <Link className="btn btn-primary btn-sm" to={`/surprise/${tomorrow + 1}`}>Watch “{VIDEOS[tomorrow]?.title || "tomorrow's video"}”</Link>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setEarly(true)}>Watch “{VIDEOS[tomorrow]?.title || "tomorrow's video"}”</button>
+            {early && VIDEOS[tomorrow] && <VideoOverlay video={VIDEOS[tomorrow]} onClose={() => setEarly(false)} />}
           </div>
         )}
         {u.certificate && (
