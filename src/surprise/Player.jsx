@@ -59,6 +59,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false, openi
   const [take, setTake] = useState(0); // bumped by Restart, so the shot starts over
   const pausedRef = useRef(false);
   const shotStartRef = useRef(0);
+  const shotKeyRef = useRef(""); // which shot shotStartRef belongs to
   const runRef = useRef(null);
   const step = steps[i];
 
@@ -109,6 +110,7 @@ export default function SurprisePlayer({ video, onClose, autoplay = false, openi
     runRef.current = run;
     const shotStart = clock.current.t;
     shotStartRef.current = shotStart;
+    shotKeyRef.current = `${i}:${take}`;
     (async () => {
       const have = await loadRecorded();
       if (step.say) {
@@ -183,9 +185,10 @@ export default function SurprisePlayer({ video, onClose, autoplay = false, openi
   }
   function start() { primeAudio(); setStarted(true); }
 
-  const [cam, el] = step.opening ? OPENING : (renderShot ? renderShot(step) : SHOTS[step.art]) || OPENING;
   const doneBefore = steps.slice(0, i).reduce((a, s) => a + s.est, 0);
-  const inShot = Math.max(0, elapsed - shotStartRef.current);
+  // seconds into this shot (0 until its run has started, so a new shot never flashes its end)
+  const inShot = shotKeyRef.current === `${i}:${take}` ? Math.max(0, elapsed - shotStartRef.current) : 0;
+  const [cam, el] = step.opening ? OPENING : (renderShot ? renderShot(step, inShot) : SHOTS[step.art]) || OPENING;
   const shown = ended ? total : started ? doneBefore + Math.min(inShot, step.est) : 0;
 
   // Caption under the picture: the narration line, or the meaning of the Arabic.

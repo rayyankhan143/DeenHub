@@ -28,28 +28,3 @@
 .sn-better p { margin: 4px 0 0; }
 .sn-src { font-size: .85rem; opacity: .85; margin: 0; }
 
-/* animation bits used by src/sins/Scenes.jsx */
-.sn-bounce { animation: sn-bounce .7s ease-in infinite alternate; }
-@keyframes sn-bounce { from { transform: translateY(0); } to { transform: translateY(-120px); } }
-.sn-spin { animation: sn-spin 3s linear infinite; }
-@keyframes sn-spin { to { transform: rotate(360deg); } }
-.sn-circle { animation: sn-circle 4s linear infinite; }
-@keyframes sn-circle { 0% { transform: translate(0, 0); } 25% { transform: translate(160px, -40px); } 50% { transform: translate(260px, 40px); } 75% { transform: translate(100px, 80px); } 100% { transform: translate(0, 0); } }
-.sn-flap { transform-origin: -6px -6px; animation: sn-flap .3s ease-in-out infinite alternate; }
-@keyframes sn-flap { to { transform: scaleY(-.6); } }
-.sn-dot { animation: sn-dot 1s ease-in-out infinite; }
-@keyframes sn-dot { 50% { transform: translateY(-6px); opacity: .5; } }
-.sn-tumble { animation: sn-tumble 1.1s cubic-bezier(.5, 0, .7, 1) both; transform-box: fill-box; transform-origin: center; }
-@keyframes sn-tumble { to { transform: translate(var(--tx), var(--ty)) rotate(var(--r)); } }
-@media (prefers-reduced-motion: reduce) { .sn-bounce, .sn-spin, .sn-circle, .sn-flap, .sn-dot { animation: none; } }
-/* people (src/sins/People.jsx) */
-.sn-legA, .sn-legB { animation: sn-leg .62s ease-in-out infinite alternate; transform-box: view-box; }
-.sn-legB { animation-direction: alternate-reverse; }
-@keyframes sn-leg { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
-.sn-breathe { animation: sn-breathe 3.4s ease-in-out infinite; transform-origin: 0 0; }
-@keyframes sn-breathe { 50% { transform: scaleY(1.012); } }
-.sn-talk { animation: sn-talk 1.6s ease-in-out infinite; }
-@keyframes sn-talk { 50% { transform: rotate(-14deg); } }
-.sn-skirt { animation: sn-skirt .62s ease-in-out infinite alternate; transform-origin: 0 -150px; }
-@keyframes sn-skirt { to { transform: skewX(4deg); } }
-@media (prefers-reduced-motion: reduce) { .sn-legA, .sn-legB, .sn-breathe, .sn-talk, .sn-skirt { animation: none; } }
