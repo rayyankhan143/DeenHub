@@ -9,20 +9,31 @@ export const TRIAL_ALL_UNLOCKED = true;
 
 // Anyone can start a free week of everything, no card needed, by pressing
 // "Start my free week" (the weekly popup, src/pages/TrialPopup.jsx, or the
-// prizes box on /rewards; users.trial_started_at). It never starts by itself.
+// "Your plan" box on /plan; users.trial_started_at). It never starts by itself.
 export const TRIAL_DAYS = 7;
 
 // Yearly = pay for 8 months, get 12.
 export const YEARLY_MONTHS = 8;
 
+// `includes` is the short list; `features` is the full list on the pricing page
+// (/plan, src/pages/Pricing.jsx), headed by `from` ("Everything in Plus, and:").
 export const PLANS = [
   {
     id: "free",
     name: "Free",
     monthly: 0,
     emoji: "🌱",
-    blurb: "Free forever.",
+    blurb: "The Quran, hadith and duas. Free forever.",
     includes: ["The whole Quran with audio and translations", "The six hadith books, with grades", "Duas and azkar with a tap counter"],
+    features: [
+      "The whole Quran, with recitation and translations",
+      "Save the Quran for reading offline",
+      "The six hadith books, each hadith with its grade",
+      "Morning, evening, after-salah and sleep adhkar",
+      "Tasbih counter",
+      "Bookmarks for ayat and hadith",
+      "Ayah and hadith of the day",
+    ],
   },
   {
     id: "plus",
@@ -30,7 +41,20 @@ export const PLANS = [
     monthly: 2.99,
     emoji: "💎",
     blurb: "Everything in DeenNest, for one person.",
+    popular: true,
     includes: ["Stories of the Prophets and the Academy", "Prayer times, alerts, XP and levels", "All tools (Zakat, Qibla, Qada, Ramadan…)", "Arena competitions, Community and chat"],
+    from: "Everything in Free, and:",
+    features: [
+      "Stories of the Prophets, Adam to Muhammad ﷺ",
+      "The Academy: Fiqh, Tajweed, Seerah, Hifz, with certificates",
+      "Prayer times, prayer alerts and the daily Sunnah checklist",
+      "XP, levels, frames and the leaderboards",
+      "Arena competitions with prizes and certificates",
+      "Friends, groups and chat",
+      "Every tool: Zakat, Qibla, Qada, Fasts, Ramadan, Khatm, Halal checker and more",
+      "Ramadan, Hajj and New Muslim programs",
+      "The Daily Surprise video",
+    ],
   },
   {
     id: "family",
@@ -40,6 +64,15 @@ export const PLANS = [
     emoji: "🏡",
     blurb: "Plus for up to 6 people, with the parent dashboard.",
     includes: ["Everything in Plus, for up to 6 people", "Parent dashboard: prayers, Quran, stories, streaks", "Link your children's own accounts", "Share material and set goals with your own rewards"],
+    from: "Everything in Plus, for up to 6 people, and:",
+    features: [
+      "Parent dashboard: each child's prayers, Quran pages and streak",
+      "A weekly report for parents, with every quiz score",
+      "Link your children's own accounts with a code or an invite",
+      "Share story chapters, lessons and surahs with a child",
+      "Set goals with your own real-life rewards",
+      "Praise and gentle reminders in the Inbox",
+    ],
   },
   {
     id: "teacher",
@@ -48,6 +81,15 @@ export const PLANS = [
     emoji: "🧑‍🏫",
     blurb: "Plus, and classes for your students.",
     includes: ["Everything in Plus", "Up to 10 classes, 80 students each", "Invite students, send tasks and material", "Write exams and see every student's score"],
+    from: "Everything in Plus, and:",
+    features: [
+      "Up to 10 classes, 80 students each",
+      "Invite students by code, Deen ID or email",
+      "Send tasks, links, story chapters and lessons",
+      "Write exams and see every student's score",
+      "Live class quizzes with a speed leaderboard",
+      "Class XP board for your students",
+    ],
   },
 ];
 
@@ -57,7 +99,7 @@ export const yearly = (plan) => Math.round(plan.monthly * YEARLY_MONTHS * 100) /
 export const price = (n) => (n ? `$${n.toFixed(2)}` : "Free");
 
 // Pages that stay free. Every other app page is part of a paid plan.
-const FREE = ["/home", "/quran", "/hadith", "/duas", "/settings", "/profile", "/help", "/rewards", "/install", "/learn", "/worship", "/together", "/bookmarks"];
+const FREE = ["/home", "/quran", "/hadith", "/duas", "/settings", "/profile", "/help", "/rewards", "/plan", "/prizes", "/install", "/learn", "/worship", "/together", "/bookmarks"];
 
 // Which plan a page belongs to: "free", "plus", "family" or "teacher".
 export function planFor(path) {
