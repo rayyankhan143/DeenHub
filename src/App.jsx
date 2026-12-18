@@ -102,10 +102,10 @@ export default function App() {
         <Route path="/profile/:id" element={<Profile />} />
         <Route path="/academy/*" element={<Academy />} />
         <Route path="/stories/*" element={<Stories />} />
-        <Route path="/surprise/:n?" element={<SurprisePage />} />
+        <Route path="/surprise/:n?" element={<RequireAuth admin><SurprisePage /></RequireAuth>} />
         <Route path="/sins" element={<Sins />} />
         <Route path="/sins/:id" element={<SinLesson />} />
-        <Route path="/gifts" element={<Gifts />} />
+        <Route path="/gifts" element={<RequireAuth admin><Gifts /></RequireAuth>} />
         <Route path="/tools" element={<ToolsHub />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/qibla" element={<Qibla />} />

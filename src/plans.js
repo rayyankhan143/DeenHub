@@ -2,10 +2,15 @@
 //
 // Free forever: the Quran, Hadith and Duas & Azkar (and Home, your profile and
 // settings). Everything else belongs to a paid plan.
-// There are NO payments yet. While TRIAL_ALL_UNLOCKED is true, everything is open
-// to everyone, and the plan badges only show what will be paid later.
-// To end the trial one day: set it to false (and add payments first).
-export const TRIAL_ALL_UNLOCKED = true;
+// There are NO payments yet. Plans are given by the admin (Accounts table on
+// /admin, users.plan), by a claimed prize (users.plus_until), by the one-time
+// free week, or shared: everyone in a family whose parent has Family, and the
+// students of a teacher who has Teacher, get Plus. Admins always get everything.
+// Setting TRIAL_ALL_UNLOCKED back to true would open everything to everyone.
+export const TRIAL_ALL_UNLOCKED = false;
+
+// Plans the admin can give an account (free of charge, e.g. for test accounts).
+export const PLAN_IDS = ["free", "plus", "family", "teacher"];
 
 // Anyone can start a free week of everything, no card needed, by pressing
 // "Start my free week" (the weekly popup, src/pages/TrialPopup.jsx, or the
@@ -99,11 +104,18 @@ export const yearly = (plan) => Math.round(plan.monthly * YEARLY_MONTHS * 100) /
 export const price = (n) => (n ? `$${n.toFixed(2)}` : "Free");
 
 // Pages that stay free. Every other app page is part of a paid plan.
-const FREE = ["/home", "/quran", "/hadith", "/duas", "/settings", "/profile", "/help", "/rewards", "/plan", "/prizes", "/install", "/learn", "/worship", "/together", "/bookmarks"];
+export const FREE_PAGES = ["/home", "/quran", "/hadith", "/duas", "/settings", "/profile", "/help", "/rewards", "/plan", "/prizes", "/install", "/learn", "/worship", "/together", "/bookmarks", "/tools"];
+// Only admins: every Gift video and every Surprise video (shown on /admin).
+export const ADMIN_PAGES = ["/admin", "/gifts", "/surprise"];
+// Family and class pages open for everyone, so a child or student can join
+// with a code. Starting a family needs Family, starting a class needs Teacher.
+export const SPACE_PAGES = ["/family", "/classes", "/quiz"];
+const under = (list, path) => list.some((p) => path === p || path.startsWith(p + "/"));
 
-// Which plan a page belongs to: "free", "plus", "family" or "teacher".
+// Which plan a page belongs to: "free", "plus", "family", "teacher" or "admin".
 export function planFor(path) {
-  if (FREE.some((p) => path === p || path.startsWith(p + "/"))) return "free";
+  if (under(ADMIN_PAGES, path)) return "admin";
+  if (under(FREE_PAGES, path)) return "free";
   if (path === "/family" || path.startsWith("/family/")) return "family";
   if (path === "/classes" || path.startsWith("/classes/")) return "teacher";
   return "plus";
@@ -127,22 +139,32 @@ export function plusDaysLeft(user, now = Date.now()) {
   return end ? Math.max(0, Math.ceil((end - now) / 864e5)) : 0;
 }
 
-// The plan someone has right now. No payments yet: "plus" while a claimed prize
-// lasts, "trial" during their free week, "free" otherwise.
+// The plan someone has right now: "admin", "family", "teacher", "plus",
+// "trial" (their free week) or "free". `user.shared_plan` comes from /api/me
+// ("family" or "class") when a parent or teacher's plan covers them.
 export function userPlan(user) {
-  if (plusDaysLeft(user) > 0) return "plus";
+  if (!user) return "free";
+  if (user.role === "admin") return "admin";
+  if (PLAN_IDS.includes(user.plan) && user.plan !== "free") return user.plan;
+  if (plusDaysLeft(user) > 0 || user.shared_plan) return "plus";
   return trialDaysLeft(user) > 0 ? "trial" : "free";
 }
+export const PLAN_LABEL = { admin: "Admin", family: "Family", teacher: "Teacher", plus: "Plus", trial: "Free week", free: "Free" };
 
-// Can this person open this page? `userPlan` is their plan id (always "free" for now).
-// Family members and class students get what their family or teacher pays for.
-export function canUse(path, userPlan = "free") {
-  if (TRIAL_ALL_UNLOCKED) return true;
+// Has this plan got everything in Plus?
+export const hasPlus = (plan) => plan !== "free";
+
+// Can this person open this page? `plan` is userPlan(user).
+export function canUse(path, plan = "free") {
+  if (plan === "admin") return true;
   const need = planFor(path);
-  if (need === "free" || userPlan === "trial") return true;
-  if (need === "plus") return userPlan !== "free";
-  return userPlan === need;
+  if (need === "admin") return false;
+  if (TRIAL_ALL_UNLOCKED || need === "free" || under(SPACE_PAGES, path)) return true;
+  return hasPlus(plan);
 }
+
+// Can this person start a family ("family") or a class / live quiz ("teacher")?
+export const canStart = (kind, plan) => plan === "admin" || plan === "trial" || plan === kind || TRIAL_ALL_UNLOCKED;
 
 // ---------- plan rewards (prizes) ----------
 // Earned now, used once payments start (worker/rewards.js, table plan_rewards).

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { api } from "../compete/api.js";
 import { useAuth } from "../state/auth.jsx";
-import { TRIAL_DAYS, plusDaysLeft } from "../plans.js";
+import { TRIAL_DAYS, userPlan } from "../plans.js";
 
 const EVERY = 7 * 864e5;
 const key = (id) => `deenhub_trial_popup_${id}`;
@@ -18,7 +18,7 @@ export default function TrialPopup() {
   const [done, setDone] = useState("");
 
   useEffect(() => {
-    if (!user || user.trial_started_at || plusDaysLeft(user) > 0 || pathname.startsWith("/arena")) return undefined;
+    if (!user || user.trial_started_at || userPlan(user) !== "free" || pathname.startsWith("/arena")) return undefined;
     const made = Date.parse(String(user.created_at || "").replace(" ", "T") + "Z") || 0;
     if (Date.now() - made < 864e5) return undefined;
     let last = 0;

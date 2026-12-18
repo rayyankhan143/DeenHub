@@ -8,6 +8,12 @@ import AdminCourses from "../spaces/AdminCourses.jsx";
 import { useAuth } from "../state/auth.jsx";
 import "../desk/desk.css";
 import PageHero from "../components/PageHero.jsx";
+import AdminLocks from "./AdminLocks.jsx";
+import { AdminGifts } from "../gifts/Gifts.jsx";
+import { SurpriseList } from "../surprise/Surprise.jsx";
+import { GIFTS } from "../gifts/gifts.js";
+import { VIDEOS } from "../surprise/videos.js";
+import { PLAN_IDS, findPlan } from "../plans.js";
 
 // People who reached 50,000 XP: the owner calls them to congratulate them.
 function LevelCalls() {
@@ -46,7 +52,7 @@ function fmt(ts) {
 }
 
 function AddUser({ onAdded }) {
-  const empty = { name: "", email: "", password: "", role: "user" };
+  const empty = { name: "", email: "", password: "", role: "user", plan: "free" };
   const [form, setForm] = useState(empty);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -65,7 +71,7 @@ function AddUser({ onAdded }) {
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "Couldn’t add the account.");
-      setMsg({ ok: true, text: `Added ${d.user.name}. They can log in now with that email and password.` });
+      setMsg({ ok: true, text: `Added ${d.user.name} on the ${findPlan(d.user.plan).name} plan. They can log in now with that email and password.` });
       setForm(empty);
       onAdded();
     } catch (err) {
@@ -78,7 +84,7 @@ function AddUser({ onAdded }) {
   return (
     <section className="card">
       <h2 className="coming-title">Add an account</h2>
-      <p className="muted small">Create an account for someone, for example a test user. Passwords need at least 6 characters.</p>
+      <p className="muted small">Create an account for someone, for example a test user, and pick its plan. Nobody pays for a plan you give. Passwords need at least 6 characters.</p>
       <form className="add-user" noValidate onSubmit={submit}>
         <label className="field"><span>Name</span><input value={form.name} onChange={set("name")} maxLength={100} autoComplete="off" /></label>
         <label className="field"><span>Email</span><input type="email" value={form.email} onChange={set("email")} maxLength={200} autoComplete="off" /></label>
@@ -87,6 +93,11 @@ function AddUser({ onAdded }) {
           <select value={form.role} onChange={set("role")}>
             <option value="user">User</option>
             <option value="admin">Admin</option>
+          </select>
+        </label>
+        <label className="field"><span>Plan</span>
+          <select value={form.plan} onChange={set("plan")}>
+            {PLAN_IDS.map((id) => <option key={id} value={id}>{findPlan(id).name}</option>)}
           </select>
         </label>
         <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Adding…" : "Add account"}</button>
@@ -101,6 +112,7 @@ export default function Admin() {
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
   const { user } = useAuth();
+  const [tab, setTab] = useState("main");
 
   useEffect(() => {
     fetch("/api/admin/stats", { credentials: "same-origin" })
@@ -122,7 +134,17 @@ export default function Admin() {
       {error && <div className="fallback card" role="alert"><h2>Couldn’t load</h2><p>{error}</p></div>}
       {!error && !data && <p className="muted">Loading…</p>}
 
-      {t && (
+      <nav className="admin-tabs" aria-label="Admin sections">
+        {[["main", "📋 Dashboard"], ["gifts", `🎁 Gift videos (${GIFTS.length})`], ["surprise", `🎬 Surprise videos (${VIDEOS.length})`], ["locks", "🔒 Locked features"]].map(([id, label]) => (
+          <button key={id} type="button" className={tab === id ? "on" : ""} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>
+        ))}
+      </nav>
+
+      {tab === "gifts" && <section className="card"><h2 style={{ marginTop: 0 }}>🎁 Gift videos</h2><p className="muted small">Every gift video. Users can't browse these; they unwrap them by earning them.</p><AdminGifts /></section>}
+      {tab === "surprise" && <section className="card"><h2 style={{ marginTop: 0 }}>🎬 Surprise videos</h2><p className="muted small">All {VIDEOS.length}. Users only see today's video on Home (Plus accounts).</p><SurpriseList /></section>}
+      {tab === "locks" && <AdminLocks />}
+
+      {t && tab === "main" && (
         <>
           <div className="stats">
             <div className="card stat"><span className="stat-num">{t.users}</span><span className="muted">Accounts</span></div>

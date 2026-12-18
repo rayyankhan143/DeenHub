@@ -111,7 +111,7 @@ export const SECTIONS = [
     arabic: "تعلّم",
     icon: QuranIcon,
     blurb: "Read the Quran and hadith, follow the stories of the Prophets, and take courses.",
-    match: ["/learn", "/quran", "/hadith", "/stories", "/academy", "/surprise", "/sins", "/gifts", "/courses", "/programs"],
+    match: ["/learn", "/quran", "/hadith", "/stories", "/academy", "/sins", "/courses", "/programs"],
     groups: [
       {
         items: [
@@ -121,7 +121,6 @@ export const SECTIONS = [
           sub("/academy", "Academy", "Tajweed, Fiqh, Seerah and more, with quizzes", CapIcon),
           sub("/courses", "Courses", "Courses from teachers, with a certificate", CertIcon),
           sub("/sins", "Sins (for children)", "Gentle animated stories parents can share: lying, stealing and more", HandshakeIcon),
-          sub("/gifts", "Gift videos", "True stories you unwrap by finishing Academy units and Sins lessons", StarIcon),
         ],
       },
       {

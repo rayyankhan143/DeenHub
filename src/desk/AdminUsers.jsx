@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { api } from "../compete/api.js";
 import { BRAND } from "../brand.js";
+import { PLAN_IDS, PLAN_LABEL, findPlan, plusDaysLeft, trialDaysLeft } from "../plans.js";
+
+// What the person actually has now, besides the plan you gave them.
+function planNote(u) {
+  if (u.role === "admin") return "Admin: everything";
+  const bits = [];
+  if (plusDaysLeft(u) > 0) bits.push(`Prize Plus, ${plusDaysLeft(u)} days left`);
+  if (trialDaysLeft(u) > 0) bits.push(`Free week, ${trialDaysLeft(u)} days left`);
+  else if (u.trial_started_at) bits.push("Free week used");
+  return bits.join(" · ");
+}
 
 function fmt(ts) {
   if (!ts) return "Never";
@@ -24,6 +35,13 @@ export default function AdminUsers({ me, reloadKey }) {
     try {
       await api("/api/admin/users/lock", { id: u.id, locked });
       setMsg({ ok: true, text: locked ? `${u.name} is frozen.` : `${u.name} can use ${BRAND} again.` });
+      load();
+    } catch (e) { setMsg({ ok: false, text: e.message }); }
+  }
+  async function setPlan(u, plan) {
+    try {
+      await api("/api/admin/users/plan", { id: u.id, plan });
+      setMsg({ ok: true, text: `${u.name} is now on ${findPlan(plan).name}. They'll see it the next time the app loads.` });
       load();
     } catch (e) { setMsg({ ok: false, text: e.message }); }
   }
@@ -51,17 +69,19 @@ export default function AdminUsers({ me, reloadKey }) {
   }
 
   const flagged = (users || []).filter((u) => u.shared_flag);
-  const list = (users || []).filter((u) => !q || `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase()));
+  const list = (users || []).filter((u) => !q || `${u.name} ${u.email} ${u.plan}`.toLowerCase().includes(q.toLowerCase()));
+  const counts = PLAN_IDS.map((id) => [id, (users || []).filter((u) => u.role !== "admin" && (u.plan || "free") === id).length]);
   return (
     <section className="card" aria-labelledby="users-title">
       <div className="section-head admin-comp-head">
         <div>
           <h2 id="users-title">👥 Accounts</h2>
-          <p className="muted">Freeze or unfreeze an account, set a new password, or make a reset link for someone who forgot theirs.</p>
+          <p className="muted">See and change each person's plan (free of charge), freeze or unfreeze an account, set a new password, or make a reset link.</p>
         </div>
         <input className="filter-select" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       {msg && <div className={"notice" + (msg.ok ? " ok" : "")} role="status">{msg.text}</div>}
+      {users && <p className="small"><b>Plans:</b> {counts.map(([id, n]) => `${findPlan(id).name} ${n}`).join(" · ")}. Children in a Family-plan family and students of a Teacher-plan teacher get Plus too.</p>}
       <p className="small muted">Each account can be logged in on 2 devices at once. Logging in on a 3rd logs out the oldest.</p>
       {flagged.length > 0 && (
         <div className="notice shared-flag-box" role="status">
@@ -94,13 +114,21 @@ export default function AdminUsers({ me, reloadKey }) {
       )}
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>XP</th><th>Joined</th><th>Last log in</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Plan</th><th>XP</th><th>Joined</th><th>Last log in</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {list.map((u) => (
               <tr key={u.id} className={u.is_locked ? "row-locked" : ""}>
                 <td>{u.name}{u.shared_flag && <span className="shared-tag" title={u.place_list.join(" · ")}> ⚠️ {u.places} places</span>}</td>
                 <td>{u.email}</td>
                 <td><span className={"role" + (u.role === "admin" ? " admin" : "")}>{u.role}</span></td>
+                <td>
+                  {u.role === "admin" ? <span className="plan-badge plan-admin">{PLAN_LABEL.admin}</span> : (
+                    <select className="plan-pick" value={PLAN_IDS.includes(u.plan) ? u.plan : "free"} onChange={(e) => setPlan(u, e.target.value)} aria-label={`Plan for ${u.name}`}>
+                      {PLAN_IDS.map((id) => <option key={id} value={id}>{findPlan(id).name}</option>)}
+                    </select>
+                  )}
+                  {planNote(u) && <div className="small muted">{planNote(u)}</div>}
+                </td>
                 <td>{u.xp}</td>
                 <td>{fmt(u.created_at)}</td>
                 <td>{fmt(u.last_login_at)}</td>

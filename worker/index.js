@@ -26,6 +26,8 @@ import { TRACKER_TABLES, trackerRoutes } from "./trackers.js";
 import { LIVE_TABLES, LIVE_COLUMNS, liveRoutes } from "./livequiz.js";
 import { REWARD_COLUMNS, REWARD_TABLES, rewardRoutes } from "./rewards.js";
 import { SPACE_TABLES, SPACE_COLUMNS, USERNAME_DOMAIN, spaceRoutes, validBirth } from "./spaces.js";
+import { PLAN_IDS } from "../src/plans.js";
+import { sharedPlan } from "./plans.js";
 import { NOTIFY_TABLES, notifyRoutes, isQuizRoute, afterQuiz } from "./notify.js";
 import { SAFETY_TABLES, safetyRoutes, blocked, record, clearAttempts, clientIp, TOO_MANY_LOGINS, TOO_MANY_TRIES } from "./safety.js";
 
@@ -75,6 +77,7 @@ async function ensureTables(env) {
     "ALTER TABLE users ADD COLUMN is_locked INTEGER NOT NULL DEFAULT 0",
     "ALTER TABLE users ADD COLUMN birth_date TEXT",
     "ALTER TABLE users ADD COLUMN trial_started_at TEXT",
+    "ALTER TABLE users ADD COLUMN plan TEXT NOT NULL DEFAULT 'free'",
     ...REWARD_COLUMNS,
     ...COMPETITION_COLUMNS,
     ...COMMUNITY_COLUMNS,
@@ -173,7 +176,7 @@ async function currentUser(request, env) {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
   return env.DB.prepare(
-    `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp, u.birth_date, u.trial_started_at, u.plus_until
+    `SELECT u.id, u.name, u.email, u.role, u.created_at, u.xp, u.birth_date, u.trial_started_at, u.plus_until, u.plan
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > ? AND COALESCE(u.is_locked, 0) = 0`
   )
@@ -182,7 +185,7 @@ async function currentUser(request, env) {
 }
 
 const publicUser = (u) =>
-  u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at, xp: u.xp || 0, deen_id: deenId(u.id), birth_date: u.birth_date || null, trial_started_at: u.trial_started_at || null, plus_until: u.plus_until || null } : null;
+  u ? { id: u.id, name: u.name, email: u.email, role: u.role, created_at: u.created_at, xp: u.xp || 0, deen_id: deenId(u.id), birth_date: u.birth_date || null, trial_started_at: u.trial_started_at || null, plus_until: u.plus_until || null, plan: u.plan || "free" } : null;
 
 async function readJson(request) {
   try {
@@ -315,6 +318,7 @@ async function adminAddUser(request, env) {
   const email = String(body?.email ?? "").trim().toLowerCase();
   const password = String(body?.password ?? "");
   const role = body?.role === "admin" ? "admin" : "user";
+  const plan = PLAN_IDS.includes(body?.plan) ? body.plan : "free";
   if (!name || name.length > 100) return json({ error: "Please enter a name (up to 100 letters)." }, 400);
   if (!EMAIL_RE.test(email) || email.length > 200) return json({ error: "Please enter a valid email address." }, 400);
   if (password.length < 6 || password.length > 200) return json({ error: "The password needs at least 6 characters." }, 400);
@@ -325,11 +329,11 @@ async function adminAddUser(request, env) {
   const salt = randomHex(16);
   const hash = await hashPassword(password, salt);
   const result = await env.DB.prepare(
-    "INSERT INTO users (name, email, password_hash, password_salt, role) VALUES (?, ?, ?, ?, ?)"
+    "INSERT INTO users (name, email, password_hash, password_salt, role, plan) VALUES (?, ?, ?, ?, ?, ?)"
   )
-    .bind(name, email, hash, salt, role)
+    .bind(name, email, hash, salt, role, plan)
     .run();
-  const user = await env.DB.prepare("SELECT id, name, email, role, created_at FROM users WHERE id = ?")
+  const user = await env.DB.prepare("SELECT id, name, email, role, created_at, plan FROM users WHERE id = ?")
     .bind(result.meta.last_row_id)
     .first();
   return json({ user: publicUser(user) }, 201);
@@ -354,7 +358,12 @@ const ROUTES = {
   "POST /api/signup": signup,
   "POST /api/login": login,
   "POST /api/logout": logout,
-  "GET /api/me": async (request, env) => json({ user: publicUser(await currentUser(request, env)) }),
+  // shared_plan: "family" / "class" when a parent's or teacher's plan covers this account.
+  "GET /api/me": async (request, env) => {
+    const u = publicUser(await currentUser(request, env));
+    if (u) u.shared_plan = await sharedPlan(env, u.id);
+    return json({ user: u });
+  },
   "GET /api/admin/stats": adminStats,
   "POST /api/admin/users": adminAddUser,
   "POST /api/names": names,
