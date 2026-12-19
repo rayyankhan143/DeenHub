@@ -771,6 +771,7 @@ export default function World({ L, ui }) {
         {gain && <span className="wd-gain" aria-live="polite">+{gain} 🪙</span>}
         <span className="wd-chip" aria-label={`${game.energy.left} energy left`}>⚡ {game.energy.left}</span>
         {season && <span className="wd-chip">{SEASONS[season].emoji} {SEASONS[season].label}</span>}
+        <button type="button" className="wd-chip" onClick={() => setPanel({ pet: true })} aria-label={`Your pet ${game.pet.name}`}>{PETS[game.pet.kind].emoji} {game.pet.name}</button>
         <span className="wd-grow" />
         <button type="button" className="wd-chip" onClick={() => nav("/life/journal")}>📔 Journal</button>
         <button type="button" className="wd-chip" onClick={() => { const v = !sound; setSound(v); localStorage.setItem("deenhub_life_sound", v ? "on" : "off"); if (v) startSound(skyNow() === "night"); else stopSound(); }} aria-label={sound ? "Sound off" : "Sound on"}>{sound ? "🔊" : "🔈"}</button>
