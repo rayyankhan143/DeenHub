@@ -701,6 +701,23 @@ export function createVillage(el, L) {
     }
     if (T.fair) { town.add(tent(L.fair.x - 120, L.fair.y - 80, "#c8463c")); town.add(tent(L.fair.x + 120, L.fair.y - 60, "#3a6ab0")); }
     L.lamps.forEach(([lx, ly]) => town.add(lamp(lx, ly, night)));
+    // the caravan camp: camels loaded with bags, crates and a shade
+    const C = L.caravan;
+    if (C) {
+      const cx = C.x * K, cz = C.y * K;
+      for (const [dx, dz] of [[-0.9, -0.7], [0.9, -0.7], [-0.9, 0.3], [0.9, 0.3]]) town.add(box(0.08, 1.5, 0.08, mat("#6a4424"), cx + dx, 0.75, cz + dz));
+      town.add(box(2, 0.06, 1.2, mat("#e8dcc0"), cx, 1.52, cz - 0.2));
+      [["#a8743e", -0.5, 0], ["#8a5a32", -0.1, 0.1], ["#c8a070", 0.35, -0.1]].forEach(([c, dx, dz], i) => town.add(box(0.36, 0.3 + i * 0.05, 0.36, mat(c), cx + dx, 0.16, cz - 0.4 + dz)));
+      [["#3a6ab0", 0.7], ["#c8463c", 0.95]].forEach(([c, dx]) => town.add(ball(0.17, mat(c), cx + dx, 0.17, cz - 0.5)));
+      const cam = camel();
+      cam.position.set(cx - 1.7, 0, cz - 0.1);
+      cam.rotation.y = Math.PI / 2.4;
+      cam.userData.scarf.visible = false;
+      cam.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      cam.add(box(0.5, 0.3, 0.7, mat("#c8463c"), 0, 1.2, 0));
+      town.add(cam);
+      const cl = label("🐪 Caravan", { h: 0.38 }); cl.position.set(cx, 2, cz - 0.2); town.add(cl);
+    }
     // the towns board
     const B = L.board;
     town.add(box(0.1, 1.2, 0.1, mat("#7a5232"), B.x * K - 0.6, 0.6, B.y * K));
@@ -785,8 +802,19 @@ export function createVillage(el, L) {
     lantern.intensity = sky.night ? 6 : 0;
   }
 
-  // camera: from behind and above, the same view as the old map, a bit tilted
+  // camera: from behind and above, the same view as the old map, a bit tilted.
+  // The player can turn it (drag), tilt it (drag up/down) and zoom (pinch or wheel).
   const look = new THREE.Vector3();
+  const TILT = (54 * Math.PI) / 180;
+  const view = { yaw: 0, wantYaw: 0, tilt: TILT, wantTilt: TILT, zoom: 1 };
+  const orbit = (dx, dy) => {
+    view.wantYaw -= dx * 0.008;
+    view.wantTilt = Math.min((78 * Math.PI) / 180, Math.max((30 * Math.PI) / 180, view.wantTilt + dy * 0.005));
+  };
+  const zoomBy = (f) => { view.zoom = Math.min(1.7, Math.max(0.55, view.zoom * f)); };
+  const resetView = () => { view.wantYaw = Math.round(view.yaw / (Math.PI * 2)) * Math.PI * 2; view.wantTilt = TILT; view.zoom = 1; };
+  const viewYaw = () => view.yaw;
+  const viewMoved = () => Math.abs(view.wantYaw - Math.round(view.wantYaw / (Math.PI * 2)) * Math.PI * 2) > 0.05 || Math.abs(view.wantTilt - TILT) > 0.05 || Math.abs(view.zoom - 1) > 0.05;
   let camReady = false;
   let W = 1, H = 1;
   function resize() {
@@ -904,9 +932,12 @@ export function createVillage(el, L) {
     look.z += (tz - look.z) * Math.min(1, s.dt * 4);
     // see about 17 units across, more on a tall screen
     const aspect = W / H;
-    const dist = Math.min(22, Math.max(11, 8.5 / (Math.tan((20 * Math.PI) / 180) * aspect)));
-    const tilt = (54 * Math.PI) / 180;
-    camera.position.set(look.x, look.y + dist * Math.sin(tilt), look.z + dist * Math.cos(tilt));
+    const dist = Math.min(22, Math.max(11, 8.5 / (Math.tan((20 * Math.PI) / 180) * aspect))) * view.zoom;
+    // ease towards where the player turned the view
+    view.yaw += (view.wantYaw - view.yaw) * Math.min(1, s.dt * 10);
+    view.tilt += (view.wantTilt - view.tilt) * Math.min(1, s.dt * 10);
+    const flat = dist * Math.cos(view.tilt);
+    camera.position.set(look.x + Math.sin(view.yaw) * flat, look.y + dist * Math.sin(view.tilt), look.z + Math.cos(view.yaw) * flat);
     camera.lookAt(look);
     sun.position.set(look.x - 9, 18, look.z + 5);
     sun.target.position.copy(look);
@@ -940,5 +971,5 @@ export function createVillage(el, L) {
     renderer.domElement.remove();
   }
 
-  return { setLayout, setSky, frame, project, toMap, dispose };
+  return { setLayout, setSky, frame, project, toMap, dispose, orbit, zoomBy, resetView, viewYaw, viewMoved };
 }

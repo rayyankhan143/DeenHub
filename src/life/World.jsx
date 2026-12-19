@@ -14,6 +14,7 @@ import { BUILDINGS, JOBS, PETS, PET_WEAR, SEASONS, buildOpen } from "./rules.js"
 import { skyNow } from "./Village.jsx";
 import { startSound, step, stopSound } from "./sound.js";
 import { createVillage } from "./Village3D.js";
+import Trade from "./Trade.jsx";
 
 const WW = 2700, WH = 1750;         // the whole village
 const SPEED = 290;                  // walking speed, units per second
@@ -41,6 +42,7 @@ const SQUARE = { x: 1010, y: 820 };    // where the village elder waits with tod
 const FAIR = { x: 2420, y: 900 };
 const BOARD = { x: 1600, y: 980 };
 const GATE = { x: 120, y: 700 };
+const CARAVAN = { x: 330, y: 560 };   // the caravan camp: trade with other towns
 
 const LAMPS = [[420, 640], [860, 700], [1240, 650], [1620, 640], [2050, 690], [1300, 1040], [1500, 1250]];
 const ROADS = [
@@ -48,7 +50,7 @@ const ROADS = [
   [`M${SQUARE.x} ${SQUARE.y} C1100 1000 1500 1100 1880 1260 M1330 960 V1500`, 70],
   [`M${SPOTS.house.x} ${SPOTS.house.y} V700`, 60],
 ];
-const MAP = { pond: POND, field: FIELD, square: SQUARE, fair: FAIR, board: BOARD, gate: GATE, lamps: LAMPS, roads: ROADS };
+const MAP = { pond: POND, field: FIELD, square: SQUARE, fair: FAIR, board: BOARD, gate: GATE, caravan: CARAVAN, lamps: LAMPS, roads: ROADS };
 const GREET = ["As-salamu alaykum!", "Wa alaykum as-salam!", "Nice day for the market.", "Have you fed your pet today?", "The dates look good this year."];
 
 /* ---------- the map: things that block your way ---------- */
@@ -175,6 +177,7 @@ export default function World({ L, ui }) {
     if (game.jobs.includes("merchant")) list.push({ id: "merchant", x: SPOTS.stall.x, y: SPOTS.stall.y + 40, icon: "⚖️", label: "Sell at the stall", go: () => work("merchant") });
     list.push({ id: "house", x: SPOTS.house.x, y: SPOTS.house.y + 30, icon: "📔", label: "Your house", go: () => setPanel({ house: true }) });
     list.push({ id: "board", x: BOARD.x, y: BOARD.y + 20, icon: "🏆", label: "This week's towns", go: () => nav("/life/board") });
+    list.push({ id: "caravan", x: CARAVAN.x, y: CARAVAN.y + 40, icon: "🐪", label: "Trade with towns", go: () => setPanel({ trade: true }) });
     list.push({ id: "gate", x: GATE.x + 40, y: GATE.y, icon: "🧭", label: "Visit friends", go: () => nav("/life/friends") });
     if (game.fair) list.push({ id: "fair", x: FAIR.x, y: FAIR.y + 40, icon: "🏁", label: `Race ${game.pet.name}`, go: () => (game.energy.left > 0 ? nav("/life/fair") : setErr("No energy left for the race today.")) });
     if (b.masjid) list.push({ id: "masjid", x: SPOTS.masjid.x, y: SPOTS.masjid.y + 30, icon: "🕌", label: "The masjid", go: () => setSay(game.mood.lines[0]) });
@@ -249,6 +252,11 @@ export default function World({ L, ui }) {
         const k = s.keys;
         vx = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0) + stick.current.x;
         vy = (k.s || k.arrowdown ? 1 : 0) - (k.w || k.arrowup ? 1 : 0) + stick.current.y;
+        // "up" on the stick always walks away from the camera, however it is turned
+        const yaw = v3.current ? v3.current.viewYaw() : 0;
+        if (yaw) { const c = Math.cos(yaw), sn = Math.sin(yaw); [vx, vy] = [vx * c + vy * sn, -vx * sn + vy * c]; }
+        if (k.q) v3.current?.orbit(-dt * 220, 0);
+        if (k.e) v3.current?.orbit(dt * 220, 0);
         if (vx || vy) s.target = null;
         else if (s.target) {
           const dx = s.target.x - s.x, dy = s.target.y - s.y, m = Math.hypot(dx, dy);
@@ -305,6 +313,51 @@ export default function World({ L, ui }) {
     return () => window.removeEventListener("keydown", h);
   });
 
+  // Drag to turn the view (up/down tilts it), pinch or scroll to zoom.
+  // A short tap without dragging walks you there.
+  const touches = useRef(new Map());
+  const drag = useRef(null);
+  const [viewMoved, setViewMoved] = useState(false);
+  const pDown = (e) => {
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.current.size === 1) drag.current = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, pinch: 0 };
+    else if (drag.current) { drag.current.moved = true; drag.current.pinch = pinchDist(); }
+  };
+  const pinchDist = () => { const [a, c] = [...touches.current.values()]; return a && c ? Math.hypot(a.x - c.x, a.y - c.y) : 0; };
+  const pMove = (e) => {
+    const d = drag.current;
+    if (!d || !touches.current.has(e.pointerId)) return;
+    touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const v = v3.current;
+    if (!v) return;
+    if (touches.current.size >= 2) {
+      const pd = pinchDist();
+      if (d.pinch && pd) v.zoomBy(d.pinch / pd);
+      d.pinch = pd;
+      setViewMoved(true);
+      return;
+    }
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 10) return;
+    d.moved = true;
+    v.orbit(e.clientX - d.x, e.clientY - d.y);
+    d.x = e.clientX; d.y = e.clientY;
+    setViewMoved(true);
+  };
+  const pUp = (e) => {
+    const d = drag.current;
+    touches.current.delete(e.pointerId);
+    if (touches.current.size === 0) { drag.current = null; if (d && !d.moved) tap(e); }
+  };
+  useEffect(() => {
+    const el = mountRef.current;
+    if (!el) return undefined;
+    const wheel = (e) => { e.preventDefault(); v3.current?.zoomBy(e.deltaY > 0 ? 1.08 : 1 / 1.08); setViewMoved(true); };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, []);
+  const resetView = () => { v3.current?.resetView(); setViewMoved(false); };
+
   // Tap the ground to walk there; tap something to walk to it and use it.
   const tap = (e) => {
     const v = v3.current;
@@ -326,7 +379,7 @@ export default function World({ L, ui }) {
   };
 
   // events (results of earlier choices) shown one by one
-  const showable = events.filter((x) => x.kind !== "work" && x.kind !== "build" && x.kind !== "pet");
+  const showable = events.filter((x) => !["work", "build", "pet", "trade"].includes(x.kind));
   const ev = events[0];
   useEffect(() => { if (ev && !showable.includes(ev)) setEvents((q) => q.slice(1)); });
   const pick = async (i) => {
@@ -355,7 +408,7 @@ export default function World({ L, ui }) {
 
   return (
     <div className="wd-root" onPointerDownCapture={wake} onContextMenu={(e) => e.preventDefault()}>
-      <div ref={mountRef} className="wd-3d" onPointerDown={tap} role="application" aria-label={`The village of ${game.town}. Walk with the arrow keys or the stick.`} />
+      <div ref={mountRef} className="wd-3d" onPointerDown={pDown} onPointerMove={pMove} onPointerUp={pUp} onPointerCancel={(e) => { touches.current.delete(e.pointerId); if (!touches.current.size) drag.current = null; }} role="application" aria-label={`The village of ${game.town}. Walk with the arrow keys or the stick. Drag to turn the view, Q and E turn it too.`} />
       {noGl && <div className="wd-say err">Your browser can't show 3D right now. Try Chrome or Safari, or turn on hardware acceleration.</div>}
       <div className={"wd-vig" + (night ? " night" : "")} aria-hidden="true" />
       {bubbles.map((bb) => <div key={bb.i} className="wd-bubble" style={{ transform: `translate(${Math.round(bb.p.x)}px, ${Math.round(bb.p.y)}px)` }}>{bb.text}</div>)}
@@ -375,6 +428,9 @@ export default function World({ L, ui }) {
         <button type="button" className="wd-chip" onClick={() => nav("/life/journal")}>📔 Journal</button>
         <button type="button" className="wd-chip" onClick={() => { const v = !sound; setSound(v); localStorage.setItem("deenhub_life_sound", v ? "on" : "off"); if (v) startSound(skyNow() === "night"); else stopSound(); }} aria-label={sound ? "Sound off" : "Sound on"}>{sound ? "🔊" : "🔈"}</button>
         <button type="button" className="wd-chip" onClick={full} aria-label="Full screen">⛶</button>
+      </div>
+      <div className="wd-view">
+        {viewMoved && <button type="button" className="wd-chip" onClick={resetView}>🎥 Reset view</button>}
       </div>
       {say && <div className="wd-say">{say}</div>}
       {err && !panel && <div className="wd-say err" onClick={() => setErr("")}>{err}</div>}
@@ -403,6 +459,8 @@ export default function World({ L, ui }) {
             <p>🕹️ Move with the stick on the left (or the arrow keys), or tap where you want to go.</p>
             <p>✨ Walk up to the palms, the oven, the stall, people and your pet. Press the big button to use them.</p>
             <p>💬 Someone with a <b>!</b> over their head has a choice for you today.</p>
+            <p>🎥 Drag the picture to turn the view, pinch or scroll to zoom (Q and E on a keyboard).</p>
+            <p>🐪 The caravan camp next to your house trades with other towns.</p>
             <p className="wd-works">📱 💻 Works on phone, iPad and laptop. On a laptop use the arrow keys or WASD, and Space to use things.</p>
             <button type="button" className="btn btn-primary">Let's go</button>
           </div>
@@ -415,6 +473,7 @@ export default function World({ L, ui }) {
             {goals[1].spot ? <button type="button" className="wd-row" onClick={() => { setCoinHelp(false); goTo(goals[1]); }}><span>🌴</span><span><b>Work a shift</b> (best way): walk to the palms{game.jobs.includes("baker") ? ", the oven" : ""}{game.jobs.includes("merchant") ? " or the stall" : ""} and press the big button. The better you play, the more you earn: about 12 to 45 coins. Tap here to walk there.</span></button> : null}
             <div className="wd-row"><span>🏗️</span><span><b>Build to earn more each shift.</b> Every palm adds +1 to the farm, an orchard +2, an oven +4, a mill +3, a stall or inn more for selling.</span></div>
             <div className="wd-row"><span>🎯</span><span><b>Finish today's 3 goals</b> (top left) for +{today.reward || 5} coins. Do it every day for a streak: up to +10.</span></div>
+            <div className="wd-row"><span>🐪</span><span><b>Trade with other towns.</b> Your shifts fill your storeroom with dates, bread and fruit. At the caravan camp (left of your house), send your caravan to a town (⚡1) and sell what they need, buy what they make cheaply.</span></div>
             <div className="wd-row"><span>🏁</span><span><b>The fair</b> comes every 7th day. Race {game.pet.name}: a happy, well-fed pet runs faster.</span></div>
             <div className="wd-row"><span>🤝</span><span><b>Your good name.</b> People pay and help more when they trust you. Some choices pay more today, but think about later.</span></div>
           </div>
@@ -446,10 +505,12 @@ export default function World({ L, ui }) {
             <button type="button" className="wd-row" onClick={() => nav("/life/journal")}><span>📔</span>Your journal and this week's reflection</button>
             <button type="button" className="wd-row" onClick={() => nav("/life/board")}><span>🏆</span>This week's towns</button>
             <button type="button" className="wd-row" onClick={() => nav("/life/friends")}><span>🧭</span>Visit friends' towns</button>
+            <button type="button" className="wd-row" onClick={() => setPanel({ trade: true })}><span>🐪</span>Trade with other towns</button>
           </div>
           <details className="lf-energy-help"><summary>⚡ How do I get more energy?</summary><p>You get 3 actions a day. Each real lesson you finish in DeenNest today adds 1 more, up to 3 extra: pass an Academy lesson, read a Quran page properly, or watch a Sins video and answer its questions. Salah and dhikr never give energy.</p></details>
         </Modal>
       )}
+      {panel?.trade && <Trade game={game} act={act} busy={busy} err={err} setErr={setErr} onClose={() => { setPanel(null); setErr(""); }} Modal={Modal} />}
       {panel?.pet && <PetPanel game={game} act={act} busy={busy} onClose={() => { setPanel(null); setErr(""); }} />}
       {panel && err && <div className="lf-toast">{err}</div>}
       <span className="sr-only">{JOBS.farmer.label}</span>

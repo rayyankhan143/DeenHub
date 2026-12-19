@@ -114,3 +114,65 @@ export function seasonOf(day) {
   if (h.m === 12 && h.d <= 13) return { id: "hajj", year: h.y };
   return null;
 }
+
+// Trading between towns (caravans). No fighting, only fair trade.
+// Your shifts fill your storeroom (dates from the farm, bread from the oven,
+// fruit from the orchard). The caravan at the edge of the village takes your
+// goods to another town: sending it there costs 1 energy, then you can buy
+// and sell there for the rest of the day. Every town makes some goods (cheap
+// there) and needs others (dear there); prices drift a little each day, and
+// each unit you sell on one trip fetches a little less (buying, a little more),
+// so a good trade is about picking the right town, not clicking forever.
+export const GOODS = {
+  dates: { label: "Dates", emoji: "🌴", base: 5 },
+  bread: { label: "Bread", emoji: "🍞", base: 6 },
+  fruit: { label: "Fruit", emoji: "🍊", base: 7 },
+  cloth: { label: "Cloth", emoji: "🧵", base: 12 },
+  spice: { label: "Spices", emoji: "🌶️", base: 14 },
+  salt: { label: "Salt", emoji: "🧂", base: 8 },
+};
+export const GOOD_KEYS = Object.keys(GOODS);
+// Far-away towns the caravan can always reach (made-up places).
+export const TRADE_TOWNS = {
+  sahil: { name: "Sahil", emoji: "⚓", blurb: "A port by the sea. Salt from the sea pans, ships from far away.", makes: ["salt", "spice"], wants: ["dates", "fruit"] },
+  nasij: { name: "Nasij", emoji: "🧵", blurb: "The weavers' town. Every house has a loom.", makes: ["cloth"], wants: ["bread", "salt"] },
+  suq: { name: "The Great Suq", emoji: "🐪", blurb: "A huge caravan market where the roads meet.", makes: ["spice", "cloth"], wants: ["dates", "bread"] },
+  wadi: { name: "Wadi Khadra", emoji: "🌿", blurb: "A green valley full of orchards.", makes: ["fruit", "dates"], wants: ["spice", "salt", "cloth"] },
+};
+// What a friend's town makes and needs, from what they have built.
+export function townTrade(b = {}, seed = 0) {
+  const makes = [];
+  if ((b.palms || 0) >= 4) makes.push("dates");
+  if (b.oven) makes.push("bread");
+  if (b.orchard) makes.push("fruit");
+  const wants = ["dates", "bread", "fruit"].filter((g) => !makes.includes(g));
+  wants.push(["cloth", "spice", "salt"][Math.abs(seed) % 3]);
+  return { makes, wants };
+}
+export const storeCap = (b = {}) => 30 + 15 * (b.house || 1) + (b.stable ? 10 : 0);
+// Goods a shift puts in your storeroom.
+export function shiftGoods(job, score, b = {}) {
+  const n = Math.max(0, Math.min(MAX_BASKETS, Math.round(Number(score) || 0)));
+  if (job === "farmer") return { dates: 2 + Math.floor(n / 4) + Math.floor((b.palms || 0) / 3), ...(b.orchard ? { fruit: b.orchard * 2 } : {}) };
+  if (job === "baker") return { bread: 2 + Math.floor(n / 4) + (b.mill ? 2 : 0) };
+  return {};
+}
+const wobble = (key) => {
+  let h = 7;
+  for (const c of key) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+  return 0.85 + ((h >>> 0) % 1000) / 1000 * 0.3; // 0.85 .. 1.15
+};
+// One unit's price in a town today. side "buy" = you buy from them, "sell" = you sell to them.
+// n = how many of that good you already traded there on this trip; rep = your good name (0-100).
+// Buying always costs more than selling the same thing in the same town.
+export function priceOf(good, town, day, side, n = 0, rep = 50, inn = false) {
+  const g = GOODS[good];
+  let p = g.base * wobble(`${town.id}:${good}:${day}`);
+  if (town.makes.includes(good)) p *= 0.65;
+  if (town.wants.includes(good)) p *= 1.45;
+  const name = 1 + (Math.max(0, Math.min(100, rep)) - 50) / 1000; // a good name gets a little better deals: 0.95x .. 1.05x
+  if (side === "buy") p = p * 1.1 * Math.pow(1.03, n) / name * (inn ? 0.97 : 1);
+  else p = p * 0.9 * Math.pow(0.97, n) * name * (inn ? 1.03 : 1);
+  return Math.max(1, Math.round(p));
+}
+export const TRIP_ENERGY = 1;

@@ -20,7 +20,7 @@
 // Game days: each real day you open the game is one game day, so being away
 // for a week doesn't make you miss anything. Results of choices arrive a few
 // game days later.
-import { BONUS_MAX, BUILDINGS, CHAPTERS, CHAPTER_XP, FREE_ACTIONS, INHERIT, JOBS, LEGACY_COST, MAX_BASKETS, PETS, PET_FOOD, PET_WEAR, SEASONS, buildOpen, growthOf, isFairDay, jobOpen, seasonOf } from "../src/life/rules.js";
+import { BONUS_MAX, BUILDINGS, CHAPTERS, CHAPTER_XP, FREE_ACTIONS, INHERIT, JOBS, LEGACY_COST, MAX_BASKETS, PETS, PET_FOOD, PET_WEAR, SEASONS, buildOpen, growthOf, isFairDay, jobOpen, seasonOf, GOODS, GOOD_KEYS, TRADE_TOWNS, TRIP_ENERGY, priceOf, shiftGoods, storeCap, townTrade } from "../src/life/rules.js";
 import { canUse } from "../src/plans.js";
 import { planOf } from "./plans.js";
 import { hasProfanity } from "./community.js";
@@ -219,8 +219,29 @@ function myView(s, uid, earned, season) {
     jobs: Object.keys(JOBS).filter((j) => jobOpen(j, s.chapter, s.gen)),
     bonuses: { ...s.flags, palms: s.b.palms },
     today: todayGoals(s, uid, season),
+    store: { ...(s.store || {}) },
+    storeCap: storeCap(s.b),
   };
 }
+
+// The storeroom: goods from your shifts and from trading.
+const stock = (s) => { s.store = s.store || {}; return s.store; };
+const stored = (s) => GOOD_KEYS.reduce((a, g) => a + (stock(s)[g] || 0), 0);
+function addGoods(s, goods) {
+  const out = {};
+  let room = storeCap(s.b) - stored(s);
+  for (const [g, n] of Object.entries(goods)) {
+    const k = Math.max(0, Math.min(n, room));
+    if (!k) continue;
+    stock(s)[g] = (stock(s)[g] || 0) + k;
+    room -= k;
+    out[g] = k;
+  }
+  return out;
+}
+const goodsText = (o) => Object.entries(o).map(([g, n]) => `${n} ${GOODS[g].label.toLowerCase()}`).join(" and ");
+// Today's caravan trips: { day, towns: { id: { b: {good: n bought}, s: {good: n sold} } } }.
+const tripsOf = (s) => { if (!s.trips || s.trips.day !== s.day) s.trips = { day: s.day, towns: {} }; return s.trips; };
 
 // Three small goals a day; doing all three pays a little (more on a streak).
 export const DAILY_COINS = 5;
@@ -339,6 +360,35 @@ export function lifeRoutes({ json, readJson, currentUser }) {
             UNION SELECT b.user_id FROM family_members a JOIN family_members b ON a.family_id = b.family_id WHERE a.user_id = ?1 AND b.user_id != ?1`;
   const all = async (stmt) => { try { return (await stmt.all()).results || []; } catch { return []; } };
 
+  // Towns to trade with: the far-away towns, plus friends' and family's towns.
+  async function tradeTowns(env, user) {
+    const out = Object.entries(TRADE_TOWNS).map(([id, t]) => ({ id, ...t, far: true }));
+    const rows = await all(env.DB.prepare(
+      `SELECT g.user_id AS id, u.name, g.town, g.state FROM life_games g JOIN users u ON u.id = g.user_id
+        WHERE g.user_id IN (${CIRCLE}) ORDER BY g.growth DESC LIMIT 20`
+    ).bind(user.id));
+    for (const r of rows) {
+      let b = {};
+      try { b = JSON.parse(r.state).b || {}; } catch { /* skip */ }
+      const tt = townTrade(b, r.id);
+      out.push({ id: `u${r.id}`, name: r.town, owner: firstName(r.name), emoji: "🏡", blurb: `${firstName(r.name)}'s village.`, ...tt });
+    }
+    return out;
+  }
+  async function market(env, user, s, day, towns) {
+    const list = towns || (await tradeTowns(env, user));
+    const trips = tripsOf(s);
+    return {
+      day,
+      towns: list.map((t) => {
+        const trip = trips.towns[t.id];
+        const prices = {};
+        for (const g of GOOD_KEYS) prices[g] = { buy: priceOf(g, t, day, "buy", trip?.b[g] || 0, s.rep, !!s.b.inn), sell: priceOf(g, t, day, "sell", trip?.s[g] || 0, s.rep, !!s.b.inn) };
+        return { id: t.id, name: t.name, emoji: t.emoji, blurb: t.blurb, owner: t.owner || null, makes: t.makes, wants: t.wants, here: !!trip, prices };
+      }),
+    };
+  }
+
   return {
     "GET /api/life": game(async ({ env, user, day, s }) => {
       if (s) await scanAcademy(env, user.id, day);
@@ -369,7 +419,9 @@ export function lifeRoutes({ json, readJson, currentUser }) {
       s.shifts += 1;
       s.workDay = day;
       const what = job === "farmer" ? `harvested ${pay.score} basket${pay.score === 1 ? "" : "s"} of dates` : job === "baker" ? `baked ${pay.score} good loa${pay.score === 1 ? "f" : "ves"}` : `served ${pay.score} customer${pay.score === 1 ? "" : "s"}`;
-      events.push(addLog(s, { kind: "work", title: `A day as a ${JOBS[job].label.toLowerCase()}`, text: `You ${what}.`, coins: pay.total }));
+      const got = addGoods(s, shiftGoods(job, pay.score, s.b));
+      const extra = Object.keys(got).length ? ` ${goodsText(got)[0].toUpperCase()}${goodsText(got).slice(1)} went into your storeroom, ready for the caravan.` : "";
+      events.push(addLog(s, { kind: "work", title: `A day as a ${JOBS[job].label.toLowerCase()}`, text: `You ${what}.${extra}`, coins: pay.total }));
       return { extra: { pay } };
     }),
 
@@ -573,6 +625,53 @@ export function lifeRoutes({ json, readJson, currentUser }) {
       ).bind(me.id));
       return json({ towns: rows.map((t) => ({ ...t, name: firstName(t.name) })) });
     },
+
+    // Trading: the towns your caravan can reach, with today's prices.
+    "GET /api/life/market": game(async ({ env, user, day, s }) => ({ extra: { market: await market(env, user, s, day) } })),
+
+    // Send the caravan to a town (1 energy); then trade there for the rest of the day.
+    "POST /api/life/trip": game(async ({ env, user, body, day, s, events }) => {
+      const towns = await tradeTowns(env, user);
+      const t = towns.find((x) => x.id === body.town);
+      if (!t) return json({ error: "Your caravan can't reach that town." }, 400);
+      const trips = tripsOf(s);
+      if (trips.towns[t.id]) return { extra: { market: await market(env, user, s, day, towns) } };
+      if (!spend(s, await earnedToday(env, user.id, day))) return noEnergy();
+      trips.towns[t.id] = { b: {}, s: {} };
+      events.push(addLog(s, { kind: "trade", title: "The caravan sets out", text: `Your caravan reached ${t.name}. You can buy and sell there for the rest of today.` }));
+      return { extra: { market: await market(env, user, s, day, towns) } };
+    }),
+
+    // Buy or sell some of one good in a town your caravan is at today.
+    "POST /api/life/trade": game(async ({ env, user, body, day, s, events }) => {
+      const towns = await tradeTowns(env, user);
+      const t = towns.find((x) => x.id === body.town);
+      const good = GOODS[body.good] ? body.good : null;
+      const side = body.side === "sell" ? "sell" : "buy";
+      const qty = clampN(Math.round(Number(body.qty) || 1), 1, 20);
+      if (!t || !good) return json({ error: "Unknown trade." }, 400);
+      const trip = tripsOf(s).towns[t.id];
+      if (!trip) return json({ error: `Send your caravan to ${t.name} first.` }, 409);
+      const book = side === "buy" ? trip.b : trip.s;
+      const n0 = book[good] || 0;
+      let total = 0;
+      for (let i = 0; i < qty; i++) total += priceOf(good, t, day, side, n0 + i, s.rep, !!s.b.inn);
+      const have = stock(s)[good] || 0;
+      if (side === "sell") {
+        if (have < qty) return json({ error: `You only have ${have} ${GOODS[good].label.toLowerCase()}.` }, 400);
+        stock(s)[good] = have - qty;
+        s.coins += total;
+      } else {
+        if (s.coins < total) return json({ error: `That costs ${total} coins.` }, 400);
+        if (stored(s) + qty > storeCap(s.b)) return json({ error: "Your storeroom is full. Sell something, or build a bigger house." }, 400);
+        stock(s)[good] = have + qty;
+        s.coins -= total;
+      }
+      book[good] = n0 + qty;
+      s.traded = (s.traded || 0) + total;
+      events.push({ kind: "trade", title: t.name, text: `${side === "buy" ? "Bought" : "Sold"} ${qty} ${GOODS[good].label.toLowerCase()}`, coins: side === "buy" ? -total : total });
+      return { extra: { market: await market(env, user, s, day, towns), total } };
+    }),
 
     // This week's growth (buildings and people added since Monday), never coins or choices.
     "GET /api/life/board": async (request, env) => {

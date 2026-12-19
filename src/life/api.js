@@ -16,3 +16,5 @@ export const lifePost = (path, body = {}) => api(`/api/life/${path}?day=${todayS
 export async function earnEnergy(source) {
   try { return await lifePost("earn", { source }); } catch { return null; }
 }
+
+export const lifeMarket = () => api(`/api/life/market?day=${todayStamp()}${seasonParam()}`);
