@@ -36,7 +36,7 @@ export default function ChoiceArt({ art }) {
   const shot = { ...(ART[art] || ART.village), est: 14 };
   const [, g] = renderStage(shot, Math.min(t, 13.5));
   return (
-    <svg viewBox="0 0 1600 900" className="lf-choice-art" aria-hidden="true">
+    <svg viewBox="0 0 1600 900" className="lf-choice-art" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <Defs />
       {g}
     </svg>

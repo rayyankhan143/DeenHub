@@ -11,6 +11,7 @@ import { api } from "../compete/api.js";
 import { BUILDINGS, BUILD_ORDER, CHAPTERS, JOBS, LEGACY_COST, PETS, PET_FOOD, PET_WEAR, SEASONS, buildOpen } from "./rules.js";
 import { lifeGet, lifePost } from "./api.js";
 import Village from "./Village.jsx";
+import World from "./World.jsx";
 import ChoiceArt from "./ChoiceArt.jsx";
 import { PetPortrait } from "./Pet.jsx";
 import FarmGame from "./games/Farm.jsx";
@@ -256,6 +257,7 @@ function Town({ L }) {
   const work = (job) => { if (game.energy.left <= 0) { setErr("No energy left today. Finish a lesson in DeenNest for more, or come back tomorrow."); return; } nav(`/life/work/${job}`); };
   return (
     <div className="lf-page">
+      <Link to="/life" className="btn btn-primary lf-walk-back">🚶 Back to walking around</Link>
       <TopBar game={game} />
       <div className="lf-village-wrap">
         <Village town={game} mine chapter={game.chapter} onLot={(k) => setPanel({ build: k })} />
@@ -538,7 +540,8 @@ export default function Life() {
   if (L.game === null) return L.loadErr ? <p className="card">{L.loadErr}</p> : <Start act={L.act} busy={L.busy} err={L.err} />;
   return (
     <Routes>
-      <Route index element={<Town L={L} />} />
+      <Route index element={<World L={L} ui={{ ChoiceModal, EventCard, BuildPanel, PetPanel, Modal }} />} />
+      <Route path="menu" element={<Town L={L} />} />
       <Route path="work/:job" element={<Work L={L} />} />
       <Route path="fair" element={<Fair L={L} />} />
       <Route path="journal" element={<Journal L={L} />} />
