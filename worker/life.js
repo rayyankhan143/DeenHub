@@ -239,7 +239,7 @@ function todayGoals(s, uid, season) {
 function shiftPay(s, job, score) {
   const n = clampN(Math.round(Number(score) || 0), 0, MAX_BASKETS);
   const f = s.flags;
-  const parts = [[job === "farmer" ? "Baskets harvested" : job === "baker" ? "Bread baked" : "Customers served", 6 + Math.round(n * 0.8)]];
+  const parts = [[job === "farmer" ? "Baskets harvested" : job === "baker" ? "Bread baked" : "Customers served", 12 + Math.round(n * 1.2)]];
   if (job === "farmer") {
     parts.push(["Your palms", s.b.palms]);
     if (s.b.orchard) parts.push(["Your orchard", s.b.orchard * 2]);

@@ -475,6 +475,7 @@ export default function World({ L, ui }) {
   const [after, setAfter] = useState(false);
   const [say, setSay] = useState(null);
   const [coinHelp, setCoinHelp] = useState(false);
+  const [goalsOpen, setGoalsOpen] = useState(false);
   const [gain, setGain] = useState(null);
   useEffect(() => {
     const k = "deenhub_life_coins";
@@ -519,7 +520,6 @@ export default function World({ L, ui }) {
   const all = [...spots, petSpot];
   let near = null, best = REACH;
   for (const p of spots) { const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < best) { best = d; near = p; } }
-  if (!near && Math.hypot(petSpot.x - s.x, petSpot.y - s.y) < REACH) near = petSpot;
 
   /* today's three goals, and where each one is */
   const today = game.today || {};
@@ -785,15 +785,16 @@ export default function World({ L, ui }) {
         <span>{near ? near.icon : "✋"}</span>
         <small>{near ? near.label : "Walk up to something"}</small>
       </button>
-      {!near && game.choice && <div className="wd-hint">💬 Someone is waiting for you at the village square</div>}
+      {false && <div className="wd-hint">💬 Someone is waiting for you at the village square</div>}
 
+      {!goalsOpen ? <button type="button" className="wd-chip wd-goals-chip" onClick={() => setGoalsOpen(true)}>🎯 {goals.filter((g) => g.done).length}/3{goals.every((g) => g.done) && !today.claimed ? " 🎁" : ""}</button> :
       <div className="wd-goals" aria-label="Today's goals">
-        <b>🎯 Today</b>
+        <b onClick={() => setGoalsOpen(false)} style={{ cursor: "pointer" }}>🎯 Today ▾</b>
         {goals.map((g) => <button type="button" key={g.id} className={"wd-goal" + (g.done ? " done" : "")} disabled={g.done || !g.spot} onClick={() => goTo(g)}><span>{g.done ? "✅" : g.icon}</span>{g.label}</button>)}
         {today.claimed ? <span className="wd-goal done"><span>🔥</span>{today.streak} day{today.streak === 1 ? "" : "s"} in a row</span>
           : goals.every((g) => g.done) ? <button type="button" className="wd-claim" disabled={busy} onClick={() => act("daily", {})}>🎁 Collect +{today.reward} 🪙</button>
           : <small className="wd-goal-note">All 3 = +{today.reward || 5} 🪙{today.streak ? ` · 🔥 ${today.streak}` : ""}</small>}
-      </div>
+      </div>}
 
       {tut && !events.length && (
         <div className="wd-tut" onClick={() => { setTut(false); localStorage.setItem("deenhub_life_tut", "1"); }}>
@@ -810,7 +811,7 @@ export default function World({ L, ui }) {
         <Modal onClose={() => setCoinHelp(false)}>
           <h2>🪙 How to earn coins</h2>
           <div className="wd-house wd-earn">
-            {goals[1].spot ? <button type="button" className="wd-row" onClick={() => { setCoinHelp(false); goTo(goals[1]); }}><span>🌴</span><span><b>Work a shift</b> (best way): walk to the palms{game.jobs.includes("baker") ? ", the oven" : ""}{game.jobs.includes("merchant") ? " or the stall" : ""} and press the big button. The better you play, the more you earn: about 6 to 25 coins. Tap here to walk there.</span></button> : null}
+            {goals[1].spot ? <button type="button" className="wd-row" onClick={() => { setCoinHelp(false); goTo(goals[1]); }}><span>🌴</span><span><b>Work a shift</b> (best way): walk to the palms{game.jobs.includes("baker") ? ", the oven" : ""}{game.jobs.includes("merchant") ? " or the stall" : ""} and press the big button. The better you play, the more you earn: about 12 to 45 coins. Tap here to walk there.</span></button> : null}
             <div className="wd-row"><span>🏗️</span><span><b>Build to earn more each shift.</b> Every palm adds +1 to the farm, an orchard +2, an oven +4, a mill +3, a stall or inn more for selling.</span></div>
             <div className="wd-row"><span>🎯</span><span><b>Finish today's 3 goals</b> (top left) for +{today.reward || 5} coins. Do it every day for a streak: up to +10.</span></div>
             <div className="wd-row"><span>🏁</span><span><b>The fair</b> comes every 7th day. Race {game.pet.name}: a happy, well-fed pet runs faster.</span></div>

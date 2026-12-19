@@ -274,3 +274,4 @@
 .wd-root .wd-house.wd-earn .wd-row, .wd-root .wd-house.wd-earn button.wd-row { font-size: 14px !important; font-weight: 500; display: flex; gap: 10px; border-radius: 12px; border: 2px solid #ecd9ae; background: #fff4dc; color: #3a2410; text-align: left; }
 .wd-root .wd-house.wd-earn button.wd-row { border-color: #d9b45a; background: #fff0c8; }
 .wd-root .wd-house.wd-earn .wd-row > span + span { font-size: 14px; font-weight: 500; }
+.wd-act:not(.on) { opacity: 0; pointer-events: none; } .wd-goals-chip { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 56px); left: max(10px, env(safe-area-inset-left)); }

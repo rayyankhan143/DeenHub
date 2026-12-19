@@ -21,23 +21,24 @@ export const MAX_BASKETS = 24;
 
 // Buildings. Building takes one action (a day of work) and coins.
 // cost(level) = coins for the next level; growth = town growth per level.
+const cheap = (f) => (n) => Math.round(f(n) * 0.6);
 export const BUILDINGS = {
-  palms: { label: "Date palm", emoji: "🌴", max: 10, start: 3, growth: 1, cost: (n) => 20 + n * 6, blurb: "+1 coin from every shift" },
+  palms: { label: "Date palm", emoji: "🌴", max: 10, start: 3, growth: 1, cost: cheap((n) => 20 + n * 6), blurb: "+1 coin from every shift" },
   house: { label: "Your house", emoji: "🏠", max: 3, start: 1, growth: 2, cost: (n) => [0, 80, 170][n] ?? 999, blurb: "A bigger home for your family" },
-  channel: { label: "Water channel", emoji: "💧", max: 1, start: 0, growth: 3, pop: 2, cost: () => 70, blurb: "Water brings two new families" },
-  stall: { label: "Market stall", emoji: "⛺", max: 1, start: 0, growth: 3, cost: () => 90, blurb: "+3 coins from every shift" },
-  stable: { label: "Pet's shelter", emoji: "🛖", max: 1, start: 0, growth: 1, cost: () => 40, blurb: "Your pet stays happier" },
-  masjid: { label: "Small masjid", emoji: "🕌", max: 1, start: 0, growth: 5, pop: 3, cost: () => 150, blurb: "The heart of the village" },
-  school: { label: "Village school", emoji: "🏫", max: 1, start: 0, growth: 5, pop: 3, cost: () => 190, blurb: "Families move in for it" },
+  channel: { label: "Water channel", emoji: "💧", max: 1, start: 0, growth: 3, pop: 2, cost: cheap(() => 70), blurb: "Water brings two new families" },
+  stall: { label: "Market stall", emoji: "⛺", max: 1, start: 0, growth: 3, cost: cheap(() => 90), blurb: "+3 coins from every shift" },
+  stable: { label: "Pet's shelter", emoji: "🛖", max: 1, start: 0, growth: 1, cost: cheap(() => 40), blurb: "Your pet stays happier" },
+  masjid: { label: "Small masjid", emoji: "🕌", max: 1, start: 0, growth: 5, pop: 3, cost: cheap(() => 150), blurb: "The heart of the village" },
+  school: { label: "Village school", emoji: "🏫", max: 1, start: 0, growth: 5, pop: 3, cost: cheap(() => 190), blurb: "Families move in for it" },
   // Endless: a home for one more family. Each costs a little more.
-  homes: { label: "A home for a new family", emoji: "🏡", max: 40, start: 0, growth: 1, pop: 1, chapter: 2, cost: (n) => 60 + n * 25, blurb: "One more family moves into your village" },
-  oven: { label: "Bakery oven", emoji: "🔥", max: 1, start: 0, growth: 3, chapter: 2, cost: () => 110, blurb: "+4 coins from every baker shift" },
+  homes: { label: "A home for a new family", emoji: "🏡", max: 40, start: 0, growth: 1, pop: 1, chapter: 2, cost: cheap((n) => 60 + n * 25), blurb: "One more family moves into your village" },
+  oven: { label: "Bakery oven", emoji: "🔥", max: 1, start: 0, growth: 3, chapter: 2, cost: cheap(() => 110), blurb: "+4 coins from every baker shift" },
   // New districts open with each new generation.
-  orchard: { label: "Orchard", emoji: "🍊", max: 3, start: 0, growth: 3, gen: 2, district: "Orchard district", cost: (n) => 120 + n * 60, blurb: "+2 coins from every shift" },
-  mill: { label: "Mill", emoji: "⚙️", max: 1, start: 0, growth: 4, gen: 2, district: "Orchard district", cost: () => 200, blurb: "+3 coins from every baker shift" },
-  library: { label: "Library", emoji: "📚", max: 1, start: 0, growth: 6, pop: 2, gen: 3, district: "Scholars' quarter", cost: () => 260, blurb: "Scholars come to live here" },
-  madrasa: { label: "Madrasa", emoji: "🕌", max: 1, start: 0, growth: 7, pop: 4, gen: 3, district: "Scholars' quarter", cost: () => 320, blurb: "Students from far away" },
-  inn: { label: "Caravan inn", emoji: "🐫", max: 1, start: 0, growth: 6, pop: 3, gen: 4, district: "Caravan gate", cost: () => 340, blurb: "+4 coins from every merchant shift" },
+  orchard: { label: "Orchard", emoji: "🍊", max: 3, start: 0, growth: 3, gen: 2, district: "Orchard district", cost: cheap((n) => 120 + n * 60), blurb: "+2 coins from every shift" },
+  mill: { label: "Mill", emoji: "⚙️", max: 1, start: 0, growth: 4, gen: 2, district: "Orchard district", cost: cheap(() => 200), blurb: "+3 coins from every baker shift" },
+  library: { label: "Library", emoji: "📚", max: 1, start: 0, growth: 6, pop: 2, gen: 3, district: "Scholars' quarter", cost: cheap(() => 260), blurb: "Scholars come to live here" },
+  madrasa: { label: "Madrasa", emoji: "🕌", max: 1, start: 0, growth: 7, pop: 4, gen: 3, district: "Scholars' quarter", cost: cheap(() => 320), blurb: "Students from far away" },
+  inn: { label: "Caravan inn", emoji: "🐫", max: 1, start: 0, growth: 6, pop: 3, gen: 4, district: "Caravan gate", cost: cheap(() => 340), blurb: "+4 coins from every merchant shift" },
 };
 export const BUILD_ORDER = ["palms", "house", "channel", "stall", "stable", "masjid", "school", "oven", "homes", "orchard", "mill", "library", "madrasa", "inn"];
 // Can this building be built yet?
@@ -56,7 +57,7 @@ export const PETS = {
   cat: { label: "Cat", emoji: "🐈" },
   falcon: { label: "Falcon", emoji: "🦅" },
 };
-export const PET_FOOD = 2;
+export const PET_FOOD = 0;
 export const PET_WEAR = {
   none: { label: "Nothing", cost: 0, color: null },
   red: { label: "Red scarf", cost: 8, color: "#c8463c" },
