@@ -12,7 +12,7 @@
 .in-done { margin-bottom: 16px; }
 .in-tabs { display: flex; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
 .in-tab { border: 1.5px solid var(--line); background: var(--card); color: inherit; font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
-.in-tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.in-tab.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .in-steps { display: grid; gap: 10px; padding: 18px 18px 18px 38px; margin: 0 0 16px; line-height: 1.5; }
 .in-why { margin-bottom: 24px; }
 .in-banner.in-banner-lp { bottom: calc(12px + env(safe-area-inset-bottom)); }

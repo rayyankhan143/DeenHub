@@ -1,8 +1,8 @@
 /* Family, Classes, Programs and Courses (src/spaces) */
-.sp-wrap { display: grid; gap: 16px; max-width: 980px; margin: 0 auto 24px; }
+.sp-wrap { display: grid; gap: 16px; width: 100%; max-width: 980px; margin: 0 auto 24px; }
 .sp-wrap > * { min-width: 0; }
-.sp-two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.sp-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.sp-two { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+.sp-grid { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 .sp-h { margin: 0 0 8px; font-size: 1.15rem; }
 .sp-h3 { margin: 14px 0 8px; font-size: 1rem; }
 .sp-title { margin: 0; font-size: 1.35rem; }

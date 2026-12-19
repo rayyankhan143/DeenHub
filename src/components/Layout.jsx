@@ -1,5 +1,5 @@
 import { NavLink, Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "../state/auth.jsx";
 import { HOME, SECTIONS, TOOLS, TOOLS_HUB, sectionOf } from "../tabs.js";
 import "../tools/tools.css";
@@ -116,8 +116,22 @@ function ProfileMenu({ onClose, withTools = false }) {
   useEffect(() => {
     api("/api/me/rewards").then((d) => setToClaim((d.rewards || []).filter((r) => !r.claimed_at && !r.used_at).length)).catch(() => {});
   }, []);
+  // On a short laptop screen the menu (which opens upwards) could poke out above the window,
+  // where it can't be scrolled to. Keep it inside the window and let it scroll on its own.
+  const boxRef = useRef(null);
+  const [maxH, setMaxH] = useState(null);
+  useLayoutEffect(() => {
+    if (withTools) return;
+    const fit = () => {
+      const wrap = boxRef.current?.parentElement;
+      if (wrap) setMaxH(Math.max(160, Math.floor(wrap.getBoundingClientRect().top - 22)));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [withTools]);
   return (
-    <div className="pm card" role="menu">
+    <div className="pm card" role="menu" ref={boxRef} style={maxH ? { maxHeight: maxH } : undefined}>
       <div className="pm-head">
         <span className="avatar" aria-hidden="true">{initial(user?.name)}</span>
         <div className="sidebar-user-text">
