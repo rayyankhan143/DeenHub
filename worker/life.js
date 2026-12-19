@@ -218,7 +218,20 @@ function myView(s, uid, earned, season) {
     fair: isFairDay(s.g) && s.fairG !== s.g,
     jobs: Object.keys(JOBS).filter((j) => jobOpen(j, s.chapter, s.gen)),
     bonuses: { ...s.flags, palms: s.b.palms },
+    today: todayGoals(s, uid, season),
   };
+}
+
+// Three small goals a day; doing all three pays a little (more on a streak).
+export const DAILY_COINS = 5;
+const dayBefore = (d) => new Date(Date.parse(d + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
+function todayGoals(s, uid, season) {
+  const talked = !todayChoice(s, uid, season);
+  const worked = s.workDay === s.day;
+  const fed = !s.pet || s.pet.fed === s.day;
+  const claimed = s.dailyDay === s.day;
+  const streak = claimed || s.dailyDay === dayBefore(s.day) ? s.streak || 0 : 0;
+  return { talked, worked, fed, claimed, streak, reward: DAILY_COINS + Math.min(5, streak) };
 }
 
 // Coins for one shift: effort first (the mini-game score), then the farm and
@@ -354,6 +367,7 @@ export function lifeRoutes({ json, readJson, currentUser }) {
       const pay = shiftPay(s, job, body.score);
       s.coins += pay.total;
       s.shifts += 1;
+      s.workDay = day;
       const what = job === "farmer" ? `harvested ${pay.score} basket${pay.score === 1 ? "" : "s"} of dates` : job === "baker" ? `baked ${pay.score} good loa${pay.score === 1 ? "f" : "ves"}` : `served ${pay.score} customer${pay.score === 1 ? "" : "s"}`;
       events.push(addLog(s, { kind: "work", title: `A day as a ${JOBS[job].label.toLowerCase()}`, text: `You ${what}.`, coins: pay.total }));
       return { extra: { pay } };
@@ -416,6 +430,18 @@ export function lifeRoutes({ json, readJson, currentUser }) {
 
     // Tawbah: go back, admit it and put it right. It costs coins, the heart
     // heals, and harm that hasn't happened yet is stopped.
+    // All three daily goals done: claim the day's coins once.
+    "POST /api/life/daily": game(async ({ user, day, s, events, season }) => {
+      const g = todayGoals(s, user.id, season);
+      if (g.claimed) return json({ error: "You've had today's reward." }, 409);
+      if (!g.talked || !g.worked || !g.fed) return json({ error: "Finish all three of today's goals first." }, 409);
+      s.streak = g.streak + 1;
+      s.dailyDay = day;
+      s.coins += g.reward;
+      events.push(addLog(s, { kind: "good", title: "A full day", text: `You talked, worked and cared for ${s.pet ? s.pet.name : "your home"}. Day ${s.streak} in a row.`, coins: g.reward }));
+      return {};
+    }),
+
     "POST /api/life/fix": game(async ({ body, s, events }) => {
       const ch = s.choices.find((x) => x.id === body.id && x.gen === s.gen);
       if (!ch) return json({ error: "Not found." }, 404);

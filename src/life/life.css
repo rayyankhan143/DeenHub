@@ -247,3 +247,30 @@
 .wd-house a span, .wd-house button.wd-row span { font-size: 1.5rem; }
 /* the game always uses the light storybook colours, also in dark mode */
 .wd-root, .lf-work { --fg: #2a1a08; --bg: #fbf3e2; --surface: #fffaf0; --surface-solid: #fffaf0; --line: #e8d6b0; --muted: #6a5a40; color-scheme: light; }
+/* no text picking, long-press menu or tap flash in the game (Android opened Google search on taps) */
+.wd-root, .wd-root *, .lf-work, .lf-work * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.wd-root input, .wd-root textarea, .lf-work input { -webkit-user-select: text; user-select: text; }
+/* today's goals */
+.wd-goals { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 56px); left: max(10px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 5px; background: #fff8e8e6; border: 2px solid #e2c68a; border-radius: 16px; padding: 8px 10px; color: #3a2410; box-shadow: 0 4px 14px #2a140833; max-width: 230px; }
+.wd-goals > b { font-size: 13px; letter-spacing: .02em; }
+.wd-goal { display: flex; align-items: center; gap: 7px; background: none; border: 0; padding: 2px 0; color: #3a2410; font: 700 13px/1.2 Inter, system-ui, sans-serif; text-align: left; cursor: pointer; }
+.wd-goal span { width: 20px; text-align: center; }
+.wd-goal.done { color: #6a7a40; text-decoration: line-through; text-decoration-color: #6a7a4088; cursor: default; }
+.wd-goal:not(.done):hover { color: #8a4a08; }
+.wd-goal-note { font-size: 11px; color: #7a5a30; font-weight: 700; }
+.wd-claim { border: 2px solid #a87a1a; background: linear-gradient(#ffe48a, #f2bf3a); color: #4a2a00; font-weight: 900; font-size: 14px; border-radius: 12px; padding: 7px 10px; cursor: pointer; animation: wd-pulse 1.2s ease-in-out infinite; }
+@keyframes wd-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 18px #ffd25a; } }
+.wd-q { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #5a3a08; color: #ffe9a8; font-size: 11px; font-weight: 900; margin-left: 2px; }
+.wd-gain { align-self: center; font-weight: 900; font-size: 18px; color: #fff3b0; text-shadow: 0 2px 0 #7a4a10, 0 0 12px #000a; animation: wd-rise 2.6s ease-out forwards; }
+@keyframes wd-rise { 0% { transform: translateY(10px) scale(.7); opacity: 0; } 15% { transform: translateY(0) scale(1.25); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+.wd-house div.wd-row { cursor: default; font-weight: 500; }
+.wd-house .wd-row b { font-weight: 800; }
+@media (max-height: 500px) { .wd-goals { top: 52px; padding: 6px 8px; gap: 3px; max-width: 200px; } .wd-goal { font-size: 12px; } }
+.wd-house.wd-earn { gap: 7px; }
+.wd-house.wd-earn .wd-row { font-size: 14px; font-weight: 500; padding: 9px 12px; line-height: 1.35; align-items: flex-start; }
+.wd-house.wd-earn .wd-row > span:first-child { font-size: 20px; flex: none; }
+.wd-house.wd-earn button.wd-row { border-color: #d9b45a; background: #fff0c8; }
+@media (max-height: 500px) { .wd-goals { top: 68px; } }
+.wd-root .wd-house.wd-earn .wd-row, .wd-root .wd-house.wd-earn button.wd-row { font-size: 14px !important; font-weight: 500; display: flex; gap: 10px; border-radius: 12px; border: 2px solid #ecd9ae; background: #fff4dc; color: #3a2410; text-align: left; }
+.wd-root .wd-house.wd-earn button.wd-row { border-color: #d9b45a; background: #fff0c8; }
+.wd-root .wd-house.wd-earn .wd-row > span + span { font-size: 14px; font-weight: 500; }

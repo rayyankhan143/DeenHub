@@ -474,6 +474,14 @@ export default function World({ L, ui }) {
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [after, setAfter] = useState(false);
   const [say, setSay] = useState(null);
+  const [coinHelp, setCoinHelp] = useState(false);
+  const [gain, setGain] = useState(null);
+  useEffect(() => {
+    const k = "deenhub_life_coins";
+    const before = Number(sessionStorage.getItem(k));
+    if (sessionStorage.getItem(k) !== null && game.coins > before) { setGain(game.coins - before); const id = setTimeout(() => setGain(null), 2600); sessionStorage.setItem(k, String(game.coins)); return () => clearTimeout(id); }
+    sessionStorage.setItem(k, String(game.coins));
+  }, [game.coins]);
   const [tut, setTut] = useState(() => !localStorage.getItem("deenhub_life_tut"));
   const sky = useMemo(() => (typeof location !== "undefined" && new URLSearchParams(location.search).get("sky")) || skyNow(), []);
   const light = LIGHT[sky] || LIGHT.day;
@@ -513,7 +521,17 @@ export default function World({ L, ui }) {
   for (const p of spots) { const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < best) { best = d; near = p; } }
   if (!near && Math.hypot(petSpot.x - s.x, petSpot.y - s.y) < REACH) near = petSpot;
 
-  const modalOpen = !!(panel || choiceOpen || after || events.length || tut);
+  /* today's three goals, and where each one is */
+  const today = game.today || {};
+  const jobSpot = spots.find((p) => ["farmer", "baker", "merchant"].includes(p.id));
+  const goals = [
+    { id: "talked", done: today.talked, icon: "💬", label: game.choice?.big ? "Make the Big Decision" : "Talk to the elder", spot: spots.find((p) => p.id === "choice") },
+    { id: "worked", done: today.worked, icon: "🌴", label: "Work one shift", spot: jobSpot },
+    { id: "fed", done: today.fed, icon: PETS[game.pet.kind].emoji, label: `Feed ${game.pet.name}`, spot: petSpot },
+  ];
+  const nextGoal = goals.find((g) => !g.done && g.spot);
+  const goTo = (g) => { if (!g.spot) return; if (g.id === "fed") { setPanel({ pet: true }); return; } s.target = { x: g.spot.x, y: g.spot.y, then: () => g.spot.go() }; };
+  const modalOpen = !!(panel || choiceOpen || after || events.length || tut || coinHelp);
   const paused = useRef(false);
   paused.current = modalOpen;
 
@@ -678,7 +696,7 @@ export default function World({ L, ui }) {
   const season = game.season;
 
   return (
-    <div className="wd-root" onPointerDownCapture={wake}>
+    <div className="wd-root" onPointerDownCapture={wake} onContextMenu={(e) => e.preventDefault()}>
       <svg ref={svgRef} className="wd-svg" viewBox={`${num(cam.x)} ${num(cam.y)} ${VW} ${VH}`} preserveAspectRatio="xMidYMid slice" onPointerDown={tap} role="application" aria-label={`The village of ${game.town}. Walk with the arrow keys or the stick.`}>
         <defs>
           <radialGradient id="wd-lamp"><stop offset="0" stopColor="#ffd27a" stopOpacity=".9" /><stop offset="1" stopColor="#ffd27a" stopOpacity="0" /></radialGradient>
@@ -728,6 +746,8 @@ export default function World({ L, ui }) {
         <g opacity=".28" pointerEvents="none"><Person x={s.x} y={s.y} look={PEOPLE[game.look === "woman" ? "woman" : "man"]} dir={s.dir} phase={s.phase} moving={s.moving} s={1.15} /></g>
         {/* what you can use, glowing */}
         {near && <g transform={`translate(${num(near.x)} ${num(near.y - 150 + Math.sin(t * 4) * 6)})`}><circle r="34" fill="#fff6dc" stroke="#c9a24a" strokeWidth="4" /><text y="12" textAnchor="middle" fontSize="34">{near.icon}</text></g>}
+        {/* an arrow at your feet pointing to the next goal */}
+        {nextGoal && nextGoal.id !== "fed" && Math.hypot(nextGoal.spot.x - s.x, nextGoal.spot.y - s.y) > 260 && (() => { const a = Math.atan2(nextGoal.spot.y - s.y, nextGoal.spot.x - s.x); const r = 95 + Math.sin(t * 5) * 8; return <g transform={`translate(${num(s.x + Math.cos(a) * r)} ${num(s.y - 30 + Math.sin(a) * r * 0.7)}) rotate(${num(a * 180 / Math.PI)})`} pointerEvents="none"><path d="M-18 -16 L20 0 L-18 16 L-8 0 Z" fill="#ffd25a" stroke="#7a4a10" strokeWidth="4" strokeLinejoin="round" /></g>; })()}
         {/* Ramadan and Eid lanterns over the main path */}
         {(season === "ramadan" || season === "eid") && Array.from({ length: 14 }, (_, i) => { const lx = 500 + i * 140, ly = 600 + Math.sin(i) * 30; return <g key={`l${i}`}><path d={`M${lx} ${ly - 60} v40`} stroke="#5a3a1a" strokeWidth="2" /><rect x={lx - 12} y={ly - 22} width="24" height="34" rx="6" fill={season === "eid" ? ["#c84a3a", "#e8c060", "#3a8a5a"][i % 3] : "#e8a040"} /><circle cx={lx} cy={ly} r="40" fill="url(#wd-lamp)" opacity={night ? 0.8 : 0.3} /></g>; })}
         {/* birds flying over (their shadows) */}
@@ -747,7 +767,8 @@ export default function World({ L, ui }) {
       <div className="wd-top">
         <button type="button" className="wd-chip" onClick={() => nav("/home")} aria-label="Leave the game">✕</button>
         <div className="wd-name"><b>{game.town}</b><small>Day {game.g}{game.gen > 1 ? ` · Generation ${game.gen}` : ""}</small></div>
-        <span className="wd-chip gold">🪙 {game.coins}</span>
+        <button type="button" className="wd-chip gold" onClick={() => setCoinHelp(true)} aria-label={`${game.coins} coins. How do I earn more?`}>🪙 {game.coins} <small className="wd-q">?</small></button>
+        {gain && <span className="wd-gain" aria-live="polite">+{gain} 🪙</span>}
         <span className="wd-chip" aria-label={`${game.energy.left} energy left`}>⚡ {game.energy.left}</span>
         {season && <span className="wd-chip">{SEASONS[season].emoji} {SEASONS[season].label}</span>}
         <span className="wd-grow" />
@@ -766,6 +787,14 @@ export default function World({ L, ui }) {
       </button>
       {!near && game.choice && <div className="wd-hint">💬 Someone is waiting for you at the village square</div>}
 
+      <div className="wd-goals" aria-label="Today's goals">
+        <b>🎯 Today</b>
+        {goals.map((g) => <button type="button" key={g.id} className={"wd-goal" + (g.done ? " done" : "")} disabled={g.done || !g.spot} onClick={() => goTo(g)}><span>{g.done ? "✅" : g.icon}</span>{g.label}</button>)}
+        {today.claimed ? <span className="wd-goal done"><span>🔥</span>{today.streak} day{today.streak === 1 ? "" : "s"} in a row</span>
+          : goals.every((g) => g.done) ? <button type="button" className="wd-claim" disabled={busy} onClick={() => act("daily", {})}>🎁 Collect +{today.reward} 🪙</button>
+          : <small className="wd-goal-note">All 3 = +{today.reward || 5} 🪙{today.streak ? ` · 🔥 ${today.streak}` : ""}</small>}
+      </div>
+
       {tut && !events.length && (
         <div className="wd-tut" onClick={() => { setTut(false); localStorage.setItem("deenhub_life_tut", "1"); }}>
           <div>
@@ -776,6 +805,19 @@ export default function World({ L, ui }) {
             <button type="button" className="btn btn-primary">Let's go</button>
           </div>
         </div>
+      )}
+      {coinHelp && (
+        <Modal onClose={() => setCoinHelp(false)}>
+          <h2>🪙 How to earn coins</h2>
+          <div className="wd-house wd-earn">
+            {goals[1].spot ? <button type="button" className="wd-row" onClick={() => { setCoinHelp(false); goTo(goals[1]); }}><span>🌴</span><span><b>Work a shift</b> (best way): walk to the palms{game.jobs.includes("baker") ? ", the oven" : ""}{game.jobs.includes("merchant") ? " or the stall" : ""} and press the big button. The better you play, the more you earn: about 6 to 25 coins. Tap here to walk there.</span></button> : null}
+            <div className="wd-row"><span>🏗️</span><span><b>Build to earn more each shift.</b> Every palm adds +1 to the farm, an orchard +2, an oven +4, a mill +3, a stall or inn more for selling.</span></div>
+            <div className="wd-row"><span>🎯</span><span><b>Finish today's 3 goals</b> (top left) for +{today.reward || 5} coins. Do it every day for a streak: up to +10.</span></div>
+            <div className="wd-row"><span>🏁</span><span><b>The fair</b> comes every 7th day. Race {game.pet.name}: a happy, well-fed pet runs faster.</span></div>
+            <div className="wd-row"><span>🤝</span><span><b>Your good name.</b> People pay and help more when they trust you. Some choices pay more today, but think about later.</span></div>
+          </div>
+          <details className="lf-energy-help"><summary>⚡ Out of energy?</summary><p>You get 3 actions a day. Each real lesson you finish in DeenNest today adds 1 more, up to 3 extra: pass an Academy lesson, read a Quran page properly, or watch a Sins video and answer its questions.</p></details>
+        </Modal>
       )}
       <div className="wd-rotate"><div className="wd-phone" /><p>Turn your phone sideways to play</p></div>
 
