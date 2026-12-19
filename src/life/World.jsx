@@ -12,6 +12,7 @@ import { rng } from "../surprise/Kit.jsx";
 import { num, clamp } from "../anim/motion.js";
 import { BUILDINGS, JOBS, PETS, SEASONS, buildOpen } from "./rules.js";
 import { skyNow } from "./Village.jsx";
+import { startSound, step, stopSound } from "./sound.js";
 
 const VW = 1800, VH = 1012;          // camera window (world units)
 const WW = 2700, WH = 1750;         // the whole village
@@ -46,7 +47,7 @@ const LIGHT = {
   dawn: { tint: "#ff9a5a", o: 0.16, night: 0 },
   day: { tint: "#fff3c0", o: 0.04, night: 0 },
   dusk: { tint: "#ff7a3a", o: 0.2, night: 0.12 },
-  night: { tint: "#0a1440", o: 0.42, night: 1 },
+  night: { tint: "#0a1440", o: 0.58, night: 1 },
 };
 
 /* ---------- drawing pieces ---------- */
@@ -65,6 +66,7 @@ function Block({ x, y, w, d, h, wall = "#e2c395", wallD = "#c9a46e", roof = "#ef
       <rect x={L - 6} y={y - h - d} width={w + 12} height={d} rx="6" fill={roof} stroke="#7a5634" strokeWidth="3" />
       <rect x={L - 6} y={y - h - 12} width={w + 12} height="12" fill={roofD} />
       <rect x={L + 10} y={y - h - d + 10} width={w - 20} height={d - 30} rx="4" fill="none" stroke={roofD} strokeWidth="4" opacity=".7" />
+      {Array.from({ length: Math.floor(w / 34) }, (_, i) => <rect key={i} x={L + 4 + i * 34} y={y - h - d - 10} width="18" height="12" rx="2" fill={roof} stroke="#7a5634" strokeWidth="2" />)}
       {children}
       {lit && <circle cx={x} cy={y - h / 2} r={w * 0.7} fill="url(#wd-lamp)" opacity=".55" />}
     </g>
@@ -238,7 +240,7 @@ function Palm({ x, y, s = 1, t, seed = 0, ripe = true, thirsty, me }) {
 }
 
 function Bush({ x, y, s = 1, c = "#5a9a4a" }) {
-  return <g><Shadow x={x} y={y + 2} rx={44 * s} o={0.18} /><circle cx={x - 18 * s} cy={y - 14 * s} r={22 * s} fill={c} /><circle cx={x + 14 * s} cy={y - 18 * s} r={26 * s} fill={c} /><circle cx={x} cy={y - 30 * s} r={22 * s} fill="#78b85a" /></g>;
+  return <g><Shadow x={x} y={y + 2} rx={44 * s} o={0.18} /><g stroke="#3a5a2a" strokeWidth="2.5"><circle cx={x - 18 * s} cy={y - 14 * s} r={22 * s} fill={c} /><circle cx={x + 14 * s} cy={y - 18 * s} r={26 * s} fill={c} /><circle cx={x} cy={y - 30 * s} r={22 * s} fill="#78b85a" /></g><circle cx={x - 6 * s} cy={y - 38 * s} r={7 * s} fill="#a8d880" opacity=".7" /></g>;
 }
 
 function Tent({ x, y, c = "#c8463c", t }) {
@@ -314,6 +316,8 @@ function Person({ x, y, look, dir = { x: 0, y: 1 }, phase = 0, moving, s = 1, ki
         {/* robe */}
         <path d="M-22 -70 C-28 -60 -30 -30 -26 -6 C-10 0 10 0 26 -6 C30 -30 28 -60 22 -70 Z" fill={look.robe} stroke="#4a2e18" strokeWidth="2.5" strokeLinejoin="round" />
         <path d="M-26 -6 C-10 0 10 0 26 -6 L26 -14 C10 -8 -10 -8 -26 -14 Z" fill={look.robeD} />
+        <path d="M6 -70 C14 -50 16 -24 14 -4 C20 -4 24 -5 26 -6 C30 -30 28 -60 22 -70 Z" fill="#000" opacity=".08" />
+        <path d="M-24 -44 C-8 -40 8 -40 24 -44" stroke={look.robeD} strokeWidth="5" fill="none" />
         {side && <rect x={num(-6 + sw * 10)} y="-64" width="12" height="36" rx="6" fill={look.robeD} transform={`rotate(${num(sw * 22)} 0 -62)`} />}
         {/* head */}
         <ellipse cx="0" cy="-84" rx="19" ry="20" fill={look.head} stroke="#4a2e18" strokeWidth="2.5" />
@@ -412,7 +416,11 @@ function folkAt(i, t) {
       const moving = u < walkT;
       const d = { x: c[0] - a[0], y: c[1] - a[1] };
       const m = Math.hypot(d.x, d.y) || 1;
-      return { x: a[0] + d.x * f, y: a[1] + d.y * f, dir: moving ? { x: d.x / m, y: d.y / m } : { x: 0, y: 1 }, moving, phase: u * 9 };
+      let px = a[0] + d.x * f, py = a[1] + d.y * f;
+      // walk round the pond, not through it
+      const ex = (px - POND.x) / (POND.rx + 50), ey = (py - POND.y) / (POND.ry + 50), e = Math.hypot(ex, ey);
+      if (e < 1) { px = POND.x + (ex / (e || 1)) * (POND.rx + 50); py = POND.y + (ey / (e || 1)) * (POND.ry + 50); }
+      return { x: px, y: py, dir: moving ? { x: d.x / m, y: d.y / m } : { x: 0, y: 1 }, moving, phase: u * 9 };
     }
     u -= lens[k];
   }
@@ -455,6 +463,11 @@ export default function World({ L, ui }) {
   const st = useRef(null);
   if (!st.current) st.current = { x: SPOTS.house.x, y: SPOTS.house.y + 70, dir: { x: 0, y: 1 }, moving: false, phase: 0, pet: { x: SPOTS.house.x - 90, y: SPOTS.house.y + 90, dir: { x: 1, y: 0 }, moving: false, phase: 0 }, cam: { x: SPOTS.house.x - VW / 2, y: SPOTS.house.y - VH / 2 }, t: 0, target: null, keys: {}, puffs: [] };
   const stick = useRef({ x: 0, y: 0 });
+  const [sound, setSound] = useState(() => localStorage.getItem("deenhub_life_sound") !== "off");
+  const soundOn = useRef(sound);
+  soundOn.current = sound;
+  useEffect(() => () => stopSound(), []);
+  const wake = () => { if (soundOn.current) startSound(skyNow() === "night"); };
   const [panel, setPanel] = useState(null);
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [after, setAfter] = useState(false);
@@ -494,7 +507,8 @@ export default function World({ L, ui }) {
   const petSpot = { id: "pet", x: s.pet.x, y: s.pet.y, icon: PETS[game.pet.kind].emoji, label: game.pet.name, go: () => setPanel({ pet: true }) };
   const all = [...spots, petSpot];
   let near = null, best = REACH;
-  for (const p of all) { const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < best) { best = d; near = p; } }
+  for (const p of spots) { const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < best) { best = d; near = p; } }
+  if (!near && Math.hypot(petSpot.x - s.x, petSpot.y - s.y) < REACH) near = petSpot;
 
   const modalOpen = !!(panel || choiceOpen || after || events.length);
   const paused = useRef(false);
@@ -503,7 +517,7 @@ export default function World({ L, ui }) {
   /* the game loop */
   useEffect(() => {
     let raf = 0, last = performance.now();
-    const down = (e) => { s.keys[e.key.toLowerCase()] = true; if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault(); };
+    const down = (e) => { if (soundOn.current) startSound(skyNow() === "night"); s.keys[e.key.toLowerCase()] = true; if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(e.key.toLowerCase())) e.preventDefault(); };
     const up = (e) => { s.keys[e.key.toLowerCase()] = false; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -534,7 +548,7 @@ export default function World({ L, ui }) {
         if (!moved && s.target) s.target = null;
         s.dir = { x: vx, y: vy };
         s.phase += dt * 11 * Math.min(1, m);
-        if (Math.floor(s.phase / Math.PI) !== Math.floor((s.phase - dt * 11) / Math.PI)) s.puffs.push({ x: s.x, y: s.y, t: s.t });
+        if (Math.floor(s.phase / Math.PI) !== Math.floor((s.phase - dt * 11) / Math.PI)) { s.puffs.push({ x: s.x, y: s.y, t: s.t }); if (soundOn.current) step(); }
       }
       s.puffs = s.puffs.filter((p) => s.t - p.t < 0.7);
       // the pet follows a little behind
@@ -639,12 +653,16 @@ export default function World({ L, ui }) {
     put(FAIR.y - 80, <Tent key="t1" x={FAIR.x - 120} y={FAIR.y - 80} t={t} c="#c8463c" />);
     put(FAIR.y - 60, <Tent key="t2" x={FAIR.x + 120} y={FAIR.y - 60} t={t} c="#3a6ab0" />);
   }
+  // lamp posts along the main path
+  [[420, 640], [860, 700], [1240, 650], [1620, 640], [2050, 690], [1300, 1040], [1500, 1250]].forEach(([lx, ly], i) => put(ly, <g key={`lp${i}`}><Shadow x={lx} y={ly} rx={16} /><rect x={lx - 4} y={ly - 120} width="8" height="120" fill="#5a3a20" /><path d={`M${lx - 16} ${ly - 120} h32 l-6 -26 h-20 Z`} fill={night ? "#ffd27a" : "#e8c060"} stroke="#5a3a20" strokeWidth="3" />{night && <circle cx={lx} cy={ly - 130} r="110" fill="url(#wd-lamp)" opacity=".8" />}</g>));
   // the board and the gate
   put(BOARD.y, <g key="board"><rect x={BOARD.x - 6} y={BOARD.y - 110} width="12" height="110" fill="#7a5232" /><rect x={BOARD.x - 80} y={BOARD.y - 150} width="160" height="70" rx="8" fill="#a8743e" stroke="#5a3a20" strokeWidth="4" /><text x={BOARD.x} y={BOARD.y - 106} textAnchor="middle" fontSize="22" fontWeight="800" fill="#fff6dc" fontFamily="Inter, sans-serif">🏆 Towns</text></g>);
   put(GATE.y, <g key="gate">{[-60, 60].map((dx) => <rect key={dx} x={GATE.x + dx - 14} y={GATE.y - 180} width="28" height="180" fill="#c9a46e" stroke="#8a6a44" strokeWidth="3" />)}<path d={`M${GATE.x - 74} ${GATE.y - 180} Q${GATE.x} ${GATE.y - 250} ${GATE.x + 74} ${GATE.y - 180}`} stroke="#c9a46e" strokeWidth="24" fill="none" /></g>);
   // legacy wells
   (game.legacy || []).forEach((w, i) => { const wx = [880, 1720, 1300, 600, 2000][i % 5], wy = [1000, 1000, 1080, 780, 860][i % 5]; put(wy, <FamilyWell key={`w${i}`} x={wx} y={wy} name={w.name} />); });
   // people, the pet and you
+  const GREET = ["As-salamu alaykum!", "Wa alaykum as-salam!", ...(game.mood?.lines || []), "Nice day for the market.", "Have you fed your pet today?", "The dates look good this year."];
+  folk.forEach((f, i) => { if (Math.hypot(f.x - s.x, f.y - s.y) < 110) put(f.y + 1, <g key={`gb${i}`}><rect x={f.x - 120} y={f.y - 190} width="240" height="50" rx="16" fill="#fff8e8" stroke="#c9a24a" strokeWidth="3" /><path d={`M${f.x - 10} ${f.y - 141} l10 16 l10 -16 Z`} fill="#fff8e8" /><text x={f.x} y={f.y - 158} textAnchor="middle" fontSize="19" fontWeight="700" fill="#3a2410" fontFamily="Inter, sans-serif">{(GREET[(i + Math.floor(t / 6)) % GREET.length] || "").slice(0, 26)}</text></g>); });
   folk.forEach((f, i) => put(f.y, <Person key={`f${i}`} x={f.x} y={f.y} look={f.look} dir={f.dir} phase={f.phase} moving={f.moving} kid={f.kid} s={1.05} />));
   if (game.choice) put(SQUARE.y, <Person key="elder" x={SQUARE.x} y={SQUARE.y} look={{ robe: "#7a6a5a", robeD: "#5a4a3a", head: "#f4efe4", band: "#2a2a2a" }} dir={{ x: Math.sign(s.x - SQUARE.x) || 1, y: 0.3 }} mark s={1.1} />);
   put(s.pet.y, <PetTop key="pet" kind={game.pet.kind} x={s.pet.x} y={s.pet.y} dir={s.pet.dir} phase={s.pet.phase} moving={s.pet.moving} wear={game.pet.wear} t={t} />);
@@ -657,7 +675,7 @@ export default function World({ L, ui }) {
   const season = game.season;
 
   return (
-    <div className="wd-root">
+    <div className="wd-root" onPointerDownCapture={wake}>
       <svg ref={svgRef} className="wd-svg" viewBox={`${num(cam.x)} ${num(cam.y)} ${VW} ${VH}`} preserveAspectRatio="xMidYMid slice" onPointerDown={tap} role="application" aria-label={`The village of ${game.town}. Walk with the arrow keys or the stick.`}>
         <defs>
           <radialGradient id="wd-lamp"><stop offset="0" stopColor="#ffd27a" stopOpacity=".9" /><stop offset="1" stopColor="#ffd27a" stopOpacity="0" /></radialGradient>
@@ -672,7 +690,11 @@ export default function World({ L, ui }) {
         {/* dunes at the top edge (the desert beyond) */}
         <path d={`M-400 230 C200 120 500 260 900 170 C1300 90 1700 240 2100 150 C2400 90 2700 200 ${WW + 400} 140 L${WW + 400} -400 L-400 -400 Z`} fill="#e2b474" />
         <path d={`M-400 140 C300 60 700 150 1200 80 C1700 20 2200 120 ${WW + 400} 40 L${WW + 400} -400 L-400 -400 Z`} fill="#d9a05e" />
-        {/* paths */}
+        
+        <path d={`M${GATE.x} ${GATE.y} C600 720 900 700 ${SQUARE.x} ${SQUARE.y} S1500 680 1880 700 S2300 760 ${FAIR.x} ${FAIR.y}`} stroke="#dcc08a" strokeWidth="108" fill="none" strokeLinecap="round" />
+        <path d={`M${SQUARE.x} ${SQUARE.y} C1100 1000 1500 1100 1880 1260 M1330 960 V1500`} stroke="#dcc08a" strokeWidth="88" fill="none" strokeLinecap="round" />
+        <path d={`M${SPOTS.house.x} ${SPOTS.house.y} V700`} stroke="#dcc08a" strokeWidth="78" fill="none" />
+        {/* paths: a darker edge under each */}
         <path d={`M${GATE.x} ${GATE.y} C600 720 900 700 ${SQUARE.x} ${SQUARE.y} S1500 680 1880 700 S2300 760 ${FAIR.x} ${FAIR.y}`} stroke="#f3e2bc" strokeWidth="90" fill="none" strokeLinecap="round" />
         <path d={`M${SQUARE.x} ${SQUARE.y} C1100 1000 1500 1100 1880 1260 M1330 960 V1500`} stroke="#f3e2bc" strokeWidth="70" fill="none" strokeLinecap="round" />
         <path d={`M${SPOTS.house.x} ${SPOTS.house.y} V700`} stroke="#f3e2bc" strokeWidth="60" fill="none" />
@@ -680,7 +702,8 @@ export default function World({ L, ui }) {
         <ellipse cx={POND.x} cy={POND.y} rx={POND.rx + 150} ry={POND.ry + 90} fill="#8ab860" opacity=".75" />
         <ellipse cx={POND.x} cy={POND.y} rx={POND.rx + 60} ry={POND.ry + 40} fill="#78a850" />
         {/* the pond */}
-        <ellipse cx={POND.x} cy={POND.y} rx={POND.rx} ry={POND.ry} fill="#3a8ab0" />
+        {Array.from({ length: 34 }, (_, i) => { const a = (i / 34) * Math.PI * 2; return <ellipse key={`st${i}`} cx={num(POND.x + Math.cos(a) * (POND.rx + 6))} cy={num(POND.y + Math.sin(a) * (POND.ry + 6))} rx={14 + (i % 3) * 4} ry={9 + (i % 2) * 3} fill={i % 2 ? "#c8b89a" : "#b8a888"} stroke="#8a7a5a" strokeWidth="2" />; })}
+        <ellipse cx={POND.x} cy={POND.y} rx={POND.rx} ry={POND.ry} fill="#2f7aa0" />
         <ellipse cx={POND.x - 30} cy={POND.y - 20} rx={POND.rx - 50} ry={POND.ry - 40} fill="#5aa8cc" />
         {Array.from({ length: 6 }, (_, i) => { const k = (t * 0.25 + i / 6) % 1; return <ellipse key={i} cx={POND.x + Math.cos(i * 2.1) * 120} cy={POND.y + Math.sin(i * 1.7) * 50} rx={num(10 + k * 50)} ry={num(4 + k * 18)} fill="none" stroke="#d8f0fa" strokeWidth="3" opacity={num(0.6 * (1 - k))} />; })}
         {/* the field */}
@@ -703,9 +726,15 @@ export default function World({ L, ui }) {
         {near && <g transform={`translate(${num(near.x)} ${num(near.y - 150 + Math.sin(t * 4) * 6)})`}><circle r="34" fill="#fff6dc" stroke="#c9a24a" strokeWidth="4" /><text y="12" textAnchor="middle" fontSize="34">{near.icon}</text></g>}
         {/* Ramadan and Eid lanterns over the main path */}
         {(season === "ramadan" || season === "eid") && Array.from({ length: 14 }, (_, i) => { const lx = 500 + i * 140, ly = 600 + Math.sin(i) * 30; return <g key={`l${i}`}><path d={`M${lx} ${ly - 60} v40`} stroke="#5a3a1a" strokeWidth="2" /><rect x={lx - 12} y={ly - 22} width="24" height="34" rx="6" fill={season === "eid" ? ["#c84a3a", "#e8c060", "#3a8a5a"][i % 3] : "#e8a040"} /><circle cx={lx} cy={ly} r="40" fill="url(#wd-lamp)" opacity={night ? 0.8 : 0.3} /></g>; })}
+        {/* birds flying over (their shadows) */}
+        {!night && [0, 1, 2].map((i) => { const k = ((t * 0.04 + i * 0.33) % 1); const bx = cam.x - 100 + k * (VW + 200), by = cam.y + 200 + i * 220 + Math.sin(t + i) * 30; const f = Math.sin(t * 8 + i) * 8; return <path key={`bd${i}`} d={`M${num(bx - 26)} ${num(by + f)} Q${num(bx - 12)} ${num(by - 6)} ${num(bx)} ${num(by)} Q${num(bx + 12)} ${num(by - 6)} ${num(bx + 26)} ${num(by + f)}`} stroke="#3a2410" strokeWidth="5" fill="none" opacity=".18" strokeLinecap="round" />; })}
         {/* light of the hour */}
         <rect x={cam.x} y={cam.y} width={VW} height={VH} fill={light.tint} opacity={light.o} pointerEvents="none" style={{ mixBlendMode: night ? "normal" : "soft-light" }} />
-        {night && items.length > 0 && <circle cx={s.x} cy={s.y - 60} r="260" fill="url(#wd-lamp)" opacity=".35" pointerEvents="none" />}
+        {night && <g pointerEvents="none" style={{ mixBlendMode: "screen" }}>
+          {[[420, 640], [860, 700], [1240, 650], [1620, 640], [2050, 690], [1300, 1040], [1500, 1250]].map(([lx, ly], i) => <circle key={`ng${i}`} cx={lx} cy={ly - 120} r="150" fill="url(#wd-lamp)" opacity=".55" />)}
+          {[SPOTS.house, ...["masjid", "school", "library", "inn", "madrasa", "stall"].filter((k) => b[k] > 0).map((k) => SPOTS[k])].map((S, i) => <circle key={`nw${i}`} cx={S.x} cy={S.y - 60} r={S.w * 0.55} fill="url(#wd-lamp)" opacity=".5" />)}
+          <circle cx={s.x} cy={s.y - 60} r="200" fill="url(#wd-lamp)" opacity=".35" />
+        </g>}
         {motes.map((m, i) => <circle key={`m${i}`} cx={num(cam.x + m.x)} cy={num(cam.y + m.y)} r={m.r} fill={night ? "#fff6c0" : "#fff8e0"} opacity={m.o} pointerEvents="none" />)}
         <rect x={cam.x} y={cam.y} width={VW} height={VH} fill="url(#wd-vig)" pointerEvents="none" />
       </svg>
@@ -719,6 +748,7 @@ export default function World({ L, ui }) {
         {season && <span className="wd-chip">{SEASONS[season].emoji} {SEASONS[season].label}</span>}
         <span className="wd-grow" />
         <button type="button" className="wd-chip" onClick={() => nav("/life/menu")}>📔 Book</button>
+        <button type="button" className="wd-chip" onClick={() => { const v = !sound; setSound(v); localStorage.setItem("deenhub_life_sound", v ? "on" : "off"); if (v) startSound(skyNow() === "night"); else stopSound(); }} aria-label={sound ? "Sound off" : "Sound on"}>{sound ? "🔊" : "🔈"}</button>
         <button type="button" className="wd-chip" onClick={full} aria-label="Full screen">⛶</button>
       </div>
       {say && <div className="wd-say">{say}</div>}
