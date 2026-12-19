@@ -472,6 +472,7 @@ export default function World({ L, ui }) {
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [after, setAfter] = useState(false);
   const [say, setSay] = useState(null);
+  const [tut, setTut] = useState(() => !localStorage.getItem("deenhub_life_tut"));
   const sky = useMemo(() => (typeof location !== "undefined" && new URLSearchParams(location.search).get("sky")) || skyNow(), []);
   const light = LIGHT[sky] || LIGHT.day;
   const b = game.b || {};
@@ -762,6 +763,17 @@ export default function World({ L, ui }) {
       </button>
       {!near && game.choice && <div className="wd-hint">💬 Someone is waiting for you at the village square</div>}
 
+      {tut && !events.length && (
+        <div className="wd-tut" onClick={() => { setTut(false); localStorage.setItem("deenhub_life_tut", "1"); }}>
+          <div>
+            <h2>Welcome to {game.town}!</h2>
+            <p>🕹️ Move with the stick on the left (or the arrow keys), or tap where you want to go.</p>
+            <p>✨ Walk up to the palms, the oven, the stall, people and your pet. Press the big button to use them.</p>
+            <p>💬 Someone with a <b>!</b> over their head has a choice for you today.</p>
+            <button type="button" className="btn btn-primary">Let's go</button>
+          </div>
+        </div>
+      )}
       <div className="wd-rotate"><div className="wd-phone" /><p>Turn your phone sideways to play</p></div>
 
       {ev && showable.includes(ev) && !choiceOpen && <EventCard ev={ev} left={showable.length - 1} onNext={() => setEvents((q) => q.slice(1))} />}
