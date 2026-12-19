@@ -109,11 +109,11 @@ export default function SurprisePage() {
   const video = VIDEOS[idx];
   return (
     <div style={{ display: "grid", gap: 16 }}>
-      <div className="sv-overlay" style={{ position: "static", background: "transparent", padding: 0 }}>
+      <div className="sv-overlay sv-inline" style={{ position: "static", background: "transparent", padding: 0 }}>
         <SurprisePlayer key={video.id} video={video} />
       </div>
       <nav aria-label="All surprise videos" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {VIDEOS.map((v, i) => <Link key={v.id} className="sv-btn" style={{ background: i === idx ? "#f3d58e" : undefined, color: i === idx ? "#1a1030" : undefined, border: "1px solid var(--line, #ccc)" }} to={`/surprise/${i + 1}`}>{i + 1}. {v.title}</Link>)}
+        {VIDEOS.map((v, i) => <Link key={v.id} className="sv-btn" style={{ background: i === idx ? "#f3d58e" : undefined, color: i === idx ? "#1a1030" : "var(--fg)", border: "1px solid var(--line, #ccc)" }} to={`/surprise/${i + 1}`}>{i + 1}. {v.title}</Link>)}
       </nav>
     </div>
   );

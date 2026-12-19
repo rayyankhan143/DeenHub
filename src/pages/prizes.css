@@ -20,7 +20,7 @@
 .sv-all { display: block; text-align: center; font-size: .85rem; margin: 6px 0 0; }
 .sv-wrap { display: grid; align-content: start; }
 .pz-plan { border-color: var(--accent, #1f6f50); }
-.pz-planname { font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--accent, #1f6f50); color: #fff; }
+.pz-planname { font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--accent, #1f6f50); color: var(--accent-fg); }
 .pz-sub { margin: -4px 0 0; }
 #plan, #prizes { scroll-margin-top: 80px; }
 .pz-wrap { display: grid; gap: 14px; margin: 14px 0; }
@@ -36,7 +36,7 @@
 .pr-switch button { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; font-size: .9rem; padding: 8px 18px; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .pr-switch button[aria-pressed="true"] { background: var(--surface-solid); color: var(--fg); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
 .pr-save { font-size: .7rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
-.pr-banner { margin: 0 auto; max-width: 720px; text-align: center; font-size: .9rem; padding: 10px 14px; border-radius: 12px; background: var(--accent-grad); color: #fff; }
+.pr-banner { margin: 0 auto; max-width: 720px; text-align: center; font-size: .9rem; padding: 10px 14px; border-radius: 12px; background: var(--accent-grad); color: var(--accent-fg); }
 .pr-banner-gold { background: var(--gold-grad); color: #1a1205; }
 .pr-grid { display: grid; gap: 14px; grid-template-columns: 1fr; align-items: stretch; }
 @media (min-width: 640px) { .pr-grid { grid-template-columns: repeat(2, 1fr); } }

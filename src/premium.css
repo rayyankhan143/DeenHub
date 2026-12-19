@@ -30,7 +30,7 @@ body { font-feature-settings: "ss01", "cv11"; }
 [data-theme="dark"] .mo-ring { --ring-a: #6fe3b6; --ring-b: #e8c071; }
 .mo-pop {
   position: fixed; z-index: 9999; translate: -50% 0; pointer-events: none; white-space: nowrap;
-  padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: .8rem; color: #fff;
+  padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: .8rem; color: var(--accent-fg);
   background: var(--accent-grad); box-shadow: 0 10px 24px -8px var(--glow); animation: mo-pop .9s var(--ease) forwards;
 }
 .mo-pop.muted { background: var(--surface-solid); color: var(--fg); border: 1px solid var(--line); }
@@ -249,7 +249,7 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
 /* Admin dashboard tabs */
 .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
 .admin-tabs button { border: 1px solid var(--line, #ccc); background: var(--surface); color: inherit; border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer; }
-.admin-tabs button.on { background: var(--accent, #1f6f50); color: #fff; border-color: transparent; }
+.admin-tabs button.on { background: var(--accent, #1f6f50); color: var(--accent-fg); border-color: transparent; }
 .admin-vids { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .admin-vid { display: flex; gap: 12px; align-items: center; text-align: left; border: 1px solid var(--line, #ccc); background: var(--surface); color: inherit; border-radius: 14px; padding: 12px; cursor: pointer; font: inherit; }
 .admin-vid .n { font-size: 1.5rem; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #1a1030; color: #f3d58e; flex: none; }

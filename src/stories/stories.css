@@ -77,7 +77,7 @@ a.sj-card:hover { transform: translateY(-3px); }
 .sj-node { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-family: var(--font-display);
   background: var(--surface-solid); border: 2px solid var(--line); }
 .sj-step.open .sj-node { background: var(--gold-grad); color: #2a1d05; border-color: transparent; box-shadow: 0 0 24px rgba(243,213,142,.6); animation: st-pulse 3s infinite; }
-.sj-step.done .sj-node { background: var(--accent-grad); color: #fff; border-color: transparent; }
+.sj-step.done .sj-node { background: var(--accent-grad); color: var(--accent-fg); border-color: transparent; }
 .sj-text { display: grid; gap: 2px; min-width: 0; }
 .sj-name .arabic { color: var(--accent); }
 .sj-as { color: var(--muted) !important; font-size: .8rem; }
@@ -98,7 +98,7 @@ a.sj-card:hover { transform: translateY(-3px); }
 a.sj-ch:hover { transform: translateY(-3px); }
 .sj-ch > span:last-child { display: grid; }
 .sj-ch-n { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 14px; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; color: #f3d58e; background: linear-gradient(150deg, #134a37, #0b2a1f); }
-.sj-ch.done .sj-ch-n { background: var(--accent-grad); color: #fff; }
+.sj-ch.done .sj-ch-n { background: var(--accent-grad); color: var(--accent-fg); }
 .sj-ch.locked { opacity: .55; }
 .sj-sources { max-width: 760px; }
 

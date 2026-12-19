@@ -36,7 +36,7 @@
 .wl-goal.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
 .wl-goal > span:first-child { font-size: 1.2rem; }
 .wl-tick { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--accent); color: #fff; font-size: .72rem; animation: wl-pop .25s ease both; }
+  background: var(--accent); color: var(--accent-fg); font-size: .72rem; animation: wl-pop .25s ease both; }
 .wl-row { display: flex; gap: 10px; }
 .wl-grow { flex: 1; }
 .wl-next { margin-top: 4px; }

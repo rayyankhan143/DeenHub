@@ -200,3 +200,7 @@
   .sv-stage { border-radius: 12px; }
   .sv-end { gap: 6px; }
 }
+
+/* The player has light text made for the dark full-screen overlay. When it sits inside a normal page
+   (a Sins lesson page, /surprise), give it its own dark panel so the words never end up white on white. */
+.sn-lesson > .sv-player, .sv-inline > .sv-player { background: radial-gradient(120% 90% at 50% 0%, #141b2e, #070a14 70%); padding: 16px; border-radius: 24px; box-shadow: var(--shadow, 0 20px 40px -20px rgba(0,0,0,.5)); }

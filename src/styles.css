@@ -750,6 +750,8 @@ html { scroll-behavior: smooth; }
 .pm-btn:hover { border-color: var(--accent); }
 .pm-caret { margin-left: auto; color: var(--muted); }
 .pm-wrap > .pm { position: absolute; left: 0; right: 0; bottom: calc(100% + 10px); z-index: 40; animation: sheet-up 0.25s var(--ease); }
+/* The menu opens upwards: on short laptop screens it must not grow past the top of the window (it could not be scrolled back into view), so it scrolls inside itself. */
+.pm-wrap > .pm { max-height: calc(100dvh - 190px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .pm { display: grid; gap: 10px; padding: 14px; border-radius: 20px; }
 .pm-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pm-links { display: grid; gap: 2px; }
@@ -776,7 +778,7 @@ html { scroll-behavior: smooth; }
 .tools-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; text-decoration: none; color: var(--fg);
   background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); transition: border-color .2s, transform .2s; }
 .tools-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
-.tools-btn-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; flex: none; }
+.tools-btn-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); flex: none; }
 .tools-btn-text { display: grid; flex: 1; min-width: 0; line-height: 1.2; }
 .tools-btn-text small { color: var(--muted); font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
