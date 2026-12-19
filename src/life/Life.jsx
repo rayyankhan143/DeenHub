@@ -3,7 +3,7 @@
 // weekly town board and visits to friends' towns.
 // The game runs on the server (worker/life.js); this page draws it.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { useTime } from "../anim/clock.js";
 import { useAuth } from "../state/auth.jsx";
 import { loadAyah, loadHadith } from "../daily/daily.js";
@@ -82,7 +82,10 @@ function Modal({ children, onClose, wide }) {
   }, [onClose]);
   return (
     <div className="lf-modal-wrap" onClick={onClose}>
-      <div className={"lf-modal" + (wide ? " wide" : "")} role="dialog" onClick={(e) => e.stopPropagation()}>{children}</div>
+      <div className={"lf-modal" + (wide ? " wide" : "")} role="dialog" onClick={(e) => e.stopPropagation()}>
+        {onClose && <button type="button" className="lf-x" onClick={onClose} aria-label="Close">✕</button>}
+        {children}
+      </div>
     </div>
   );
 }
@@ -168,10 +171,10 @@ function Start({ act, busy, err }) {
 
 /* ---------- panels on the town page ---------- */
 function BuildPanel({ game, act, busy, focus, onClose }) {
-  const list = BUILD_ORDER.filter((k) => buildOpen(BUILDINGS[k], game.chapter, game.gen));
+  const list = focus ? [focus] : BUILD_ORDER.filter((k) => buildOpen(BUILDINGS[k], game.chapter, game.gen));
   return (
-    <Modal onClose={onClose} wide>
-      <h2>🔨 Build</h2>
+    <Modal onClose={onClose} wide={!focus}>
+      <h2>🔨 {focus ? BUILDINGS[focus].label : "Build"}</h2>
       <p className="small muted">Building takes a day's work (1 energy) and coins. Your village grows with what you build.</p>
       <div className="lf-build-list">
         {list.map((k) => {
@@ -540,8 +543,8 @@ export default function Life() {
   if (L.game === null) return L.loadErr ? <p className="card">{L.loadErr}</p> : <Start act={L.act} busy={L.busy} err={L.err} />;
   return (
     <Routes>
-      <Route index element={<World L={L} ui={{ ChoiceModal, EventCard, BuildPanel, PetPanel, Modal }} />} />
-      <Route path="menu" element={<Town L={L} />} />
+      <Route index element={<World L={L} ui={{ ChoiceModal, EventCard, BuildPanel, PetPanel, Modal, LegacyCard }} />} />
+      <Route path="menu" element={<Navigate to="/life" replace />} />
       <Route path="work/:job" element={<Work L={L} />} />
       <Route path="fair" element={<Fair L={L} />} />
       <Route path="journal" element={<Journal L={L} />} />

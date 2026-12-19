@@ -233,3 +233,17 @@
 .wd-tut h2 { margin: 0 0 8px; color: #3a2410; }
 .wd-tut p { margin: 6px 0; line-height: 1.4; }
 .wd-tut .btn { margin-top: 10px; }
+
+/* popups always fit and can always be closed */
+.lf-modal-wrap { overflow-y: auto; align-items: start; padding: max(12px, env(safe-area-inset-top)) 12px 12px; }
+.lf-modal { position: relative; margin: auto 0; max-height: none; color: var(--fg); }
+.wd-root .lf-modal { color: #2a1a08; background: #fffaf0; }
+.wd-root .lf-modal h2, .wd-root .lf-modal b { color: #2a1a08; }
+.wd-root .lf-modal .muted, .wd-root .lf-modal small { color: #6a5a40; }
+.lf-x { position: sticky; top: 0; float: right; margin: -8px -8px 0 8px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 2px solid #e2c68a; background: #fff8e8; color: #3a2410; font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 10px #0003; }
+.lf-choice .lf-x { position: absolute; top: 10px; right: 10px; margin: 0; }
+.wd-house { display: grid; gap: 10px; }
+.wd-house a, .wd-house button.wd-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 2px solid #ecd9ae; background: #fff4dc; color: #3a2410; font-weight: 700; text-decoration: none; cursor: pointer; font-size: 1rem; text-align: left; }
+.wd-house a span, .wd-house button.wd-row span { font-size: 1.5rem; }
+/* the game always uses the light storybook colours, also in dark mode */
+.wd-root, .lf-work { --fg: #2a1a08; --bg: #fbf3e2; --surface: #fffaf0; --surface-solid: #fffaf0; --line: #e8d6b0; --muted: #6a5a40; color-scheme: light; }

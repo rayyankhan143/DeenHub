@@ -14,7 +14,7 @@ import { BUILDINGS, JOBS, PETS, SEASONS, buildOpen } from "./rules.js";
 import { skyNow } from "./Village.jsx";
 import { startSound, step, stopSound } from "./sound.js";
 
-const VW = 1800, VH = 1012;          // camera window (world units)
+const VW = 2200, VH = 1238;          // camera window (world units)
 const WW = 2700, WH = 1750;         // the whole village
 const SPEED = 290;                  // walking speed, units per second
 const REACH = 120;                  // how close you must be to use something
@@ -64,7 +64,9 @@ function Block({ x, y, w, d, h, wall = "#e2c395", wallD = "#c9a46e", roof = "#ef
       <rect x={L} y={y - 10} width={w} height="10" fill={wallD} />
       {/* roof from above */}
       <rect x={L - 6} y={y - h - d} width={w + 12} height={d} rx="6" fill={roof} stroke="#7a5634" strokeWidth="3" />
+      <rect x={L - 6} y={y - h - d} width={(w + 12) * 0.45} height={d} rx="6" fill="#fff" opacity=".12" />
       <rect x={L - 6} y={y - h - 12} width={w + 12} height="12" fill={roofD} />
+      <rect x={L} y={y - h} width={w * 0.18} height={h} fill="#000" opacity=".06" />
       <rect x={L + 10} y={y - h - d + 10} width={w - 20} height={d - 30} rx="4" fill="none" stroke={roofD} strokeWidth="4" opacity=".7" />
       {Array.from({ length: Math.floor(w / 34) }, (_, i) => <rect key={i} x={L + 4 + i * 34} y={y - h - d - 10} width="18" height="12" rx="2" fill={roof} stroke="#7a5634" strokeWidth="2" />)}
       {children}
@@ -456,7 +458,7 @@ function Stick({ vec }) {
 /* ---------- the world ---------- */
 export default function World({ L, ui }) {
   const { game, events, setEvents, act, busy, err, setErr } = L;
-  const { ChoiceModal, EventCard, BuildPanel, PetPanel, Modal } = ui;
+  const { ChoiceModal, EventCard, BuildPanel, PetPanel, Modal, LegacyCard } = ui;
   const nav = useNavigate();
   const svgRef = useRef(null);
   const [, setFrame] = useState(0);
@@ -486,7 +488,7 @@ export default function World({ L, ui }) {
     if (game.jobs.includes("farmer")) list.push({ id: "farmer", x: (FIELD.x0 + FIELD.x1) / 2, y: FIELD.y1 + 30, icon: "🌴", label: "Farm the palms", go: () => work("farmer") });
     if (game.jobs.includes("baker")) list.push({ id: "baker", x: SPOTS.oven.x, y: SPOTS.oven.y + 40, icon: "🍞", label: "Bake bread", go: () => work("baker") });
     if (game.jobs.includes("merchant")) list.push({ id: "merchant", x: SPOTS.stall.x, y: SPOTS.stall.y + 40, icon: "⚖️", label: "Sell at the stall", go: () => work("merchant") });
-    list.push({ id: "house", x: SPOTS.house.x, y: SPOTS.house.y + 30, icon: "📔", label: "Your house", go: () => nav("/life/menu") });
+    list.push({ id: "house", x: SPOTS.house.x, y: SPOTS.house.y + 30, icon: "📔", label: "Your house", go: () => setPanel({ house: true }) });
     list.push({ id: "board", x: BOARD.x, y: BOARD.y + 20, icon: "🏆", label: "This week's towns", go: () => nav("/life/board") });
     list.push({ id: "gate", x: GATE.x + 40, y: GATE.y, icon: "🧭", label: "Visit friends", go: () => nav("/life/friends") });
     if (game.fair) list.push({ id: "fair", x: FAIR.x, y: FAIR.y + 40, icon: "🏁", label: `Race ${game.pet.name}`, go: () => (game.energy.left > 0 ? nav("/life/fair") : setErr("No energy left for the race today.")) });
@@ -495,7 +497,7 @@ export default function World({ L, ui }) {
     for (const k of ["stable", "masjid", "stall", "oven", "school", "library", "madrasa", "inn", "mill", "orchard", "channel"]) {
       if (can(k)) list.push({ id: `lot-${k}`, x: SPOTS[k].x, y: SPOTS[k].y + 20, icon: "🔨", label: `Build: ${BUILDINGS[k].label}`, go: () => setPanel({ build: k }), lot: k });
     }
-    if (can("house") || (b.house || 1) < BUILDINGS.house.max) list.push({ id: "grow", x: SPOTS.house.x + 160, y: SPOTS.house.y + 30, icon: "🔨", label: "Build", go: () => setPanel({ build: null }) });
+    if (buildOpen(BUILDINGS.homes, game.chapter, game.gen || 1) && (b.homes || 0) < BUILDINGS.homes.max) list.push({ id: "homes", x: 2050, y: 330, icon: "🏡", label: "Build a home for a new family", go: () => setPanel({ build: "homes" }) });
     return list;
   }, [game, b]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -511,7 +513,7 @@ export default function World({ L, ui }) {
   for (const p of spots) { const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < best) { best = d; near = p; } }
   if (!near && Math.hypot(petSpot.x - s.x, petSpot.y - s.y) < REACH) near = petSpot;
 
-  const modalOpen = !!(panel || choiceOpen || after || events.length);
+  const modalOpen = !!(panel || choiceOpen || after || events.length || tut);
   const paused = useRef(false);
   paused.current = modalOpen;
 
@@ -641,7 +643,7 @@ export default function World({ L, ui }) {
   // oasis palms round the pond
   [[-230, -40], [240, -30], [60, -140], [-120, 120]].forEach(([dx, dy], i) => put(POND.y + dy, <Palm key={`op${i}`} x={POND.x + dx} y={POND.y + dy} s={0.95} t={t} seed={i + 30} ripe={false} me={s} />));
   // the homes of families who moved in (a row along the top)
-  for (let i = 0; i < Math.min(16, b.homes || 0); i++) {
+  for (let i = 0; i < Math.min(16, 6 + (b.homes || 0)); i++) {
     const hx = 260 + i * 150 + (i % 2) * 20, hy = 300 + (i % 3) * 16;
     if (Math.abs(hx - SPOTS.masjid.x) < 230 || Math.abs(hx - SPOTS.madrasa.x) < 180) continue;
     put(hy, <Block key={`h${i}`} x={hx} y={hy} w={110} d={70} h={70} wall={["#d8b688", "#e2c49a", "#cfa878"][i % 3]}><Door x={hx} y={hy} w={26} h={40} /></Block>);
@@ -688,6 +690,7 @@ export default function World({ L, ui }) {
         {/* ground */}
         <rect x="-400" y="-400" width={WW + 800} height={WH + 800} fill="#d9b57c" />
         <rect x="0" y="200" width={WW} height={WH - 200} fill="url(#wd-sand)" />
+        {Array.from({ length: 18 }, (_, i) => { const q = rng(i * 13 + 5); return <ellipse key={`sp${i}`} cx={num(q() * WW)} cy={num(260 + q() * (WH - 300))} rx={num(160 + q() * 260)} ry={num(70 + q() * 110)} fill={q() < 0.5 ? "#dcbc84" : "#f2deb4"} opacity=".45" />; })}
         {/* dunes at the top edge (the desert beyond) */}
         <path d={`M-400 230 C200 120 500 260 900 170 C1300 90 1700 240 2100 150 C2400 90 2700 200 ${WW + 400} 140 L${WW + 400} -400 L-400 -400 Z`} fill="#e2b474" />
         <path d={`M-400 140 C300 60 700 150 1200 80 C1700 20 2200 120 ${WW + 400} 40 L${WW + 400} -400 L-400 -400 Z`} fill="#d9a05e" />
@@ -748,7 +751,7 @@ export default function World({ L, ui }) {
         <span className="wd-chip" aria-label={`${game.energy.left} energy left`}>⚡ {game.energy.left}</span>
         {season && <span className="wd-chip">{SEASONS[season].emoji} {SEASONS[season].label}</span>}
         <span className="wd-grow" />
-        <button type="button" className="wd-chip" onClick={() => nav("/life/menu")}>📔 Book</button>
+        <button type="button" className="wd-chip" onClick={() => nav("/life/journal")}>📔 Journal</button>
         <button type="button" className="wd-chip" onClick={() => { const v = !sound; setSound(v); localStorage.setItem("deenhub_life_sound", v ? "on" : "off"); if (v) startSound(skyNow() === "night"); else stopSound(); }} aria-label={sound ? "Sound off" : "Sound on"}>{sound ? "🔊" : "🔈"}</button>
         <button type="button" className="wd-chip" onClick={full} aria-label="Full screen">⛶</button>
       </div>
@@ -789,6 +792,20 @@ export default function World({ L, ui }) {
         </Modal>
       )}
       {panel?.build !== undefined && <BuildPanel game={game} act={async (...a) => { const d = await act(...a); if (d) setPanel(null); }} busy={busy} focus={panel.build} onClose={() => { setPanel(null); setErr(""); }} />}
+      {panel?.house && (
+        <Modal onClose={() => setPanel(null)}>
+          <h2>🏠 Your house</h2>
+          <p className="small muted">Chapter {game.chapter}: {game.choicesMade} of {game.choicesTotal} choices made · +30 XP when the chapter ends</p>
+          {game.lifeDone && <LegacyCard game={game} act={act} busy={busy} err={err} />}
+          <div className="wd-house">
+            <button type="button" className="wd-row" onClick={() => setPanel({ build: "house" })}><span>🔨</span>Make your house bigger</button>
+            <button type="button" className="wd-row" onClick={() => nav("/life/journal")}><span>📔</span>Your journal and this week's reflection</button>
+            <button type="button" className="wd-row" onClick={() => nav("/life/board")}><span>🏆</span>This week's towns</button>
+            <button type="button" className="wd-row" onClick={() => nav("/life/friends")}><span>🧭</span>Visit friends' towns</button>
+          </div>
+          <details className="lf-energy-help"><summary>⚡ How do I get more energy?</summary><p>You get 3 actions a day. Each real lesson you finish in DeenNest today adds 1 more, up to 3 extra: pass an Academy lesson, read a Quran page properly, or watch a Sins video and answer its questions. Salah and dhikr never give energy.</p></details>
+        </Modal>
+      )}
       {panel?.pet && <PetPanel game={game} act={act} busy={busy} onClose={() => { setPanel(null); setErr(""); }} />}
       {panel && err && <div className="lf-toast">{err}</div>}
       <span className="sr-only">{JOBS.farmer.label}</span>
