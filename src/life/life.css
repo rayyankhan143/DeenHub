@@ -201,7 +201,7 @@
 @keyframes wd-pulse { 50% { transform: scale(1.06); } }
 .wd-hint { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); background: #2a1408cc; color: #fff6dc; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; pointer-events: none; white-space: nowrap; }
 .wd-rotate { display: none; }
-@media (orientation: portrait) and (max-width: 820px) {
+@media (orientation: portrait) and (max-width: 600px) {
   .wd-rotate { display: flex; position: absolute; inset: 0; z-index: 5; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #1a1008f2; color: #fff6dc; font-weight: 800; font-size: 20px; text-align: center; padding: 30px; }
   .wd-phone { width: 70px; height: 120px; border: 5px solid #fff6dc; border-radius: 14px; animation: wd-turn 2s ease-in-out infinite; }
 }
@@ -275,3 +275,20 @@
 .wd-root .wd-house.wd-earn button.wd-row { border-color: #d9b45a; background: #fff0c8; }
 .wd-root .wd-house.wd-earn .wd-row > span + span { font-size: 14px; font-weight: 500; }
 .wd-act:not(.on) { opacity: 0; pointer-events: none; } .wd-goals-chip { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 56px); left: max(10px, env(safe-area-inset-left)); }
+/* light cards in the game always get dark text (was pale on cream in dark mode) */
+.lf-work .lf-game-intro, .lf-work .lf-card, .lf-work .lf-pay, .wd-root .lf-modal, .lf-modal, .lf-game-intro { color: #2a1a08 !important; }
+.lf-game-intro h1, .lf-game-intro h2, .lf-game-intro h3, .lf-game-intro li, .lf-game-intro p, .lf-game-intro b,
+.lf-work h1, .lf-work h2, .lf-work h3, .lf-work li, .lf-work b, .lf-work strong,
+.lf-modal h1, .lf-modal h2, .lf-modal h3, .lf-modal p, .lf-modal li, .lf-modal b, .lf-modal strong, .lf-modal span, .lf-modal label { color: #2a1a08 !important; }
+.lf-game-intro .muted, .lf-game-intro .small, .lf-modal .muted, .lf-modal small { color: #5a4a30 !important; }
+.lf-game-intro { background: #fffaf0 !important; }
+.lf-game-intro ol { font-size: 1.05rem; }
+.lf-modal .btn-primary, .lf-game-intro .btn-primary, .lf-modal .btn-primary *, .lf-game-intro .btn-primary * { color: #062a1a !important; }
+/* every screen size: phone, iPad, laptop */
+.lf-work { overflow-y: auto; }
+.lf-work .lf-game { width: min(100%, calc((100dvh - 16px) * 16 / 9)); max-width: 1400px; margin: auto; }
+.lf-work .lf-game-intro { max-height: calc(100dvh - 16px); overflow-y: auto; padding: clamp(14px, 3vw, 32px); }
+@media (min-width: 1024px) { .wd-chip { font-size: 16px; padding: 8px 14px; } .wd-goals { max-width: 260px; } }
+@media (min-width: 700px) and (min-height: 700px) { .wd-act { width: 140px; height: 140px; } }
+.wd-works { font-size: 13px; color: #5a4a30; }
+.lf-work .lf-energy, .lf-work .lf-coins { background: #fff8e8 !important; border: 2px solid #e2c68a !important; color: #3a2410 !important; } .lf-work .lf-energy b, .lf-work .lf-coins b { color: #3a2410 !important; } .lf-work .lf-energy i:not(.on) { background: #d8c8a8 !important; }

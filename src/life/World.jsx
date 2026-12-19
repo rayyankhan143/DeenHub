@@ -803,6 +803,7 @@ export default function World({ L, ui }) {
             <p>🕹️ Move with the stick on the left (or the arrow keys), or tap where you want to go.</p>
             <p>✨ Walk up to the palms, the oven, the stall, people and your pet. Press the big button to use them.</p>
             <p>💬 Someone with a <b>!</b> over their head has a choice for you today.</p>
+            <p className="wd-works">📱 💻 Works on phone, iPad and laptop. On a laptop use the arrow keys or WASD, and Space to use things.</p>
             <button type="button" className="btn btn-primary">Let's go</button>
           </div>
         </div>
